@@ -45,6 +45,12 @@
     }
   },
   "params": {
+    "paired_doors": {
+      "display": "Paired Door(s)",
+      "type": "string",
+      "description": "The name of doors that should open and close in sync with this door",
+      "string_hint": "actor"
+    },
     "stay_open": {
       "display": "Stay Open",
       "description": "Whether this door should remain open until closed via I/O",

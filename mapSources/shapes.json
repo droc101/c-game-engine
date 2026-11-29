@@ -14032,6 +14032,10 @@
                     "type": "string",
                     "value": "goal_door"
                 },
+                "paired_doors": {
+                    "type": "string",
+                    "value": ""
+                },
                 "prevent_player_open": {
                     "type": "bool",
                     "value": true
@@ -14101,6 +14105,10 @@
                 "name": {
                     "type": "string",
                     "value": "goal_door"
+                },
+                "paired_doors": {
+                    "type": "string",
+                    "value": ""
                 },
                 "prevent_player_open": {
                     "type": "bool",
@@ -14496,7 +14504,11 @@
                 },
                 "name": {
                     "type": "string",
-                    "value": ""
+                    "value": "start_door"
+                },
+                "paired_doors": {
+                    "type": "string",
+                    "value": "start_door"
                 },
                 "prevent_player_open": {
                     "type": "bool",
@@ -14566,7 +14578,11 @@
                 },
                 "name": {
                     "type": "string",
-                    "value": ""
+                    "value": "start_door"
+                },
+                "paired_doors": {
+                    "type": "string",
+                    "value": "start_door"
                 },
                 "prevent_player_open": {
                     "type": "bool",
