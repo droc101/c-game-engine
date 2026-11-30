@@ -232,6 +232,8 @@ bool ActorSetParent(Actor *child, Actor *parent)
 		return false;
 	}
 
+	ListLock(GetState()->map->actors);
+
 	if (child->parent != NULL)
 	{
 		ActorRemoveParent(child);
@@ -262,7 +264,7 @@ bool ActorSetParent(Actor *child, Actor *parent)
 	JPH_Quat_Rotate(&parentTransform.rotation, &child->offsetFromParent.position, &child->offsetFromParent.position);
 	JPH_Quat_Multiply(&parentTransform.rotation, &child->offsetFromParent.rotation, &child->offsetFromParent.rotation);
 
-	child->subShapeIndex = ActorAddShapeWithTransform(parent, (JPH_Shape *)child->shape, &child->offsetFromParent);
+	child->subShapeIndex = ActorAddShapeWithTransform(parent, child->shape, &child->offsetFromParent);
 
 	JPH_BodyInterface_SetObjectLayer(child->bodyInterface, child->bodyId, OBJECT_LAYER_NO_COLLISION);
 	JPH_BodyInterface_SetMotionType(child->bodyInterface,
@@ -273,12 +275,16 @@ bool ActorSetParent(Actor *child, Actor *parent)
 	child->parent = parent;
 	child->previousTickStartTransform = child->previousTickEndTransform;
 
+	ListUnlock(GetState()->map->actors);
+
 	return true;
 }
 
 void ActorRemoveParent(Actor *child)
 {
 	assert(child->parent);
+
+	ListLock(GetState()->map->actors);
 
 	JPH_MutableCompoundShape_RemoveShape((JPH_MutableCompoundShape *)child->parent->shape, child->subShapeIndex);
 
@@ -297,4 +303,6 @@ void ActorRemoveParent(Actor *child)
 									JPH_Activation_Activate);
 
 	child->parent = NULL;
+
+	ListUnlock(GetState()->map->actors);
 }
