@@ -23586,9 +23586,9 @@
         {
             "class": "prop_model_static",
             "position": {
-                "x": 416.0,
+                "x": 400.0,
                 "y": 8.0,
-                "z": 64.0
+                "z": 88.0
             },
             "rotation": {
                 "x": 0.0,
@@ -23677,9 +23677,9 @@
         {
             "class": "light_spot",
             "position": {
-                "x": 416.0,
+                "x": 400.0,
                 "y": -4.0,
-                "z": 52.0
+                "z": 72.0
             },
             "rotation": {
                 "x": 40.0000114440918,
@@ -23778,6 +23778,47 @@
                 "visible_distance": {
                     "type": "float",
                     "value": 80.0
+                }
+            }
+        },
+        {
+            "class": "prop_model_static",
+            "position": {
+                "x": 432.0,
+                "y": 8.0,
+                "z": 88.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "connections": [],
+            "params": {
+                "affect_lightmap": {
+                    "type": "bool",
+                    "value": true
+                },
+                "collision": {
+                    "type": "byte",
+                    "value": 2
+                },
+                "color": {
+                    "type": "color",
+                    "value": {
+                        "r": 1.0,
+                        "g": 1.0,
+                        "b": 1.0,
+                        "a": 1.0
+                    }
+                },
+                "model": {
+                    "type": "string",
+                    "value": "model/alpha_test_cube.gmdl"
+                },
+                "skin": {
+                    "type": "int",
+                    "value": 0
                 }
             }
         }
