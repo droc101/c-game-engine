@@ -222,6 +222,10 @@ uint32_t ActorAddShapeWithTransform(Actor *this, const JPH_Shape *shape, const T
 
 void ActorSetParent(Actor *child, Actor *parent)
 {
+	if (child->parent != NULL)
+	{
+		ActorRemoveParent(child);
+	}
 	Transform parentTransform;
 	JPH_BodyInterface_GetPositionAndRotation(parent->bodyInterface,
 											 parent->bodyId,
