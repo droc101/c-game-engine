@@ -68,6 +68,10 @@ void FreeActor(Actor *actor)
 	}
 	free(actor->extraData);
 	actor->extraData = NULL;
+	if (actor->shape != NULL)
+	{
+		JPH_Shape_Destroy(actor->shape);
+	}
 	if (actor->bodyId != JPH_BodyId_InvalidBodyID && actor->bodyInterface != NULL)
 	{
 		JPH_BodyInterface_RemoveAndDestroyBody(actor->bodyInterface, actor->bodyId);
