@@ -95,6 +95,7 @@ static inline void DoorSetState(Actor *this, const DoorState state, const double
 				DoorSetState(door, state, animationTime);
 			}
 		}
+		ListFree(pairedDoors);
 	}
 
 	switch (state)
