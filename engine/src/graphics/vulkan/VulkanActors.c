@@ -522,7 +522,8 @@ static inline bool UpdateActorModelInstanceData(const Actor *actor,
 		{
 			for (uint32_t column = 0; column < 4; column++)
 			{
-				blasInstanceChanged |= fabsf(blasInstance->transform.matrix[row][column] - transformMatrixPtr[column * 4 + row]) > 0.001;
+				blasInstanceChanged |= fabsf(blasInstance->transform.matrix[row][column] -
+											 transformMatrixPtr[column * 4 + row]) > 0.001;
 				blasInstance->transform.matrix[row][column] = transformMatrixPtr[column * 4 + row];
 			}
 		}

@@ -226,6 +226,12 @@ static void HandleEvent(void)
 	}
 }
 
+// ReSharper disable once CppUseInternalLinkage
+EXPORT_SYM uint32_t GetLauncherInterfaceVersion()
+{
+	return 1;
+}
+
 void InitEngine(const EngineInitializationInfo initInfo)
 {
 	ErrorHandlerInit();

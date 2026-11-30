@@ -1,6 +1,7 @@
 //
 // Created by droc101 on 11/8/25.
 //
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,7 +19,10 @@
 
 /// The signature to the entry point in the game shared libraries
 typedef int (*GameMainFunction)(int argc, char **argv);
-typedef void (*GameSetUnlockFunction)(void(*)());
+typedef void (*GameSetUnlockFunction)(void (*)());
+typedef uint32_t (*GameGetLauncherInterfaceVersionFunction)();
+
+static const uint32_t LAUNCHER_INTERFACE_VERSION = 1;
 
 int main(const int argc, char **argv)
 {
@@ -103,14 +107,27 @@ int main(const int argc, char **argv)
 	{
 		const GameSetUnlockFunction SetUnlockFunction = OpenSymbol(library, "SetUnlockFunction");
 		const GameMainFunction GameMain = OpenSymbol(library, "GameMain");
+		const GameGetLauncherInterfaceVersionFunction GetLauncherInterfaceVersion = OpenSymbol(library, "GetLauncherInterfaceVersion");
 
-		if (GameMain && SetUnlockFunction)
+		if (GetLauncherInterfaceVersion && GameMain && SetUnlockFunction)
 		{
-			SetUnlockFunction(DestroyMultiInstanceLock);
-			const int ret = GameMain(argc, argv);
+			int retCode = 1;
+			const uint32_t gameLauncherInterfaceVersion = GetLauncherInterfaceVersion();
+			if (gameLauncherInterfaceVersion != LAUNCHER_INTERFACE_VERSION)
+			{
+				printf(ANSI_RED "bootstrap: game library uses interface version %u, while this loaded expects version %u\n" ANSI_RESET, gameLauncherInterfaceVersion, LAUNCHER_INTERFACE_VERSION);
+				ErrorDialog("Failed to load the game executable.", "Fatal Error");
+			} else
+			{
+				SetUnlockFunction(DestroyMultiInstanceLock);
+				retCode = GameMain(argc, argv);\
+			}
 			printf("bootstrap: cleaning up\n");
-			CloseLibrary(library);
-			return ret;
+			if (CloseLibrary(library) != 0)
+			{
+				printf(ANSI_YELLOW "bootstrap: failed to unload game library: %s\n" ANSI_RESET, LibraryLoaderError());
+			}
+			return retCode;
 		}
 	}
 	printf(ANSI_RED "bootstrap: error loading game library: %s\n" ANSI_RESET, LibraryLoaderError());

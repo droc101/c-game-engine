@@ -9,19 +9,19 @@
 #include <engine/structs/ActorDefinition.h>
 #include <engine/structs/ActorWall.h>
 #include <engine/structs/Color.h>
+#include <engine/structs/GlobalState.h>
 #include <engine/structs/KVList.h>
+#include <engine/structs/List.h>
+#include <engine/structs/Map.h>
 #include <engine/structs/Vector2.h>
 #include <engine/subsystem/Error.h>
 #include <engine/subsystem/Logging.h>
 #include <float.h>
-#include <joltc/constants.h>
 #include <joltc/enums.h>
-#include <joltc/joltc.h>
 #include <joltc/Math/Quat.h>
 #include <joltc/Math/Transform.h>
 #include <joltc/Math/Vector3.h>
 #include <joltc/Physics/Body/BodyCreationSettings.h>
-#include <joltc/Physics/Body/BodyID.h>
 #include <joltc/Physics/Body/BodyInterface.h>
 #include <joltc/Physics/Body/MassProperties.h>
 #include <joltc/Physics/Collision/Shape/Shape.h>
@@ -41,14 +41,13 @@ typedef enum
 typedef struct DoorData
 {
 	DoorState state;
-	bool shouldClose;
 	bool stayOpen;
 	double animationTime;
-	JPH_BodyID sensorBodyId;
 	Vector3 closedPosition;
 	Vector3 openPosition;
 	float width;
 	float stayOpenTime;
+	char *pairedDoorName;
 } DoorData;
 
 static inline void DoorSetOpenVector(const Actor *this)
@@ -75,8 +74,30 @@ static inline void DoorSetCloseVector(const Actor *this)
 static inline void DoorSetState(Actor *this, const DoorState state, const double animationTime)
 {
 	DoorData *data = this->extraData;
+
+	if (data->state == state)
+	{
+		return;
+	}
+
 	data->state = state;
 	data->animationTime = animationTime;
+
+	if ((state == DOOR_CLOSING || state == DOOR_OPENING) && data->pairedDoorName)
+	{
+		List pairedDoors;
+		GetActorsByName(data->pairedDoorName, GetState()->map, &pairedDoors);
+		for (size_t i = 0; i < pairedDoors.length; i++)
+		{
+			Actor *door = ListGetPointer(pairedDoors, i);
+			if (door != this && door->definition == &doorActorDefinition)
+			{
+				DoorSetState(door, state, animationTime);
+			}
+		}
+		ListFree(pairedDoors);
+	}
+
 	switch (state)
 	{
 		case DOOR_CLOSED:
@@ -128,27 +149,7 @@ static inline void CreateDoorCollider(Actor *this, const Transform *transform)
 	JPH_BodyCreationSettings_Destroy(bodyCreationSettings);
 }
 
-static inline void CreateDoorSensor(Actor *this, const Transform *transform)
-{
-	DoorData *data = this->extraData;
-
-	JPH_Shape *shape = (JPH_Shape *)
-			JPH_BoxShape_Create((Vector3[]){{4.0f, this->wall->height / 2.0f, data->width / 2.0f}},
-								JPH_DefaultConvexRadius);
-	JPH_BodyCreationSettings *bodyCreationSettings = JPH_BodyCreationSettings_Create2_GAME(shape,
-																						   transform,
-																						   JPH_MotionType_Static,
-																						   OBJECT_LAYER_SENSOR,
-																						   this);
-	JPH_BodyCreationSettings_SetIsSensor(bodyCreationSettings, true);
-	data->sensorBodyId = JPH_BodyInterface_CreateAndAddBody(this->bodyInterface,
-															bodyCreationSettings,
-															JPH_Activation_Activate);
-	JPH_Shape_Destroy(shape);
-	JPH_BodyCreationSettings_Destroy(bodyCreationSettings);
-}
-
-static inline void CreateDoorBodies(Actor *this, const Transform *transform, const bool preventPlayerOpen)
+static inline void CreateDoorBodies(Actor *this, const Transform *transform)
 {
 	DoorData *data = this->extraData;
 	Vector3 forwardVector = {};
@@ -162,13 +163,6 @@ static inline void CreateDoorBodies(Actor *this, const Transform *transform, con
 	calculatedTransform.position = data->closedPosition;
 
 	CreateDoorCollider(this, &calculatedTransform);
-	if (preventPlayerOpen)
-	{
-		data->sensorBodyId = JPH_BodyId_InvalidBodyID;
-	} else
-	{
-		CreateDoorSensor(this, &calculatedTransform);
-	}
 }
 
 static void DoorUpdate(Actor *this, const double delta)
@@ -183,17 +177,15 @@ static void DoorUpdate(Actor *this, const double delta)
 			}
 			break;
 		case DOOR_OPEN:
-			if (data->animationTime >= data->stayOpenTime && data->shouldClose)
+			if (data->animationTime >= data->stayOpenTime && !data->stayOpen)
 			{
 				DoorSetState(this, DOOR_CLOSING, 0);
-				data->shouldClose = false;
 			}
 			break;
 		case DOOR_CLOSING:
 			if ((data->animationTime + FLT_EPSILON) >= data->width / 16.0f)
 			{
 				DoorSetState(this, DOOR_CLOSED, 0);
-				data->shouldClose = false;
 			}
 			break;
 		default:
@@ -205,10 +197,7 @@ static void DoorUpdate(Actor *this, const double delta)
 static void DoorDestroy(Actor *this)
 {
 	const DoorData *data = this->extraData;
-	if (data->sensorBodyId != JPH_BodyId_InvalidBodyID && this->bodyInterface != NULL)
-	{
-		JPH_BodyInterface_RemoveAndDestroyBody(this->bodyInterface, data->sensorBodyId);
-	}
+	free(data->pairedDoorName);
 }
 
 static void DoorOpenHandler(Actor *this, const Actor * /*sender*/, const Param * /*param*/)
@@ -239,14 +228,9 @@ static void DoorCloseHandler(Actor *this, const Actor * /*sender*/, const Param 
 	}
 }
 
-static void DoorOnPlayerContactAdded(Actor *this, const JPH_BodyID bodyId)
+static void DoorInteract(Actor *this)
 {
-	DoorData *data = this->extraData;
-	if (bodyId != data->sensorBodyId)
-	{
-		return;
-	}
-	data->shouldClose = false;
+	const DoorData *data = this->extraData;
 	switch (data->state)
 	{
 		case DOOR_CLOSED:
@@ -255,61 +239,11 @@ static void DoorOnPlayerContactAdded(Actor *this, const JPH_BodyID bodyId)
 		case DOOR_CLOSING:
 			DoorSetState(this, DOOR_OPENING, data->width / 16.0f - data->animationTime);
 			break;
-		case DOOR_OPEN:
 		case DOOR_OPENING:
-			break;
-		default:
-			LogWarning("Invalid door state: %d\n", data->state);
-			break;
-	}
-}
-
-static void DoorOnPlayerContactPersisted(Actor *this, const JPH_BodyID bodyId)
-{
-	const DoorData *data = this->extraData;
-	if (bodyId != data->sensorBodyId)
-	{
-		return;
-	}
-	switch (data->state)
-	{
-		case DOOR_OPENING:
-			if (data->animationTime >= data->width / 16.0f)
-			{
-				DoorSetState(this, DOOR_OPEN, 0);
-			}
+			DoorSetState(this, DOOR_CLOSING, data->width / 16.0f - data->animationTime);
 			break;
 		case DOOR_OPEN:
-			break;
-		default:
-			LogWarning("Invalid door state: %d\n", data->state);
-			break;
-	}
-}
-
-static void DoorOnPlayerContactRemoved(Actor *this, const JPH_BodyID bodyId)
-{
-	DoorData *data = this->extraData;
-	if (bodyId != data->sensorBodyId)
-	{
-		return;
-	}
-	switch (data->state)
-	{
-		case DOOR_OPEN:
-			if (!data->stayOpen && data->animationTime >= data->width / 16.0f)
-			{
-				DoorSetState(this, DOOR_CLOSING, 0);
-			} else
-			{
-				data->shouldClose = !data->stayOpen;
-			}
-			break;
-		case DOOR_OPENING:
-			data->shouldClose = !data->stayOpen;
-			break;
-		case DOOR_CLOSED:
-		case DOOR_CLOSING:
+			DoorSetState(this, DOOR_CLOSING, 0);
 			break;
 		default:
 			LogWarning("Invalid door state: %d\n", data->state);
@@ -329,6 +263,14 @@ static void DoorInit(Actor *this, const KvList params, const Transform *transfor
 	data->stayOpen = KvGetBool(params, "stay_open", false);
 	data->width = size.x;
 	data->stayOpenTime = KvGetFloat(params, "delay_until_close", 1.0f);
+	const char *paired = KvGetString(params, "paired_doors", NULL);
+	if (paired && strlen(paired) > 0)
+	{
+		data->pairedDoorName = strdup(paired);
+	} else
+	{
+		data->pairedDoorName = NULL;
+	}
 
 	this->wall = malloc(sizeof(ActorWall));
 	CheckAlloc(this->wall);
@@ -344,16 +286,18 @@ static void DoorInit(Actor *this, const KvList params, const Transform *transfor
 	this->wall->castsShadows = true;
 	this->modColor = KvGetColor(params, "color", COLOR_WHITE);
 
-	CreateDoorBodies(this, transform, KvGetBool(params, "prevent_player_open", false));
+	CreateDoorBodies(this, transform);
+	if (!KvGetBool(params, "prevent_player_open", false))
+	{
+		this->flags |= ACTOR_FLAG_INTERACTABLE;
+	}
 }
 
 ActorDefinition doorActorDefinition = {
 	.Update = DoorUpdate,
-	.OnPlayerContactAdded = DoorOnPlayerContactAdded,
-	.OnPlayerContactPersisted = DoorOnPlayerContactPersisted,
-	.OnPlayerContactRemoved = DoorOnPlayerContactRemoved,
-	.Destroy = DoorDestroy,
+	.Interact = DoorInteract,
 	.Init = DoorInit,
+	.Destroy = DoorDestroy,
 };
 
 void RegisterDoor()
