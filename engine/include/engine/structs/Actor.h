@@ -208,8 +208,18 @@ void ActorSignalKill(Actor *this, const Actor *sender, const Param *param);
  */
 void ActorSignalCancelQueuedIo(Actor *this, const Actor *sender, const Param *param);
 
-void ActorSetParent(Actor *child, Actor *parent);
+/**
+ * Sets the parent of an actor. Properly reparents the child actor if needed.
+ * @param child The actor that should get parented
+ * @param parent The actor to which the child should be parented
+ * @return True if the child actor was successfully parented, otherwise false
+ */
+bool ActorSetParent(Actor *child, Actor *parent);
 
+/**
+ * Removes the parent from a given child
+ * @param child The child that should become independent
+ */
 void ActorRemoveParent(Actor *child);
 
 #endif //GAME_ACTOR_H

@@ -224,12 +224,29 @@ uint32_t ActorAddShapeWithTransform(Actor *this, const JPH_Shape *shape, const T
 	return index;
 }
 
-void ActorSetParent(Actor *child, Actor *parent)
+bool ActorSetParent(Actor *child, Actor *parent)
 {
+	if (child == NULL)
+	{
+		LogWarning("Tried to set a NULL actor's parent!");
+		return false;
+	}
+
 	if (child->parent != NULL)
 	{
 		ActorRemoveParent(child);
 	}
+
+	const Actor *superParent = parent->parent;
+	while (superParent != NULL)
+	{
+		if (superParent == child)
+		{
+			return false;
+		}
+		superParent = superParent->parent;
+	}
+
 	Transform parentTransform;
 	JPH_BodyInterface_GetPositionAndRotation(parent->bodyInterface,
 											 parent->bodyId,
@@ -255,6 +272,8 @@ void ActorSetParent(Actor *child, Actor *parent)
 
 	child->parent = parent;
 	child->previousTickStartTransform = child->previousTickEndTransform;
+
+	return true;
 }
 
 void ActorRemoveParent(Actor *child)
