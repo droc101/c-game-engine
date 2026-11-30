@@ -74,25 +74,26 @@ uint getClusterIndex(const vec3 position, const float distance) {
 float getLightBrightness(const Light light, const float distance, const float angularDistance) {
     if (DEBUG_RENDERING == DEBUG_RENDERING_NO_LIGHT_FALLOFF) {
         return 1.0;
-    } else if (light.type == LIGHT_TYPE_DIRECTIONAL) {
-        return light.brightness;
-    } else {
-        float multiplierSquared = light.attenuationMultiplier * light.attenuationMultiplier;
-        float brightness = (multiplierSquared * light.brightness) /
-            (multiplierSquared * light.constantAttenuation +
-                light.attenuationMultiplier * light.linearAttenuation * distance +
-                light.quadraticAttenuation * distance * distance);
-        if (light.type == LIGHT_TYPE_SPOT) {
-            if (angularDistance < light.brightSin) {
-                brightness *= 0.75 + 0.25 * (light.brightSin - angularDistance) / light.brightSin;
-            } else {
-                brightness *= 0.75 * (light.fadingSin - angularDistance) / (light.fadingSin - light.brightSin);
-            }
-        }
-        return brightness;
     }
+    if (light.type == LIGHT_TYPE_DIRECTIONAL) {
+        return light.brightness;
+    }
+    float multiplierSquared = light.attenuationMultiplier * light.attenuationMultiplier;
+    float brightness = (multiplierSquared * light.brightness) /
+        (multiplierSquared * light.constantAttenuation +
+            light.attenuationMultiplier * light.linearAttenuation * distance +
+            light.quadraticAttenuation * distance * distance);
+    if (light.type == LIGHT_TYPE_SPOT) {
+        if (angularDistance < light.brightSin) {
+            brightness *= 0.75 + 0.25 * (light.brightSin - angularDistance) / light.brightSin;
+        } else {
+            brightness *= 0.75 * (light.fadingSin - angularDistance) / (light.fadingSin - light.brightSin);
+        }
+    }
+    return brightness;
 }
 
+#ifndef USE_RAYTRACING
 float sampleShadowMapInternal(nonuniformEXT sampler2DShadow shadowMap, const vec2 uv, const float depth, const float size) {
     if (SAMPLE_COUNT == 0) {
         return texture(shadowMap, vec3(uv, depth));
@@ -120,6 +121,7 @@ float sampleShadowMap(const vec2 uv, const float depth, const FrustumShadowMap s
 float sampleDirectionalShadowMap(const uint cascadeIndex, const vec3 coord, const float resolution) {
     return sampleShadowMapInternal(directionalLightShadowMapAtlas, (coord.xy * 0.25 + 0.25 + vec2(cascadeIndex % 2, cascadeIndex / 2) * 0.5) , coord.z, SAMPLE_RADIUS / (2 * resolution));
 }
+#endif
 
 #ifdef USE_RAYTRACING
 float lightVisibility(const vec3 origin, const vec3 lightToWorld, const vec3 direction) {
@@ -276,6 +278,7 @@ vec3 getLightingColor(const vec3 position, const vec3 normal, const uint cascade
                     continue;
                 }
                 lightingColor += brightness * light.color;
+            }
 #else
                 const vec3 lightToWorldAbs = abs(lightToWorld);
                 const float scale = max(max(lightToWorldAbs.x, lightToWorldAbs.y), lightToWorldAbs.z);
@@ -304,8 +307,8 @@ vec3 getLightingColor(const vec3 position, const vec3 normal, const uint cascade
                     continue;
                 }
                 lightingColor += factor * brightness * light.color;
-#endif
             }
+#endif
         }
     }
     return lightingColor;
