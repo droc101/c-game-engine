@@ -17976,9 +17976,9 @@
         {
             "class": "light_spot",
             "position": {
-                "x": 416.0,
+                "x": 1152.0,
                 "y": 120.0,
-                "z": 96.0
+                "z": 64.0
             },
             "rotation": {
                 "x": 270.0,
@@ -23215,9 +23215,9 @@
         {
             "class": "prop_sprite",
             "position": {
-                "x": 1184.0,
+                "x": 1152.0,
                 "y": 0.0,
-                "z": -104.0
+                "z": -64.0
             },
             "rotation": {
                 "x": 0.0,
@@ -23327,9 +23327,9 @@
         {
             "class": "prop_world_text",
             "position": {
-                "x": 1184.0,
+                "x": 1152.0,
                 "y": 0.0,
-                "z": -96.0
+                "z": -56.0
             },
             "rotation": {
                 "x": 0.0,
@@ -23586,97 +23586,6 @@
         {
             "class": "prop_model_static",
             "position": {
-                "x": 1120.0,
-                "y": 0.0,
-                "z": -104.0
-            },
-            "rotation": {
-                "x": -0.0,
-                "y": 180.0,
-                "z": -0.0
-            },
-            "connections": [],
-            "params": {
-                "affect_lightmap": {
-                    "type": "bool",
-                    "value": true
-                },
-                "collision": {
-                    "type": "byte",
-                    "value": 2
-                },
-                "color": {
-                    "type": "color",
-                    "value": {
-                        "r": 1.0,
-                        "g": 1.0,
-                        "b": 1.0,
-                        "a": 1.0
-                    }
-                },
-                "model": {
-                    "type": "string",
-                    "value": "model/pride_flag.gmdl"
-                },
-                "skin": {
-                    "type": "int",
-                    "value": 0
-                }
-            }
-        },
-        {
-            "class": "prop_world_text",
-            "position": {
-                "x": 1120.0,
-                "y": 0.0,
-                "z": -96.0
-            },
-            "rotation": {
-                "x": 0.0,
-                "y": 0.0,
-                "z": 0.0
-            },
-            "connections": [],
-            "params": {
-                "background_color": {
-                    "type": "color",
-                    "value": {
-                        "r": 0.0,
-                        "g": 0.0,
-                        "b": 0.0,
-                        "a": 0.501960813999176
-                    }
-                },
-                "font_size": {
-                    "type": "int",
-                    "value": 16
-                },
-                "name": {
-                    "type": "string",
-                    "value": ""
-                },
-                "text": {
-                    "type": "string",
-                    "value": "vertex colors"
-                },
-                "text_color": {
-                    "type": "color",
-                    "value": {
-                        "r": 1.0,
-                        "g": 1.0,
-                        "b": 1.0,
-                        "a": 1.0
-                    }
-                },
-                "visible_distance": {
-                    "type": "float",
-                    "value": 80.0
-                }
-            }
-        },
-        {
-            "class": "prop_model_static",
-            "position": {
                 "x": 416.0,
                 "y": 8.0,
                 "z": 64.0
@@ -23819,6 +23728,56 @@
                 "quadratic_attenuation": {
                     "type": "float",
                     "value": 1.0
+                }
+            }
+        },
+        {
+            "class": "prop_world_text",
+            "position": {
+                "x": 1152.0,
+                "y": 0.0,
+                "z": 32.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "connections": [],
+            "params": {
+                "background_color": {
+                    "type": "color",
+                    "value": {
+                        "r": 0.0,
+                        "g": 0.0,
+                        "b": 0.0,
+                        "a": 0.501960813999176
+                    }
+                },
+                "font_size": {
+                    "type": "int",
+                    "value": 16
+                },
+                "name": {
+                    "type": "string",
+                    "value": ""
+                },
+                "text": {
+                    "type": "string",
+                    "value": "Baked light cookie"
+                },
+                "text_color": {
+                    "type": "color",
+                    "value": {
+                        "r": 1.0,
+                        "g": 1.0,
+                        "b": 1.0,
+                        "a": 1.0
+                    }
+                },
+                "visible_distance": {
+                    "type": "float",
+                    "value": 80.0
                 }
             }
         }
