@@ -244,6 +244,8 @@ bool ActorSetParent(Actor *child, Actor *parent)
 	{
 		if (superParent == child)
 		{
+			ListUnlock(GetState()->map->actors);
+			LogWarning("Tried create a circular dependency in the actor parent hierarchy!");
 			return false;
 		}
 		superParent = superParent->parent;
