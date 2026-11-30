@@ -95,7 +95,7 @@ struct ActorModelInstanceData
 	vec4 modColor;
 	vec4 materialColor;
 	uint textureIndex;
-    uint castsShadows;
+    float _padding;
     ActorModelVertexBuffer vertexBuffer;
     ReadonlyIndexBuffer indexBuffer;
     float _padding2[2];

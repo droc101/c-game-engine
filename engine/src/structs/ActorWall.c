@@ -60,9 +60,8 @@ void ActorYBillboard(Camera *camera, Actor *this)
 {
 	assert(!this->hasModel);
 	// TODO quaternion
-	Vector3 position;
-	JPH_BodyInterface_GetPosition(this->bodyInterface, this->bodyId, &position);
-	float yaw = atan2f(camera->transform.position.x - position.x, camera->transform.position.z - position.z);
+	float yaw = atan2f(camera->transform.position.x - this->previousTickEndTransform.position.x,
+					   camera->transform.position.z - this->previousTickEndTransform.position.z);
 	if (this->wall->orientation == ACTOR_WALL_ORIENTATION_Z_AXIS)
 	{
 		yaw += GLM_PI_2f;

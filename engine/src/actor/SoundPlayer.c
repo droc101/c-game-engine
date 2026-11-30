@@ -56,8 +56,6 @@ static void SoundPlayerPlayHandler(Actor *this, const Actor * /*sender*/, const 
 		data->effect = SOUND_SYSTEM_INVALID_HANDLE;
 	}
 
-	JPH_RVec3 position;
-	JPH_BodyInterface_GetPosition(this->bodyInterface, this->bodyId, &position);
 	const SoundRequest request = {
 		.soundAsset = data->asset,
 		.category = data->category,
@@ -67,7 +65,7 @@ static void SoundPlayerPlayHandler(Actor *this, const Actor * /*sender*/, const 
 		.numLoops = data->loops,
 		.preload = data->preload,
 		.positional = data->positional,
-		.position = position,
+		.position = this->previousTickEndTransform.position,
 	};
 	data->effect = PlaySoundEx(&request);
 }

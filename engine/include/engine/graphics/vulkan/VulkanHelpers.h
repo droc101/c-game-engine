@@ -183,7 +183,7 @@ typedef struct ActorModelInstanceData
 	Color modColor;
 	Color materialColor;
 	uint32_t textureIndex;
-	VkBool32 castsShadows;
+	float _padding;
 	VkDeviceAddress vertexBuffer;
 	VkDeviceAddress indexBuffer;
 	float _padding2[2]; // I hate alignment

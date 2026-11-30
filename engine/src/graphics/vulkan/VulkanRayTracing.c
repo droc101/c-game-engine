@@ -54,6 +54,7 @@ static LunaBuffer topLevelAccelerationStructureInstancesBuffer;
 static uint32_t mapBottomLevelAccelerationStructureInstanceCount;
 static VkAccelerationStructureInstanceKHR *mapBottomLevelAccelerationStructureInstances;
 static uint32_t totalBottomLevelAccelerationStructureInstanceCount;
+static bool recreateTLAS;
 
 void InitRayTracing()
 {
@@ -568,10 +569,6 @@ void UpdateAccelerationStructureInstances(const uint32_t modelInstanceCount,
 
 void BuildTLAS()
 {
-	vkDestroyAccelerationStructureKHR(lunaGetVkDevice(device),
-									  accelerationStructures.topLevelAccelerationStructure,
-									  NULL);
-
 	const VkDeviceOrHostAddressConstKHR instancesDataAddress = {
 		.deviceAddress = lunaGetBufferDeviceAddress(device, topLevelAccelerationStructureInstancesBuffer),
 	};

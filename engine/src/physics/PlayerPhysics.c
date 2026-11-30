@@ -346,12 +346,10 @@ void UpdatePlayer(Player *player, const JPH_PhysicsSystem *physicsSystem, const 
 				crosshairColor = CROSSHAIR_COLOR_NORMAL;
 			} else
 			{
-				Vector3 heldActorPosition;
-				JPH_BodyInterface_GetPosition(player->heldActor->bodyInterface,
-											  player->heldActor->bodyId,
-											  &heldActorPosition);
 				Vector3 heldActorPositionOffset;
-				Vector3_Subtract(&heldActorPosition, &player->transform.position, &heldActorPositionOffset);
+				Vector3_Subtract(&player->heldActor->previousTickEndTransform.position,
+								 &player->transform.position,
+								 &heldActorPositionOffset);
 				if (Vector3_LengthSquared(&heldActorPositionOffset) > HELD_ACTOR_MAX_DISTANCE_SQUARED)
 				{
 					player->heldActor = NULL;

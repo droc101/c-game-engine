@@ -7,6 +7,7 @@
 #include <engine/graphics/Drawing.h>
 #include <engine/graphics/Font.h>
 #include <engine/graphics/RenderingHelpers.h>
+#include <engine/physics/Physics.h>
 #include <engine/structs/Actor.h>
 #include <engine/structs/ActorDefinition.h>
 #include <engine/structs/Camera.h>
@@ -56,16 +57,14 @@ static void WorldTextRenderUi(Actor *this)
 	if (cam)
 	{
 		const WorldTextData *data = this->extraData;
-		JPH_RVec3 position;
-		JPH_BodyInterface_GetPosition(this->bodyInterface, this->bodyId, &position);
-
-		const float dst = glm_vec3_distance((float *)&position, (float *)&cam->transform.position);
+		const float dst = glm_vec3_distance(VECTOR3_TO_VEC3(this->previousTickEndTransform.position),
+											VECTOR3_TO_VEC3(cam->transform.position));
 		if (dst > data->visibleDistance)
 		{
 			return;
 		}
 
-		const Vector2 screenPosition = ProjectPosition((float *)&position, cam);
+		const Vector2 screenPosition = ProjectPosition(VECTOR3_TO_VEC3(this->previousTickEndTransform.position), cam);
 		if (screenPosition.x > (1 << 24) || screenPosition.y > (1 << 24))
 		{
 			return;
