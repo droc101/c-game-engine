@@ -209,8 +209,13 @@ void CreateSwapchain()
 		presentModes[0] = VK_PRESENT_MODE_FIFO_KHR;
 	} else
 	{
+#ifdef WIN32
+		presentModes[0] = VK_PRESENT_MODE_IMMEDIATE_KHR;
+		presentModes[1] = VK_PRESENT_MODE_MAILBOX_KHR;
+#else
 		presentModes[0] = VK_PRESENT_MODE_MAILBOX_KHR;
 		presentModes[1] = VK_PRESENT_MODE_IMMEDIATE_KHR;
+#endif
 		presentModes[2] = VK_PRESENT_MODE_FIFO_KHR;
 	}
 
