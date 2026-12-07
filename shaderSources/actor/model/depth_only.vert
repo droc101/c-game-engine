@@ -1,6 +1,6 @@
 #version 460
 
-#include "../../include/shadow_maps_shared.inc.glsl"
+#include "shadow_maps_shared.inc.glsl"
 
 layout(binding = 8, scalar) readonly restrict buffer InstanceData {
     ActorModelInstanceData instanceDatas[];

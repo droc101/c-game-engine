@@ -11,6 +11,7 @@
 #define GAME_LIGHT_H
 
 #include <cglm/vec3.h>
+#include <joltc/Physics/Body/BodyID.h>
 
 #define MAX_LIGHT_COUNT 128
 

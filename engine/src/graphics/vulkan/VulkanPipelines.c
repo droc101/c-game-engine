@@ -6,9 +6,10 @@
 #include <cglm/types.h>
 #include <engine/assets/AssetReader.h>
 #include <engine/assets/ModelLoader.h>
-#include <engine/assets/ShaderLoader.h>
+#include <engine/graphics/vulkan/VulkanDebug.h>
 #include <engine/graphics/vulkan/VulkanHelpers.h>
 #include <engine/graphics/vulkan/VulkanInternal.h>
+#include <engine/graphics/vulkan/VulkanShaders.h>
 #include <engine/helpers/Macros.h>
 #include <engine/structs/Map.h>
 #include <joltc/Math/Vector3.h>
@@ -19,7 +20,6 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <vulkan/vulkan_core.h>
-#include "engine/graphics/vulkan/VulkanDebug.h"
 
 #ifdef JPH_DEBUG_RENDERER
 // Needed to #ifndef JPH_DEBUG_RENDERER_WIREFRAME
@@ -149,10 +149,6 @@ static const VkPipelineDynamicStateCreateInfo DYNAMIC_STATE = {
 	.pDynamicStates = (VkDynamicState[]){VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR},
 };
 
-static LunaShaderModule modelShadedFragShaderModule = LUNA_NULL_HANDLE;
-static LunaShaderModule modelUnshadedFragShaderModule = LUNA_NULL_HANDLE;
-static LunaShaderModule shadowMapsFragShaderModule = LUNA_NULL_HANDLE;
-
 static const VkSpecializationMapEntry DEPTH_ONLY_SPECIALIZATION_MAP_ENTRY = {
 	.size = sizeof(uint32_t),
 };
@@ -213,19 +209,14 @@ static VkSpecializationInfo shadedSpecializationInfo = {
 
 static inline void CreateUIPipeline()
 {
-	LunaShaderModule vertShaderModule = LUNA_NULL_HANDLE;
-	LunaShaderModule fragShaderModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("ui_v"), SHADER_TYPE_VERT, &vertShaderModule);
-	CreateShaderModule(SHADER("ui_f"), SHADER_TYPE_FRAG, &fragShaderModule);
-
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = vertShaderModule,
+			.module = GetShaderModule(SHADER("ui_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = fragShaderModule,
+			.module = GetShaderModule(SHADER("ui_f")),
 		},
 	};
 
@@ -309,19 +300,14 @@ static inline void CreateUIPipeline()
 
 static inline void CreateShadedMapPipeline()
 {
-	LunaShaderModule vertShaderModule = LUNA_NULL_HANDLE;
-	LunaShaderModule fragShaderModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("map/shaded_v"), SHADER_TYPE_VERT, &vertShaderModule);
-	CreateShaderModule(SHADER("map/shaded_f"), SHADER_TYPE_FRAG, &fragShaderModule);
-
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = vertShaderModule,
+			.module = GetShaderModule(SHADER("map/shaded_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = fragShaderModule,
+			.module = GetShaderModule(SHADER("map/shaded_f")),
 			.specializationInfo = &shadedSpecializationInfo,
 		},
 	};
@@ -402,17 +388,14 @@ static inline void CreateShadedMapPipeline()
 
 static inline void CreateUnshadedMapPipeline()
 {
-	LunaShaderModule vertShaderModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("map/unshaded_v"), SHADER_TYPE_VERT, &vertShaderModule);
-
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = vertShaderModule,
+			.module = GetShaderModule(SHADER("map/unshaded_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = modelUnshadedFragShaderModule,
+			.module = GetShaderModule(SHADER("model/unshaded_f")),
 			.specializationInfo = &unshadedSpecializationInfo,
 		},
 	};
@@ -481,19 +464,14 @@ static inline void CreateUnshadedMapPipeline()
 
 static inline void CreateSkyPipeline()
 {
-	LunaShaderModule vertShaderModule = LUNA_NULL_HANDLE;
-	LunaShaderModule fragShaderModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("sky_v"), SHADER_TYPE_VERT, &vertShaderModule);
-	CreateShaderModule(SHADER("sky_f"), SHADER_TYPE_FRAG, &fragShaderModule);
-
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = vertShaderModule,
+			.module = GetShaderModule(SHADER("sky_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = fragShaderModule,
+			.module = GetShaderModule(SHADER("sky_f")),
 			.specializationInfo = &unshadedSpecializationInfo,
 		},
 	};
@@ -565,17 +543,14 @@ static inline void CreateShadedModelPipeline()
 	static_assert(offsetof(ModelInstanceData, textureIndex) ==
 				  offsetof(ModelInstanceData, materialColor) + SizeofMember(ModelInstanceData, materialColor));
 
-	LunaShaderModule vertShaderModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("model/shaded_v"), SHADER_TYPE_VERT, &vertShaderModule);
-
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = vertShaderModule,
+			.module = GetShaderModule(SHADER("model/shaded_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = modelShadedFragShaderModule,
+			.module = GetShaderModule(SHADER("model/shaded_f")),
 			.specializationInfo = &shadedSpecializationInfo,
 		},
 	};
@@ -684,17 +659,14 @@ static inline void CreateShadedModelPipeline()
 
 static inline void CreateUnshadedModelPipeline()
 {
-	LunaShaderModule vertShaderModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("model/unshaded_v"), SHADER_TYPE_VERT, &vertShaderModule);
-
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = vertShaderModule,
+			.module = GetShaderModule(SHADER("model/unshaded_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = modelUnshadedFragShaderModule,
+			.module = GetShaderModule(SHADER("model/unshaded_f")),
 			.specializationInfo = &unshadedSpecializationInfo,
 		},
 	};
@@ -797,17 +769,14 @@ static inline void CreateUnshadedModelPipeline()
 
 static inline void CreateShadedActorModelPipeline()
 {
-	LunaShaderModule vertShaderModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("actor/model/shaded_v"), SHADER_TYPE_VERT, &vertShaderModule);
-
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = vertShaderModule,
+			.module = GetShaderModule(SHADER("actor/model/shaded_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = modelShadedFragShaderModule,
+			.module = GetShaderModule(SHADER("model/shaded_f")),
 			.specializationInfo = &shadedSpecializationInfo,
 		},
 	};
@@ -887,17 +856,14 @@ static inline void CreateShadedActorModelPipeline()
 
 static inline void CreateUnshadedActorModelPipeline()
 {
-	LunaShaderModule vertShaderModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("actor/model/unshaded_v"), SHADER_TYPE_VERT, &vertShaderModule);
-
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = vertShaderModule,
+			.module = GetShaderModule(SHADER("actor/model/unshaded_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = modelUnshadedFragShaderModule,
+			.module = GetShaderModule(SHADER("model/unshaded_f")),
 			.specializationInfo = &unshadedSpecializationInfo,
 		},
 	};
@@ -971,30 +937,25 @@ static inline void CreateUnshadedActorModelPipeline()
 
 static inline void CreateActorWallPipelines()
 {
-	LunaShaderModule shadedVertModule = LUNA_NULL_HANDLE;
-	LunaShaderModule unshadedVertModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("actor/wall/shaded_v"), SHADER_TYPE_VERT, &shadedVertModule);
-	CreateShaderModule(SHADER("actor/wall/unshaded_v"), SHADER_TYPE_VERT, &unshadedVertModule);
-
 	const LunaPipelineShaderStageCreationInfo shadedShaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = shadedVertModule,
+			.module = GetShaderModule(SHADER("actor/wall/shaded_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = modelShadedFragShaderModule,
+			.module = GetShaderModule(SHADER("model/shaded_f")),
 			.specializationInfo = &shadedSpecializationInfo,
 		},
 	};
 	const LunaPipelineShaderStageCreationInfo unshadedShaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = unshadedVertModule,
+			.module = GetShaderModule(SHADER("actor/wall/unshaded_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = modelUnshadedFragShaderModule,
+			.module = GetShaderModule(SHADER("model/unshaded_f")),
 			.specializationInfo = &unshadedSpecializationInfo,
 		},
 	};
@@ -1083,19 +1044,14 @@ static inline void CreateActorWallPipelines()
 
 static inline void CreateCullingSpheresPipeline()
 {
-	LunaShaderModule vertShaderModule = LUNA_NULL_HANDLE;
-	LunaShaderModule fragShaderModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("debug/culling_spheres_v"), SHADER_TYPE_VERT, &vertShaderModule);
-	CreateShaderModule(SHADER("debug/culling_spheres_f"), SHADER_TYPE_FRAG, &fragShaderModule);
-
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = vertShaderModule,
+			.module = GetShaderModule(SHADER("debug/culling_spheres_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = fragShaderModule,
+			.module = GetShaderModule(SHADER("debug/culling_spheres_f")),
 		},
 	};
 
@@ -1160,19 +1116,14 @@ static inline void CreateCullingSpheresPipeline()
 static inline void CreateDebugDrawPipeline()
 {
 #ifdef JPH_DEBUG_RENDERER
-	LunaShaderModule vertShaderModule = LUNA_NULL_HANDLE;
-	LunaShaderModule fragShaderModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("debug/generic_v"), SHADER_TYPE_VERT, &vertShaderModule);
-	CreateShaderModule(SHADER("debug/generic_f"), SHADER_TYPE_FRAG, &fragShaderModule);
-
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = vertShaderModule,
+			.module = GetShaderModule(SHADER("debug/generic_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = fragShaderModule,
+			.module = GetShaderModule(SHADER("debug/generic_f")),
 		},
 	};
 
@@ -1265,13 +1216,10 @@ static inline void CreateOpaqueMapDepthPipelines(const bool shadowMaps)
 		lunaDestroyGraphicsPipeline(device, pipelines.depthPrepass.opaqueMap);
 	}
 
-	LunaShaderModule shaderModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("map/opaque_materials_depth_only_v"), SHADER_TYPE_VERT, &shaderModule);
-
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = shaderModule,
+			.module = GetShaderModule(SHADER("map/opaque_materials_depth_only_v")),
 			.specializationInfo = &depthOnlySpecializationInfo,
 		},
 	};
@@ -1352,18 +1300,15 @@ static inline void CreateMapShadowMapPipeline(const bool shadowMaps)
 		lunaDestroyGraphicsPipeline(device, pipelines.depthPrepass.map);
 	}
 
-	LunaShaderModule shaderModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("map/depth_only_v"), SHADER_TYPE_VERT, &shaderModule);
-
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = shaderModule,
+			.module = GetShaderModule(SHADER("map/depth_only_v")),
 			.specializationInfo = &depthOnlySpecializationInfo,
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = shadowMapsFragShaderModule,
+			.module = GetShaderModule(SHADER("depth_only_f")),
 			.specializationInfo = &depthOnlySpecializationInfo,
 		},
 	};
@@ -1488,18 +1433,15 @@ static inline void CreateModelActorDepthPipelines(const bool shadowMaps)
 		lunaDestroyGraphicsPipeline(device, pipelines.depthPrepass.modelActors);
 	}
 
-	LunaShaderModule shaderModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("actor/model/depth_only_v"), SHADER_TYPE_VERT, &shaderModule);
-
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = shaderModule,
+			.module = GetShaderModule(SHADER("actor/model/depth_only_v")),
 			.specializationInfo = &depthOnlySpecializationInfo,
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = shadowMapsFragShaderModule,
+			.module = GetShaderModule(SHADER("depth_only_f")),
 			.specializationInfo = &depthOnlySpecializationInfo,
 		},
 	};
@@ -1605,18 +1547,15 @@ static inline void CreateWallActorDepthPipelines(const bool shadowMaps)
 		lunaDestroyGraphicsPipeline(device, pipelines.depthPrepass.wallActors);
 	}
 
-	LunaShaderModule shaderModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("actor/wall/depth_only_v"), SHADER_TYPE_VERT, &shaderModule);
-
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = shaderModule,
+			.module = GetShaderModule(SHADER("actor/wall/depth_only_v")),
 			.specializationInfo = &depthOnlySpecializationInfo,
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = shadowMapsFragShaderModule,
+			.module = GetShaderModule(SHADER("depth_only_f")),
 			.specializationInfo = &depthOnlySpecializationInfo,
 		},
 	};
@@ -1711,11 +1650,9 @@ static inline void CreateCullingDataClearPipeline()
 		.pushConstantRangeCount = 1,
 		.pushConstantsRanges = &pushConstantsRange,
 	};
-	LunaShaderModule shaderModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("clear_culling_data_c"), SHADER_TYPE_COMP, &shaderModule);
 	const LunaPipelineShaderStageCreationInfo shaderStageCreationInfo = {
 		.stage = VK_SHADER_STAGE_COMPUTE_BIT,
-		.module = shaderModule,
+		.module = GetShaderModule(SHADER("clear_culling_data_c")),
 	};
 	const LunaComputePipelineCreationInfo creationInfo = {
 		.shaderStageCreationInfo = shaderStageCreationInfo,
@@ -1735,11 +1672,9 @@ static inline void CreateCullingPipeline()
 		.descriptorSetLayoutCount = 2,
 		.descriptorSetLayouts = layouts,
 	};
-	LunaShaderModule shaderModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("culling_c"), SHADER_TYPE_COMP, &shaderModule);
 	const LunaPipelineShaderStageCreationInfo shaderStageCreationInfo = {
 		.stage = VK_SHADER_STAGE_COMPUTE_BIT,
-		.module = shaderModule,
+		.module = GetShaderModule(SHADER("culling_c")),
 	};
 	const LunaComputePipelineCreationInfo creationInfo = {
 		.shaderStageCreationInfo = shaderStageCreationInfo,
@@ -1762,11 +1697,9 @@ static inline void CreatePopulateClustersPipeline()
 		.dataSize = sizeof(SpecializationConstants),
 		.pData = &specializationConstants,
 	};
-	LunaShaderModule shaderModule = LUNA_NULL_HANDLE;
-	CreateShaderModule(SHADER("populate_clusters_c"), SHADER_TYPE_COMP, &shaderModule);
 	const LunaPipelineShaderStageCreationInfo shaderStageCreationInfo = {
 		.stage = VK_SHADER_STAGE_COMPUTE_BIT,
-		.module = shaderModule,
+		.module = GetShaderModule(SHADER("populate_clusters_c")),
 		.specializationInfo = &specializationInfo,
 	};
 	const LunaDescriptorSetLayout layouts[] = {
@@ -1802,9 +1735,6 @@ void CreateGraphicsPipelines()
 	unshadedSpecializationInfo.pData = &specializationConstants;
 	shadedSpecializationInfo.pData = &specializationConstants;
 
-	CreateShaderModule(SHADER("model/shaded_f"), SHADER_TYPE_FRAG, &modelShadedFragShaderModule);
-	CreateShaderModule(SHADER("model/unshaded_f"), SHADER_TYPE_FRAG, &modelUnshadedFragShaderModule);
-
 	CreateUIPipeline();
 	CreateShadedMapPipeline();
 	CreateUnshadedMapPipeline();
@@ -1822,8 +1752,6 @@ void CreateDepthGraphicsPipelines(void)
 {
 	shadowMapPushConstantRange.dataPointer = &shadowMapPushConstants;
 	shadowMapPipelineLayoutCreationInfo.descriptorSetLayouts = &descriptorSets.common.layout;
-
-	CreateShaderModule(SHADER("depth_only_f"), SHADER_TYPE_FRAG, &shadowMapsFragShaderModule);
 
 	CreateOpaqueMapDepthPipelines(shadowMapRenderPass != VK_NULL_HANDLE);
 	CreateMapShadowMapPipeline(shadowMapRenderPass != VK_NULL_HANDLE);

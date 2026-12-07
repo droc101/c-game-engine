@@ -116,24 +116,6 @@ void ClearTextureCache()
 	CreateTextureSamplers();
 }
 
-void CreateShaderModule(const char *path, const ShaderType shaderType, LunaShaderModule *shaderModule)
-{
-	Shader *shader = LoadShader(path);
-	VulkanTestBoolRecoverable(shader, {}, "Failed to load shader %s!", path);
-	assert(shader->type == shaderType);
-	(void)shaderType;
-
-	const LunaShaderModuleCreationInfo shaderModuleCreationInfo = {
-		.creationInfoType = LUNA_SHADER_MODULE_CREATION_INFO_TYPE_SPIRV,
-		.creationInfoUnion.spirv.size = sizeof(uint32_t) * shader->spirvLength,
-		.creationInfoUnion.spirv.spirv = shader->spirv,
-	};
-	VulkanTest(lunaCreateShaderModule(device, &shaderModuleCreationInfo, shaderModule),
-			   "Failed to create shader module!");
-
-	FreeShader(shader);
-}
-
 inline uint32_t TextureIndex(const char *texture)
 {
 	return ImageIndex(LoadImage(texture));

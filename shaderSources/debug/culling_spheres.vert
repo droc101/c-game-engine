@@ -1,6 +1,6 @@
 #version 460
 
-#include "../include/shared.inc.glsl"
+#include "shared.inc.glsl"
 
 layout(push_constant, scalar) uniform PushConstants {
     uvec2 cullingInfoAddress;

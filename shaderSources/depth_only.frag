@@ -1,6 +1,6 @@
 #version 460
 
-#include "include/shadow_maps_shared.inc.glsl"
+#include "shadow_maps_shared.inc.glsl"
 
 layout(location = 0, component = 0) in vec2 inUv;
 layout(location = 0, component = 3) in float inAlpha;

@@ -10,7 +10,6 @@
 #include <engine/subsystem/Logging.h>
 #include <stdbool.h>
 #include <stddef.h>
-#include <stdint.h>
 #include <stdlib.h>
 
 Shader *LoadShader(const char *asset)
@@ -34,12 +33,7 @@ Shader *LoadShader(const char *asset)
 	size_t bytesRemaining = assetData->size;
 	EXPECT_BYTES(1, bytesRemaining);
 	shader->type = ReadUint8(reader);
-	EXPECT_BYTES(sizeof(size_t), bytesRemaining);
-	shader->spirvLength = ReadSizeT(reader);
-	EXPECT_BYTES(shader->spirvLength * sizeof(uint32_t), bytesRemaining);
-	shader->spirv = calloc(shader->spirvLength, sizeof(uint32_t));
-	CheckAlloc(shader->spirv);
-	ReadBuffer(reader, shader->spirvLength * sizeof(uint32_t), shader->spirv);
+	shader->code = ReadStringSafe(reader, &bytesRemaining);
 
 	EXPECT_EOF_BYTES(bytesRemaining);
 	DestroyDataReader(reader);
@@ -50,6 +44,6 @@ Shader *LoadShader(const char *asset)
 
 void FreeShader(Shader *shader)
 {
-	free(shader->spirv);
+	free((char *)shader->code);
 	free(shader);
 }

@@ -1,6 +1,6 @@
 #version 460
 
-#include "../include/lighting.inc.glsl"
+#include "lighting.inc.glsl"
 
 layout(location = 0) in vec4 inColor;
 
