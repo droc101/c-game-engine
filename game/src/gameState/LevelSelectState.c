@@ -60,9 +60,7 @@ static void LevelSelectStateUpdate(GlobalState *state, const double delta)
 	{
 		ConsumeKey(mainThreadInput, SDL_SCANCODE_SPACE);
 		ConsumeButton(mainThreadInput, CONTROLLER_OK);
-		loadStateTransition = NULL;
-		loadStateLevelname = strdup(ListGetPointer(levelList, selectedLevel));
-		SetGameState(&LoadingState);
+		SetLoadingState(strdup(ListGetPointer(levelList, selectedLevel)), NULL);
 	}
 }
 
