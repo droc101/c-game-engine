@@ -1,6 +1,6 @@
 #version 460
 
-#include "include/shared.inc.glsl"
+#include "shared.inc.glsl"
 
 layout(binding = 4, scalar) readonly restrict uniform GlobalLightingBuffer {
 	vec4 color;

@@ -14,7 +14,7 @@
 #include <stdint.h>
 
 /// Shader asset version number
-#define SHADER_ASSET_VERSION 2
+#define SHADER_ASSET_VERSION 3
 
 typedef struct Shader Shader;
 
@@ -22,13 +22,13 @@ typedef struct Shader Shader;
 typedef enum ShaderType
 {
 	/// Fragment shader
-	SHADER_TYPE_FRAG,
+	SHADER_TYPE_FRAGMENT,
 	/// Vertex shader
-	SHADER_TYPE_VERT,
+	SHADER_TYPE_VERTEX,
 	/// Compute shader
-	SHADER_TYPE_COMP,
-	/// Geometry shader
-	SHADER_TYPE_GEOM,
+	SHADER_TYPE_COMPUTE,
+	/// A header file that cannot be compiled standalone but instead serves to act as a header file for other shaders
+	SHADER_TYPE_INCLUDE_ONLY_HEADER,
 } ShaderType;
 
 /// A loaded shader asset
@@ -36,10 +36,8 @@ struct Shader
 {
 	/// The type of this shader
 	ShaderType type;
-	/// The length of the SPIRV code (in number of @code uint32_t@endcode s
-	size_t spirvLength;
-	/// The SPIRV code
-	uint32_t *spirv;
+	/// The GLSL code
+	const char *code;
 };
 
 /**

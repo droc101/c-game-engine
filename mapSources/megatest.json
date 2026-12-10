@@ -11928,52 +11928,52 @@
         },
         {
             "editor_name": "",
-            "origin_x": -292.0,
+            "origin_x": -312.0,
             "origin_y": 8.0,
-            "origin_z": 24.0,
+            "origin_z": 32.0,
             "rotation_x": 0.0,
             "rotation_y": 0.0,
             "rotation_z": 0.0,
             "vertices": [
                 {
-                    "x": -4.0,
+                    "x": -24.0,
                     "y": 16.0,
-                    "z": -40.0
+                    "z": -48.0
                 },
                 {
-                    "x": 4.0,
+                    "x": 24.0,
                     "y": 16.0,
-                    "z": -40.0
+                    "z": -48.0
                 },
                 {
-                    "x": 4.0,
+                    "x": 24.0,
                     "y": 16.0,
-                    "z": 40.0
+                    "z": 48.0
                 },
                 {
-                    "x": -4.0,
+                    "x": -24.0,
                     "y": 16.0,
-                    "z": 40.0
+                    "z": 48.0
                 },
                 {
-                    "x": -4.0,
+                    "x": -24.0,
                     "y": -16.0,
-                    "z": -40.0
+                    "z": -48.0
                 },
                 {
-                    "x": 4.0,
+                    "x": 24.0,
                     "y": -16.0,
-                    "z": -40.0
+                    "z": -48.0
                 },
                 {
-                    "x": 4.0,
+                    "x": 24.0,
                     "y": -16.0,
-                    "z": 40.0
+                    "z": 48.0
                 },
                 {
-                    "x": -4.0,
+                    "x": -24.0,
                     "y": -16.0,
-                    "z": 40.0
+                    "z": 48.0
                 }
             ],
             "faces": [
@@ -12016,11 +12016,11 @@
                         7,
                         6
                     ],
-                    "material": "material/tools/invisible.gmtl",
+                    "material": "material/dev/wall_test.gmtl",
                     "texture_scale_x": 16.0,
                     "texture_scale_y": 16.0,
                     "texture_offset_x": 0.0,
-                    "texture_offset_y": 0.0,
+                    "texture_offset_y": 8.0,
                     "texture_rotation": 0.0,
                     "world_aligned_texture": true,
                     "units_per_luxel": 1.0
@@ -12228,7 +12228,7 @@
             "editor_name": "",
             "origin_x": -272.0,
             "origin_y": -12.0,
-            "origin_z": 24.0,
+            "origin_z": 32.0,
             "rotation_x": 0.0,
             "rotation_y": 0.0,
             "rotation_z": 0.0,
@@ -12236,42 +12236,42 @@
                 {
                     "x": -16.0,
                     "y": 4.0,
-                    "z": -40.0
+                    "z": -48.0
                 },
                 {
                     "x": 16.0,
                     "y": 4.0,
-                    "z": -40.0
+                    "z": -48.0
                 },
                 {
                     "x": 16.0,
                     "y": 4.0,
-                    "z": 40.0
+                    "z": 48.0
                 },
                 {
                     "x": -16.0,
                     "y": 4.0,
-                    "z": 40.0
+                    "z": 48.0
                 },
                 {
                     "x": -16.0,
                     "y": -4.0,
-                    "z": -40.0
+                    "z": -48.0
                 },
                 {
                     "x": 16.0,
                     "y": -4.0,
-                    "z": -40.0
+                    "z": -48.0
                 },
                 {
                     "x": 16.0,
                     "y": -4.0,
-                    "z": 40.0
+                    "z": 48.0
                 },
                 {
                     "x": -16.0,
                     "y": -4.0,
-                    "z": 40.0
+                    "z": 48.0
                 }
             ],
             "faces": [
@@ -12349,8 +12349,8 @@
                     "material": "material/dev/floor_test.gmtl",
                     "texture_scale_x": 16.0,
                     "texture_scale_y": 16.0,
-                    "texture_offset_x": 8.0,
-                    "texture_offset_y": 8.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 0.0,
                     "texture_rotation": 270.0,
                     "world_aligned_texture": true,
                     "units_per_luxel": 1.0
@@ -12377,7 +12377,7 @@
             "editor_name": "",
             "origin_x": -228.0,
             "origin_y": 8.0,
-            "origin_z": 40.0,
+            "origin_z": 64.0,
             "rotation_x": 0.0,
             "rotation_y": 0.0,
             "rotation_z": 0.0,
@@ -12385,42 +12385,42 @@
                 {
                     "x": -28.0,
                     "y": 16.0,
-                    "z": -24.0
+                    "z": -48.0
                 },
                 {
                     "x": 28.0,
                     "y": 16.0,
-                    "z": -24.0
+                    "z": -48.0
                 },
                 {
                     "x": 28.0,
                     "y": 16.0,
-                    "z": 24.0
+                    "z": 48.0
                 },
                 {
                     "x": -28.0,
                     "y": 16.0,
-                    "z": 24.0
+                    "z": 48.0
                 },
                 {
                     "x": -28.0,
                     "y": -16.0,
-                    "z": -24.0
+                    "z": -48.0
                 },
                 {
                     "x": 28.0,
                     "y": -16.0,
-                    "z": -24.0
+                    "z": -48.0
                 },
                 {
                     "x": 28.0,
                     "y": -16.0,
-                    "z": 24.0
+                    "z": 48.0
                 },
                 {
                     "x": -28.0,
                     "y": -16.0,
-                    "z": 24.0
+                    "z": 48.0
                 }
             ],
             "faces": [
@@ -12479,11 +12479,11 @@
                         4,
                         7
                     ],
-                    "material": "material/tools/invisible.gmtl",
+                    "material": "material/dev/wall_test.gmtl",
                     "texture_scale_x": 16.0,
                     "texture_scale_y": 16.0,
                     "texture_offset_x": 0.0,
-                    "texture_offset_y": 0.0,
+                    "texture_offset_y": 8.0,
                     "texture_rotation": 0.0,
                     "world_aligned_texture": true,
                     "units_per_luxel": 1.0
@@ -12526,7 +12526,7 @@
             "editor_name": "",
             "origin_x": -272.0,
             "origin_y": 28.0,
-            "origin_z": 24.0,
+            "origin_z": 48.0,
             "rotation_x": 0.0,
             "rotation_y": 0.0,
             "rotation_z": 0.0,
@@ -12534,42 +12534,42 @@
                 {
                     "x": -16.0,
                     "y": 4.0,
-                    "z": -40.0
+                    "z": -64.0
                 },
                 {
                     "x": 16.0,
                     "y": 4.0,
-                    "z": -40.0
+                    "z": -64.0
                 },
                 {
                     "x": 16.0,
                     "y": 4.0,
-                    "z": 40.0
+                    "z": 64.0
                 },
                 {
                     "x": -16.0,
                     "y": 4.0,
-                    "z": 40.0
+                    "z": 64.0
                 },
                 {
                     "x": -16.0,
                     "y": -4.0,
-                    "z": -40.0
+                    "z": -64.0
                 },
                 {
                     "x": 16.0,
                     "y": -4.0,
-                    "z": -40.0
+                    "z": -64.0
                 },
                 {
                     "x": 16.0,
                     "y": -4.0,
-                    "z": 40.0
+                    "z": 64.0
                 },
                 {
                     "x": -16.0,
                     "y": -4.0,
-                    "z": 40.0
+                    "z": 64.0
                 }
             ],
             "faces": [
@@ -12663,8 +12663,8 @@
                     "material": "material/dev/ceiling_test.gmtl",
                     "texture_scale_x": 16.0,
                     "texture_scale_y": 16.0,
-                    "texture_offset_x": 8.0,
-                    "texture_offset_y": 8.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 0.0,
                     "texture_rotation": 90.0,
                     "world_aligned_texture": true,
                     "units_per_luxel": 1.0
@@ -13120,50 +13120,50 @@
         },
         {
             "editor_name": "",
-            "origin_x": -272.0,
+            "origin_x": -296.0,
             "origin_y": 8.0,
-            "origin_z": 68.0,
+            "origin_z": 116.0,
             "rotation_x": 0.0,
             "rotation_y": 0.0,
             "rotation_z": 0.0,
             "vertices": [
                 {
-                    "x": -16.0,
+                    "x": -40.0,
                     "y": 16.0,
                     "z": -4.0
                 },
                 {
-                    "x": 16.0,
+                    "x": 40.0,
                     "y": 16.0,
                     "z": -4.0
                 },
                 {
-                    "x": 16.0,
-                    "y": 16.0,
-                    "z": 4.0
-                },
-                {
-                    "x": -16.0,
+                    "x": 40.0,
                     "y": 16.0,
                     "z": 4.0
                 },
                 {
-                    "x": -16.0,
+                    "x": -40.0,
+                    "y": 16.0,
+                    "z": 4.0
+                },
+                {
+                    "x": -40.0,
                     "y": -16.0,
                     "z": -4.0
                 },
                 {
-                    "x": 16.0,
+                    "x": 40.0,
                     "y": -16.0,
                     "z": -4.0
                 },
                 {
-                    "x": 16.0,
+                    "x": 40.0,
                     "y": -16.0,
                     "z": 4.0
                 },
                 {
-                    "x": -16.0,
+                    "x": -40.0,
                     "y": -16.0,
                     "z": 4.0
                 }
@@ -13176,7 +13176,7 @@
                         5,
                         4
                     ],
-                    "material": "material/tools/invisible.gmtl",
+                    "material": "material/dev/wall_test.gmtl",
                     "texture_scale_x": 16.0,
                     "texture_scale_y": 16.0,
                     "texture_offset_x": 0.0,
@@ -13262,6 +13262,453 @@
                     "texture_offset_x": 0.0,
                     "texture_offset_y": 0.0,
                     "texture_rotation": 0.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                }
+            ]
+        },
+        {
+            "editor_name": "",
+            "origin_x": -296.0,
+            "origin_y": -12.0,
+            "origin_z": 96.0,
+            "rotation_x": 0.0,
+            "rotation_y": 0.0,
+            "rotation_z": 0.0,
+            "vertices": [
+                {
+                    "x": -40.0,
+                    "y": 4.0,
+                    "z": -16.0
+                },
+                {
+                    "x": 40.0,
+                    "y": 4.0,
+                    "z": -16.0
+                },
+                {
+                    "x": 40.0,
+                    "y": 4.0,
+                    "z": 16.0
+                },
+                {
+                    "x": -40.0,
+                    "y": 4.0,
+                    "z": 16.0
+                },
+                {
+                    "x": -40.0,
+                    "y": -4.0,
+                    "z": -16.0
+                },
+                {
+                    "x": 40.0,
+                    "y": -4.0,
+                    "z": -16.0
+                },
+                {
+                    "x": 40.0,
+                    "y": -4.0,
+                    "z": 16.0
+                },
+                {
+                    "x": -40.0,
+                    "y": -4.0,
+                    "z": 16.0
+                }
+            ],
+            "faces": [
+                {
+                    "indices": [
+                        0,
+                        1,
+                        5,
+                        4
+                    ],
+                    "material": "material/tools/invisible.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 0.0,
+                    "texture_rotation": 0.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                },
+                {
+                    "indices": [
+                        1,
+                        2,
+                        6,
+                        5
+                    ],
+                    "material": "material/tools/invisible.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 0.0,
+                    "texture_rotation": 0.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                },
+                {
+                    "indices": [
+                        2,
+                        3,
+                        7,
+                        6
+                    ],
+                    "material": "material/tools/invisible.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 0.0,
+                    "texture_rotation": 0.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                },
+                {
+                    "indices": [
+                        3,
+                        0,
+                        4,
+                        7
+                    ],
+                    "material": "material/tools/invisible.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 0.0,
+                    "texture_rotation": 0.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                },
+                {
+                    "indices": [
+                        0,
+                        3,
+                        2,
+                        1
+                    ],
+                    "material": "material/dev/floor_test.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 8.0,
+                    "texture_offset_y": 8.0,
+                    "texture_rotation": 270.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                },
+                {
+                    "indices": [
+                        4,
+                        5,
+                        6,
+                        7
+                    ],
+                    "material": "material/tools/invisible.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 0.0,
+                    "texture_rotation": 0.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                }
+            ]
+        },
+        {
+            "editor_name": "",
+            "origin_x": -340.0,
+            "origin_y": 8.0,
+            "origin_z": 96.0,
+            "rotation_x": 0.0,
+            "rotation_y": 0.0,
+            "rotation_z": 0.0,
+            "vertices": [
+                {
+                    "x": -4.0,
+                    "y": 16.0,
+                    "z": -16.0
+                },
+                {
+                    "x": 4.0,
+                    "y": 16.0,
+                    "z": -16.0
+                },
+                {
+                    "x": 4.0,
+                    "y": 16.0,
+                    "z": 16.0
+                },
+                {
+                    "x": -4.0,
+                    "y": 16.0,
+                    "z": 16.0
+                },
+                {
+                    "x": -4.0,
+                    "y": -16.0,
+                    "z": -16.0
+                },
+                {
+                    "x": 4.0,
+                    "y": -16.0,
+                    "z": -16.0
+                },
+                {
+                    "x": 4.0,
+                    "y": -16.0,
+                    "z": 16.0
+                },
+                {
+                    "x": -4.0,
+                    "y": -16.0,
+                    "z": 16.0
+                }
+            ],
+            "faces": [
+                {
+                    "indices": [
+                        0,
+                        1,
+                        5,
+                        4
+                    ],
+                    "material": "material/tools/invisible.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 0.0,
+                    "texture_rotation": 0.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                },
+                {
+                    "indices": [
+                        1,
+                        2,
+                        6,
+                        5
+                    ],
+                    "material": "material/white_light.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 8.0,
+                    "texture_rotation": 0.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                },
+                {
+                    "indices": [
+                        2,
+                        3,
+                        7,
+                        6
+                    ],
+                    "material": "material/tools/invisible.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 0.0,
+                    "texture_rotation": 0.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                },
+                {
+                    "indices": [
+                        3,
+                        0,
+                        4,
+                        7
+                    ],
+                    "material": "material/tools/invisible.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 0.0,
+                    "texture_rotation": 0.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                },
+                {
+                    "indices": [
+                        0,
+                        3,
+                        2,
+                        1
+                    ],
+                    "material": "material/tools/invisible.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 0.0,
+                    "texture_rotation": 0.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                },
+                {
+                    "indices": [
+                        4,
+                        5,
+                        6,
+                        7
+                    ],
+                    "material": "material/tools/invisible.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 0.0,
+                    "texture_rotation": 0.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                }
+            ]
+        },
+        {
+            "editor_name": "",
+            "origin_x": -312.0,
+            "origin_y": 28.0,
+            "origin_z": 96.0,
+            "rotation_x": 0.0,
+            "rotation_y": 0.0,
+            "rotation_z": 0.0,
+            "vertices": [
+                {
+                    "x": -24.0,
+                    "y": 4.0,
+                    "z": -16.0
+                },
+                {
+                    "x": 24.0,
+                    "y": 4.0,
+                    "z": -16.0
+                },
+                {
+                    "x": 24.0,
+                    "y": 4.0,
+                    "z": 16.0
+                },
+                {
+                    "x": -24.0,
+                    "y": 4.0,
+                    "z": 16.0
+                },
+                {
+                    "x": -24.0,
+                    "y": -4.0,
+                    "z": -16.0
+                },
+                {
+                    "x": 24.0,
+                    "y": -4.0,
+                    "z": -16.0
+                },
+                {
+                    "x": 24.0,
+                    "y": -4.0,
+                    "z": 16.0
+                },
+                {
+                    "x": -24.0,
+                    "y": -4.0,
+                    "z": 16.0
+                }
+            ],
+            "faces": [
+                {
+                    "indices": [
+                        0,
+                        1,
+                        5,
+                        4
+                    ],
+                    "material": "material/tools/invisible.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 0.0,
+                    "texture_rotation": 0.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                },
+                {
+                    "indices": [
+                        1,
+                        2,
+                        6,
+                        5
+                    ],
+                    "material": "material/tools/invisible.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 0.0,
+                    "texture_rotation": 0.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                },
+                {
+                    "indices": [
+                        2,
+                        3,
+                        7,
+                        6
+                    ],
+                    "material": "material/tools/invisible.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 0.0,
+                    "texture_rotation": 0.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                },
+                {
+                    "indices": [
+                        3,
+                        0,
+                        4,
+                        7
+                    ],
+                    "material": "material/tools/invisible.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 0.0,
+                    "texture_rotation": 0.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                },
+                {
+                    "indices": [
+                        0,
+                        3,
+                        2,
+                        1
+                    ],
+                    "material": "material/tools/invisible.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 0.0,
+                    "texture_offset_y": 0.0,
+                    "texture_rotation": 0.0,
+                    "world_aligned_texture": true,
+                    "units_per_luxel": 1.0
+                },
+                {
+                    "indices": [
+                        4,
+                        5,
+                        6,
+                        7
+                    ],
+                    "material": "material/dev/ceiling_test.gmtl",
+                    "texture_scale_x": 16.0,
+                    "texture_scale_y": 16.0,
+                    "texture_offset_x": 8.0,
+                    "texture_offset_y": 8.0,
+                    "texture_rotation": 90.0,
                     "world_aligned_texture": true,
                     "units_per_luxel": 1.0
                 }
@@ -23477,14 +23924,14 @@
         {
             "class": "trigger_map",
             "position": {
-                "x": -248.0,
+                "x": -272.0,
                 "y": 8.0,
-                "z": -0.0
+                "z": 56.0
             },
             "rotation": {
-                "x": 0.0,
-                "y": 90.0,
-                "z": 0.0
+                "x": -0.0,
+                "y": -180.0,
+                "z": -0.0
             },
             "connections": [],
             "params": {
@@ -23519,60 +23966,15 @@
             }
         },
         {
-            "class": "light_point",
+            "class": "entrance",
             "position": {
                 "x": -272.0,
                 "y": 8.0,
-                "z": 32.0
+                "z": 24.0
             },
             "rotation": {
-                "x": 0.0,
-                "y": 0.0,
-                "z": 0.0
-            },
-            "connections": [],
-            "params": {
-                "attenuation_multiplier": {
-                    "type": "float",
-                    "value": 25.0
-                },
-                "brightness": {
-                    "type": "float",
-                    "value": 1.0
-                },
-                "color": {
-                    "type": "color",
-                    "value": {
-                        "r": 1.0,
-                        "g": 1.0,
-                        "b": 1.0,
-                        "a": 1.0
-                    }
-                },
-                "constant_attenuation": {
-                    "type": "float",
-                    "value": 0.25
-                },
-                "linear_attenuation": {
-                    "type": "float",
-                    "value": 1.0
-                },
-                "quadratic_attenuation": {
-                    "type": "float",
-                    "value": 1.0
-                }
-            }
-        },
-        {
-            "class": "entrance",
-            "position": {
-                "x": -224.0,
-                "y": 8.0,
-                "z": 0.0
-            },
-            "rotation": {
-                "x": 0.0,
-                "y": 270.0,
+                "x": -0.0,
+                "y": 1.001791224553017e-05,
                 "z": 0.0
             },
             "connections": [],
@@ -23586,9 +23988,9 @@
         {
             "class": "prop_model_static",
             "position": {
-                "x": 416.0,
+                "x": 400.0,
                 "y": 8.0,
-                "z": 64.0
+                "z": 88.0
             },
             "rotation": {
                 "x": 0.0,
@@ -23677,9 +24079,9 @@
         {
             "class": "light_spot",
             "position": {
-                "x": 416.0,
+                "x": 400.0,
                 "y": -4.0,
-                "z": 52.0
+                "z": 72.0
             },
             "rotation": {
                 "x": 40.0000114440918,
@@ -23778,6 +24180,137 @@
                 "visible_distance": {
                     "type": "float",
                     "value": 80.0
+                }
+            }
+        },
+        {
+            "class": "prop_model_static",
+            "position": {
+                "x": 432.0,
+                "y": 8.0,
+                "z": 88.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "connections": [],
+            "params": {
+                "affect_lightmap": {
+                    "type": "bool",
+                    "value": true
+                },
+                "collision": {
+                    "type": "byte",
+                    "value": 1
+                },
+                "color": {
+                    "type": "color",
+                    "value": {
+                        "r": 1.0,
+                        "g": 1.0,
+                        "b": 1.0,
+                        "a": 1.0
+                    }
+                },
+                "model": {
+                    "type": "string",
+                    "value": "model/alpha_test_cube.gmdl"
+                },
+                "skin": {
+                    "type": "int",
+                    "value": 0
+                }
+            }
+        },
+        {
+            "class": "light_point",
+            "position": {
+                "x": -272.0,
+                "y": 16.0,
+                "z": 96.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "connections": [],
+            "params": {
+                "attenuation_multiplier": {
+                    "type": "float",
+                    "value": 25.0
+                },
+                "brightness": {
+                    "type": "float",
+                    "value": 1.0
+                },
+                "color": {
+                    "type": "color",
+                    "value": {
+                        "r": 1.0,
+                        "g": 1.0,
+                        "b": 1.0,
+                        "a": 1.0
+                    }
+                },
+                "constant_attenuation": {
+                    "type": "float",
+                    "value": 0.25
+                },
+                "linear_attenuation": {
+                    "type": "float",
+                    "value": 1.0
+                },
+                "quadratic_attenuation": {
+                    "type": "float",
+                    "value": 1.0
+                }
+            }
+        },
+        {
+            "class": "light_point",
+            "position": {
+                "x": -272.0,
+                "y": 16.0,
+                "z": -0.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "connections": [],
+            "params": {
+                "attenuation_multiplier": {
+                    "type": "float",
+                    "value": 25.0
+                },
+                "brightness": {
+                    "type": "float",
+                    "value": 1.0
+                },
+                "color": {
+                    "type": "color",
+                    "value": {
+                        "r": 1.0,
+                        "g": 1.0,
+                        "b": 1.0,
+                        "a": 1.0
+                    }
+                },
+                "constant_attenuation": {
+                    "type": "float",
+                    "value": 0.25
+                },
+                "linear_attenuation": {
+                    "type": "float",
+                    "value": 1.0
+                },
+                "quadratic_attenuation": {
+                    "type": "float",
+                    "value": 1.0
                 }
             }
         }

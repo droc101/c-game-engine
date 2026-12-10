@@ -70,9 +70,7 @@ static void TriggerMapChange(const TriggerMapData *data)
 					  &transition->relativeAngle);
 
 
-	loadStateTransition = transition;
-	loadStateLevelname = strdup(data->mapName);
-	SetGameState(&LoadingState);
+	SetLoadingState(strdup(data->mapName), transition);
 }
 
 static void TriggerForceTriggerHandler(Actor *this, const Actor * /*sender*/, const Param * /*param*/)

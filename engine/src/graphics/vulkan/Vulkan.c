@@ -21,10 +21,10 @@
 #include <engine/graphics/vulkan/VulkanInternal.h>
 #include <engine/graphics/vulkan/VulkanModel.h>
 #include <engine/graphics/vulkan/VulkanRayTracing.h>
+#include <engine/graphics/vulkan/VulkanShaders.h>
 #include <engine/helpers/AllocHelpers.h>
 #include <engine/helpers/Macros.h>
 #include <engine/helpers/MathEx.h>
-#include <engine/helpers/PlatformHelpers.h>
 #include <engine/physics/Physics.h>
 #include <engine/physics/PlayerPhysics.h>
 #include <engine/structs/Camera.h>
@@ -1558,6 +1558,7 @@ static inline void UpdateLightShadowMap(VulkanLight *light,
 
 static inline void UpdateShadowMaps(const Map *map)
 {
+	// TODO: Real fix for this
 	if (!ShadowMapsEnabled() || true)
 	{
 		return;
@@ -1914,6 +1915,7 @@ static inline void HandleDeferredWork()
 		lunaDestroyComputePipeline(device, pipelines.clearCullingData);
 		lunaDestroyComputePipeline(device, pipelines.populateClusters);
 
+		CompileShaders();
 		CreateComputePipelines();
 		RecreateGraphicsPipelines();
 		CreateDepthGraphicsPipelines();
@@ -2011,6 +2013,7 @@ bool VK_Init(SDL_Window *window)
 	CreateSwapchain();
 	CreateRenderPass();
 	CreateDescriptorSetLayouts();
+	CompileShaders();
 	CreateComputePipelines();
 	CreateGraphicsPipelines();
 	CreateDescriptorSet();

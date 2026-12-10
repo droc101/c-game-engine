@@ -142,6 +142,13 @@ static void LoadingStateDestroy(void)
 	}
 }
 
+void SetLoadingState(char *levelName, MapTransition *transition)
+{
+	loadStateLevelname = levelName;
+	loadStateTransition = transition;
+	SetGameState(&LoadingState);
+}
+
 const GameState LoadingState = {
 	.UpdateGame = LoadingStateUpdate,
 	.RenderGame = LoadingStateRender,

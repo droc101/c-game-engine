@@ -6,7 +6,6 @@
 #define VULKANHELPERS_H
 
 #include <cglm/types.h>
-#include <engine/assets/ModelLoader.h>
 #include <engine/assets/ShaderLoader.h>
 #include <engine/assets/TextureLoader.h>
 #include <engine/graphics/vulkan/VulkanDebug.h>
@@ -594,8 +593,6 @@ enum PerFrustumBufferMagicConstants : uint32_t
 #pragma endregion variables
 
 void ClearTextureCache();
-
-void CreateShaderModule(const char *path, ShaderType shaderType, LunaShaderModule *shaderModule);
 
 uint32_t TextureIndex(const char *texture);
 

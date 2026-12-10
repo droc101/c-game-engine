@@ -1,6 +1,6 @@
 #version 460
 
-#include "../include/shared.inc.glsl"
+#include "shared.inc.glsl"
 
 layout(location = 0) in vec3 inPosition;
 layout(location = 1) flat in vec3 inCenter;

@@ -1,7 +1,7 @@
 #version 460
 
 #define UNSHADED
-#include "../include/model_fragment.inc.glsl"
+#include "model_fragment.inc.glsl"
 
 layout(location = 0) in vec4 inColor;
 

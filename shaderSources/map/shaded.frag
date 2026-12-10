@@ -1,6 +1,6 @@
 #version 460
 
-#include "../include/lighting.inc.glsl"
+#include "lighting.inc.glsl"
 
 layout(set = 0, binding = 2) uniform texture2D lightmapImage;
 #define lightmap sampler2D(lightmapImage, samplers[3])

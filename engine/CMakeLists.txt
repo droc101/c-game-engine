@@ -34,7 +34,7 @@ message(STATUS "Fetching Luna...")
 FetchContent_Declare(
         Luna
         GIT_REPOSITORY https://github.com/NBT22/Luna
-        GIT_TAG a90acda57af91ae6e3492c437ca10c45ed99e6bd
+        GIT_TAG 4fd9717ac98105c49dc0508acb449722f6b7e234
         GIT_PROGRESS TRUE
 )
 FetchContent_MakeAvailable(Luna)
@@ -188,6 +188,8 @@ target_sources(engine INTERFACE
         include/engine/graphics/vulkan/VulkanRayTracing.h
         src/graphics/vulkan/VulkanResources.c
         include/engine/graphics/vulkan/VulkanResources.h
+        src/graphics/vulkan/VulkanShaders.c
+        include/engine/graphics/vulkan/VulkanShaders.h
 
         src/helpers/Arguments.c
         include/engine/helpers/Arguments.h
