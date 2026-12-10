@@ -13,6 +13,7 @@
 #include <engine/structs/VideoPreset.h>
 #include <engine/subsystem/Error.h>
 #include <engine/subsystem/Input.h>
+#include <engine/uiStack/controls/Button.h>
 #include <engine/uiStack/controls/OptionsButton.h>
 #include <engine/uiStack/controls/Slider.h>
 #include <engine/uiStack/UiStack.h>
@@ -22,6 +23,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "gameState/options/DeveloperVideoOptionsState.h"
 #include "gameState/options/RestartPromptState.h"
 #include "gameState/OptionsState.h"
 #include "helpers/OptionsMenu.h"
@@ -178,6 +180,11 @@ static void ClearTexturesOptBtnCallback(const OptionsButtonValue * /*value*/, vo
 static void ClearTexturesSliderCallback(const ControlValue * /*value*/)
 {
 	rendererQueuedActions |= QUEUED_ACTION_CLEAR_ALL_TEXTURES;
+}
+
+static void DebugOptionsButtonCallback(Control * /*control*/, void * /*extraData*/)
+{
+	SetGameState(&DeveloperVideoOptionsState);
 }
 
 static void RequireRestartCallback(const OptionsButtonValue * /*value*/, void * /*extraData*/)
@@ -471,6 +478,14 @@ static void VideoOptionsStateSet(void)
 													   "Improves the appearance of textures viewed at sharp angles. "
 													   "Requires "
 													   "mipmaps to be enabled."));
+		OptionsMenuAddSection(videoOptionsMenu, NULL);
+		OptionsMenuAddLargeControl(videoOptionsMenu,
+								   CreateButtonControl(v2s(0),
+													   v2(480, 40),
+													   "Developer Options",
+													   DebugOptionsButtonCallback,
+													   TOP_CENTER,
+													   "Additional toggles or debug visuals"));
 
 		OptionsMenuAddSimpleHeaderFooter(videoOptionsMenu, "Video Options", BtnVideoOptionsBack);
 	}

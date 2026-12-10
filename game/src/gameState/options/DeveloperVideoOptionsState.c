@@ -2,7 +2,7 @@
 // Created by NBT22 on 9/1/26.
 //
 
-#include "gameState/RenderingTogglesState.h"
+#include "gameState/options/DeveloperVideoOptionsState.h"
 #include <engine/graphics/Drawing.h>
 #include <engine/graphics/vulkan/VulkanDebug.h>
 #include <engine/helpers/BackgroundMapManager.h>
@@ -26,7 +26,7 @@
 #include "gameState/OptionsState.h"
 #include "helpers/OptionsMenu.h"
 
-static OptionsMenu *renderingTogglesMenu;
+static OptionsMenu *developerVideoOptionsMenu;
 static bool enableBakedLighting = true;
 static DebugRendering debugRendering = DEBUG_RENDERING_DISABLED;
 
@@ -109,7 +109,7 @@ static void BtnRenderingTogglesBack(Control * /*control*/, void * /*extraData*/)
 	SetGameState(&OptionsState);
 }
 
-static void RenderingTogglesStateUpdate(GlobalState *state, const double delta)
+static void DeveloperVideoOptionsStateUpdate(GlobalState *state, const double delta)
 {
 	if (IsKeyJustPressed(mainThreadInput, SDL_SCANCODE_ESCAPE) ||
 		IsButtonJustPressed(mainThreadInput, CONTROLLER_CANCEL))
@@ -122,7 +122,7 @@ static void RenderingTogglesStateUpdate(GlobalState *state, const double delta)
 	}
 }
 
-static void RenderingTogglesStateRender(GlobalState *state, const double /*delta*/)
+static void DeveloperVideoOptionsStateRender(GlobalState *state, const double /*delta*/)
 {
 	if (optionsStateInGame)
 	{
@@ -132,16 +132,16 @@ static void RenderingTogglesStateRender(GlobalState *state, const double /*delta
 		RenderMenuBackground(state, true);
 	}
 
-	ProcessOptionsMenu(renderingTogglesMenu);
+	ProcessOptionsMenu(developerVideoOptionsMenu);
 }
 
-static void RenderingTogglesStateSet(void)
+static void DeveloperVideoOptionsStateSet(void)
 {
-	if (renderingTogglesMenu == NULL)
+	if (developerVideoOptionsMenu == NULL)
 	{
-		renderingTogglesMenu = CreateOptionsMenu();
+		developerVideoOptionsMenu = CreateOptionsMenu();
 
-		OptionsMenuAddLargeControl(renderingTogglesMenu,
+		OptionsMenuAddLargeControl(developerVideoOptionsMenu,
 								   CreateOptionsButtonControl(v2s(0),
 															  v2s(0),
 															  "Baked lighting: %s",
@@ -155,7 +155,7 @@ static void RenderingTogglesStateSet(void)
 															  },
 															  NULL));
 
-		OptionsMenuAddLargeControl(renderingTogglesMenu,
+		OptionsMenuAddLargeControl(developerVideoOptionsMenu,
 								   CreateSliderControl(v2s(0),
 													   v2s(0),
 													   "Debug rendering option",
@@ -172,38 +172,38 @@ static void RenderingTogglesStateSet(void)
 													   SliderLabelDebugRenderingType,
 													   NULL));
 
-		OptionsMenuAddSection(renderingTogglesMenu, "Culling Spheres");
-		OptionsMenuAddLargeControl(renderingTogglesMenu,
+		OptionsMenuAddSection(developerVideoOptionsMenu, "Culling Spheres");
+		OptionsMenuAddLargeControl(developerVideoOptionsMenu,
 								   CreateCullingSpheresFilterSlider("Opaque map geometry",
 																	&cullingSpheresFilters.opaqueMapModels));
-		OptionsMenuAddLargeControl(renderingTogglesMenu,
+		OptionsMenuAddLargeControl(developerVideoOptionsMenu,
 								   CreateCullingSpheresFilterSlider("Translucent map geometry",
 																	&cullingSpheresFilters.translucentMapModels));
-		OptionsMenuAddLargeControl(renderingTogglesMenu,
+		OptionsMenuAddLargeControl(developerVideoOptionsMenu,
 								   CreateCullingSpheresFilterSlider("Actor models",
 																	&cullingSpheresFilters.actorModels));
-		OptionsMenuAddLargeControl(renderingTogglesMenu,
+		OptionsMenuAddLargeControl(developerVideoOptionsMenu,
 								   CreateCullingSpheresFilterSlider("Actor walls", &cullingSpheresFilters.actorWalls));
 
-		OptionsMenuAddSimpleHeaderFooter(renderingTogglesMenu, "Rendering Toggles", BtnRenderingTogglesBack);
+		OptionsMenuAddSimpleHeaderFooter(developerVideoOptionsMenu, "Developer Video Options", BtnRenderingTogglesBack);
 	}
-	UiStackResetFocus(renderingTogglesMenu->stack);
+	UiStackResetFocus(developerVideoOptionsMenu->stack);
 }
 
-static void RenderingTogglesStateDestroy(void)
+static void DeveloperVideoOptionsStateDestroy(void)
 {
-	if (renderingTogglesMenu != NULL)
+	if (developerVideoOptionsMenu != NULL)
 	{
-		DestroyOptionsMenu(renderingTogglesMenu);
-		renderingTogglesMenu = NULL;
+		DestroyOptionsMenu(developerVideoOptionsMenu);
+		developerVideoOptionsMenu = NULL;
 	}
 }
 
-const GameState RenderingTogglesState = {
-	.UpdateGame = RenderingTogglesStateUpdate,
-	.RenderGame = RenderingTogglesStateRender,
+const GameState DeveloperVideoOptionsState = {
+	.UpdateGame = DeveloperVideoOptionsStateUpdate,
+	.RenderGame = DeveloperVideoOptionsStateRender,
 	.FixedUpdateGame = OptionsStateFixedUpdate,
-	.Destroy = RenderingTogglesStateDestroy,
-	.Set = RenderingTogglesStateSet,
+	.Destroy = DeveloperVideoOptionsStateDestroy,
+	.Set = DeveloperVideoOptionsStateSet,
 	.enableRelativeMouseMode = false,
 };
