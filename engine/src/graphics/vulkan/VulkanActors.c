@@ -206,6 +206,7 @@ static inline void ReallocateInstanceData(const LockingList *actors, const Insta
 		free(unshadedModelsDrawInfo);
 		free(shadedModelsCullingInfo);
 		free(unshadedModelsCullingInfo);
+		free(blasInstances);
 
 		shadedModelsInstanceIndices = malloc(instanceIndicesBytes);
 		CheckAlloc(shadedModelsInstanceIndices);

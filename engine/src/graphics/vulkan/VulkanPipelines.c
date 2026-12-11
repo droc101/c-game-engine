@@ -214,11 +214,11 @@ static inline void CreateUIPipeline()
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = GetShaderModule(SHADER("ui_v")),
+			.shader = GetShader(SHADER("ui_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = GetShaderModule(SHADER("ui_f")),
+			.shader = GetShader(SHADER("ui_f")),
 		},
 	};
 
@@ -305,11 +305,11 @@ static inline void CreateShadedMapPipeline()
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = GetShaderModule(SHADER("map/shaded_v")),
+			.shader = GetShader(SHADER("map/shaded_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = GetShaderModule(SHADER("map/shaded_f")),
+			.shader = GetShader(SHADER("map/shaded_f")),
 			.specializationInfo = &shadedSpecializationInfo,
 		},
 	};
@@ -393,11 +393,11 @@ static inline void CreateUnshadedMapPipeline()
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = GetShaderModule(SHADER("map/unshaded_v")),
+			.shader = GetShader(SHADER("map/unshaded_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = GetShaderModule(SHADER("model/unshaded_f")),
+			.shader = GetShader(SHADER("model/unshaded_f")),
 			.specializationInfo = &unshadedSpecializationInfo,
 		},
 	};
@@ -469,11 +469,11 @@ static inline void CreateSkyPipeline()
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = GetShaderModule(SHADER("sky_v")),
+			.shader = GetShader(SHADER("sky_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = GetShaderModule(SHADER("sky_f")),
+			.shader = GetShader(SHADER("sky_f")),
 			.specializationInfo = &unshadedSpecializationInfo,
 		},
 	};
@@ -548,11 +548,11 @@ static inline void CreateShadedModelPipeline()
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = GetShaderModule(SHADER("model/shaded_v")),
+			.shader = GetShader(SHADER("model/shaded_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = GetShaderModule(SHADER("model/shaded_f")),
+			.shader = GetShader(SHADER("model/shaded_f")),
 			.specializationInfo = &shadedSpecializationInfo,
 		},
 	};
@@ -664,11 +664,11 @@ static inline void CreateUnshadedModelPipeline()
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = GetShaderModule(SHADER("model/unshaded_v")),
+			.shader = GetShader(SHADER("model/unshaded_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = GetShaderModule(SHADER("model/unshaded_f")),
+			.shader = GetShader(SHADER("model/unshaded_f")),
 			.specializationInfo = &unshadedSpecializationInfo,
 		},
 	};
@@ -774,11 +774,11 @@ static inline void CreateShadedActorModelPipeline()
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = GetShaderModule(SHADER("actor/model/shaded_v")),
+			.shader = GetShader(SHADER("actor/model/shaded_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = GetShaderModule(SHADER("model/shaded_f")),
+			.shader = GetShader(SHADER("model/shaded_f")),
 			.specializationInfo = &shadedSpecializationInfo,
 		},
 	};
@@ -861,11 +861,11 @@ static inline void CreateUnshadedActorModelPipeline()
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = GetShaderModule(SHADER("actor/model/unshaded_v")),
+			.shader = GetShader(SHADER("actor/model/unshaded_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = GetShaderModule(SHADER("model/unshaded_f")),
+			.shader = GetShader(SHADER("model/unshaded_f")),
 			.specializationInfo = &unshadedSpecializationInfo,
 		},
 	};
@@ -942,22 +942,22 @@ static inline void CreateActorWallPipelines()
 	const LunaPipelineShaderStageCreationInfo shadedShaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = GetShaderModule(SHADER("actor/wall/shaded_v")),
+			.shader = GetShader(SHADER("actor/wall/shaded_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = GetShaderModule(SHADER("model/shaded_f")),
+			.shader = GetShader(SHADER("model/shaded_f")),
 			.specializationInfo = &shadedSpecializationInfo,
 		},
 	};
 	const LunaPipelineShaderStageCreationInfo unshadedShaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = GetShaderModule(SHADER("actor/wall/unshaded_v")),
+			.shader = GetShader(SHADER("actor/wall/unshaded_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = GetShaderModule(SHADER("model/unshaded_f")),
+			.shader = GetShader(SHADER("model/unshaded_f")),
 			.specializationInfo = &unshadedSpecializationInfo,
 		},
 	};
@@ -1049,11 +1049,11 @@ static inline void CreateCullingSpheresPipeline()
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = GetShaderModule(SHADER("debug/culling_spheres_v")),
+			.shader = GetShader(SHADER("debug/culling_spheres_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = GetShaderModule(SHADER("debug/culling_spheres_f")),
+			.shader = GetShader(SHADER("debug/culling_spheres_f")),
 		},
 	};
 
@@ -1121,11 +1121,11 @@ static inline void CreateDebugDrawPipeline()
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = GetShaderModule(SHADER("debug/generic_v")),
+			.shader = GetShader(SHADER("debug/generic_v")),
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = GetShaderModule(SHADER("debug/generic_f")),
+			.shader = GetShader(SHADER("debug/generic_f")),
 		},
 	};
 
@@ -1221,7 +1221,7 @@ static inline void CreateOpaqueMapDepthPipelines(const bool shadowMaps)
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = GetShaderModule(SHADER("map/opaque_materials_depth_only_v")),
+			.shader = GetShader(SHADER("map/opaque_materials_depth_only_v")),
 			.specializationInfo = &depthOnlySpecializationInfo,
 		},
 	};
@@ -1305,12 +1305,12 @@ static inline void CreateMapShadowMapPipeline(const bool shadowMaps)
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = GetShaderModule(SHADER("map/depth_only_v")),
+			.shader = GetShader(SHADER("map/depth_only_v")),
 			.specializationInfo = &depthOnlySpecializationInfo,
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = GetShaderModule(SHADER("depth_only_f")),
+			.shader = GetShader(SHADER("depth_only_f")),
 			.specializationInfo = &depthOnlySpecializationInfo,
 		},
 	};
@@ -1438,12 +1438,12 @@ static inline void CreateModelActorDepthPipelines(const bool shadowMaps)
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = GetShaderModule(SHADER("actor/model/depth_only_v")),
+			.shader = GetShader(SHADER("actor/model/depth_only_v")),
 			.specializationInfo = &depthOnlySpecializationInfo,
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = GetShaderModule(SHADER("depth_only_f")),
+			.shader = GetShader(SHADER("depth_only_f")),
 			.specializationInfo = &depthOnlySpecializationInfo,
 		},
 	};
@@ -1552,12 +1552,12 @@ static inline void CreateWallActorDepthPipelines(const bool shadowMaps)
 	const LunaPipelineShaderStageCreationInfo shaderStages[] = {
 		{
 			.stage = VK_SHADER_STAGE_VERTEX_BIT,
-			.module = GetShaderModule(SHADER("actor/wall/depth_only_v")),
+			.shader = GetShader(SHADER("actor/wall/depth_only_v")),
 			.specializationInfo = &depthOnlySpecializationInfo,
 		},
 		{
 			.stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-			.module = GetShaderModule(SHADER("depth_only_f")),
+			.shader = GetShader(SHADER("depth_only_f")),
 			.specializationInfo = &depthOnlySpecializationInfo,
 		},
 	};
@@ -1654,7 +1654,7 @@ static inline void CreateCullingDataClearPipeline()
 	};
 	const LunaPipelineShaderStageCreationInfo shaderStageCreationInfo = {
 		.stage = VK_SHADER_STAGE_COMPUTE_BIT,
-		.module = GetShaderModule(SHADER("clear_culling_data_c")),
+		.shader = GetShader(SHADER("clear_culling_data_c")),
 	};
 	const LunaComputePipelineCreationInfo creationInfo = {
 		.shaderStageCreationInfo = shaderStageCreationInfo,
@@ -1676,7 +1676,7 @@ static inline void CreateCullingPipeline()
 	};
 	const LunaPipelineShaderStageCreationInfo shaderStageCreationInfo = {
 		.stage = VK_SHADER_STAGE_COMPUTE_BIT,
-		.module = GetShaderModule(SHADER("culling_c")),
+		.shader = GetShader(SHADER("culling_c")),
 	};
 	const LunaComputePipelineCreationInfo creationInfo = {
 		.shaderStageCreationInfo = shaderStageCreationInfo,
@@ -1701,7 +1701,7 @@ static inline void CreatePopulateClustersPipeline()
 	};
 	const LunaPipelineShaderStageCreationInfo shaderStageCreationInfo = {
 		.stage = VK_SHADER_STAGE_COMPUTE_BIT,
-		.module = GetShaderModule(SHADER("populate_clusters_c")),
+		.shader = GetShader(SHADER("populate_clusters_c")),
 		.specializationInfo = &specializationInfo,
 	};
 	const LunaDescriptorSetLayout layouts[] = {

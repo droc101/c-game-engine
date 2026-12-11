@@ -7,9 +7,10 @@
 
 #include <luna/lunaTypes.h>
 
+/// @warning This function is not thread-safe
 void CompileShaders(void);
 
 /// @warning This function is not thread-safe
-LunaShaderModule GetShaderModule(const char *shaderName);
+LunaShader GetShader(const char *shaderName);
 
 #endif //GAME_VULKANSHADERS_H
