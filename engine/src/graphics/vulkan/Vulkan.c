@@ -1915,7 +1915,7 @@ static inline void HandleDeferredWork()
 		lunaDestroyComputePipeline(device, pipelines.clearCullingData);
 		lunaDestroyComputePipeline(device, pipelines.populateClusters);
 
-		CompileShaders();
+		(void)CompileShaders(); // We don't care about the return since it'll just fall back to the previous ones
 		CreateComputePipelines();
 		RecreateGraphicsPipelines();
 		CreateDepthGraphicsPipelines();
@@ -2003,7 +2003,7 @@ bool VK_Init(SDL_Window *window)
 
 	CreateInstance();
 	CreateSurface(window);
-	if (!CreateLogicalDevice())
+	if (!CreateLogicalDevice() || !CompileShaders())
 	{
 		VK_Cleanup();
 
@@ -2013,7 +2013,6 @@ bool VK_Init(SDL_Window *window)
 	CreateSwapchain();
 	CreateRenderPass();
 	CreateDescriptorSetLayouts();
-	CompileShaders();
 	CreateComputePipelines();
 	CreateGraphicsPipelines();
 	CreateDescriptorSet();

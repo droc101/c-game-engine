@@ -191,7 +191,7 @@ static bool LocalIncludeCallback(const char *requestedFile,
 	return true;
 }
 
-void CompileShaders(void)
+bool CompileShaders(void)
 {
 	if (shaderCompiler == LUNA_NULL_HANDLE)
 	{
@@ -238,7 +238,7 @@ void CompileShaders(void)
 			log[logSize - 1] = '\0';
 			ShowWarning("Loading shaders failed", log);
 			ShaderCache_swap(backupShaderCache, shaderCache);
-			return;
+			return false;
 		}
 		// Safe to discard the return since it will literally always either terminate or return VK_SUCCESS
 		(void)lunaCreateShaderFromSource(device, &shader->source, NULL, &shader->shader);
@@ -285,7 +285,10 @@ void CompileShaders(void)
 		log[logSize - 1] = '\0';
 		ShowWarning("Compiling shaders failed", log);
 		ShaderCache_swap(backupShaderCache, shaderCache);
+		return false;
 	}
+
+	return true;
 }
 
 LunaShader GetShader(const char *shaderName)
