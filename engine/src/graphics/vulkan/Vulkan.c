@@ -1558,8 +1558,7 @@ static inline void UpdateLightShadowMap(VulkanLight *light,
 
 static inline void UpdateShadowMaps(const Map *map)
 {
-	// TODO: Real fix for this
-	if (!ShadowMapsEnabled() || true)
+	if (!ShadowMapsEnabled() || enableRaytracing)
 	{
 		return;
 	}
@@ -1991,6 +1990,18 @@ static inline void HandleDeferredWork()
 
 		pendingTasks &= ~PENDING_TASK_RECREATE_GRAPHICS_PIPELINES;
 	}
+	if (pendingTasks & PENDING_TASK_INIT_MAP_RAYTRACING)
+	{
+		LoadMapForRaytracing(loadedMap);
+
+		pendingTasks &= ~PENDING_TASK_INIT_MAP_RAYTRACING;
+	}
+	if (pendingTasks & PENDING_TASK_CLEANUP_RAYTRACING)
+	{
+		CleanupRayTracing();
+
+		pendingTasks &= ~PENDING_TASK_CLEANUP_RAYTRACING;
+	}
 }
 
 bool VK_Init(SDL_Window *window)
@@ -2069,8 +2080,6 @@ bool VK_Init(SDL_Window *window)
 	ListInit(loadedModelIds, LIST_UINT32);
 	ListInit(lodMaterialSlotsVertexData, LIST_NESTED);
 	InitActorLoadingVariables();
-
-	InitRayTracing();
 
 	// TODO: Ideally we'd get this right the first time rather than recreating all the pipelines frame one
 	rendererQueuedActions |= QUEUED_ACTION_UPDATE_SHADOW_MAP_SOFT_SHADOW_QUALITY;
@@ -2366,7 +2375,10 @@ void VK_Cleanup()
 {
 	LogDebug("Cleaning up Vulkan renderer...\n");
 	VulkanTest(lunaDeviceWaitIdle(device), "Failed to wait for device idle!");
-	CleanupRayTracing();
+	if (enableRaytracing)
+	{
+		CleanupRayTracing();
+	}
 	free(buffers.ui.vertexData);
 	free(buffers.ui.indexData);
 	CreateShadowMapRenderPass(NULL);
@@ -2405,7 +2417,11 @@ void VK_LoadMap(const Map *map)
 	CreateShadowMaps(map);
 	LoadMapModelsToBuffer(map->modelCount, map->models, true, &buffers.opaqueMap);
 	LoadMapModelsToBuffer(map->modelCount, map->models, false, &buffers.map);
-	LoadMapForRaytracing(map);
+	if (enableRaytracing)
+	{
+		ClearTempBuffers();
+		LoadMapForRaytracing(map);
+	}
 	LoadModelToBuffer(map->viewmodel.model, 0, map->viewmodel.modelSkin, &buffers.viewmodel);
 	LoadActors(&map->actors);
 	UpdateGlobalLightingUniform(map);
@@ -2467,6 +2483,29 @@ void VK_RemoveDynamicLight(const DynamicLight *light)
 		pendingTasks |= PENDING_TASK_ADD_OR_REMOVE_DYNAMIC_LIGHTS;
 	}
 	ListUnlock(dynamicLightsToRemove);
+}
+
+bool VK_SetRaytracing(const bool enabled)
+{
+	if (enabled && !rayQuerySupported)
+	{
+		ShowWarning("Unable to enable raytracing", "Unable to enable raytracing on unsupported hardware!");
+		return false;
+	}
+	enableRaytracing = enabled;
+	SetPreamble(enabled ? "#define USE_RAYTRACING\n" : "");
+	if (enableRaytracing)
+	{
+		rendererQueuedActions |= QUEUED_ACTION_CLEAR_ALL_MODELS;
+		pendingTasks &= ~PENDING_TASK_CLEANUP_RAYTRACING;
+		pendingTasks |= PENDING_TASK_INIT_MAP_RAYTRACING;
+		InitRayTracing();
+	} else
+	{
+		pendingTasks |= PENDING_TASK_CLEANUP_RAYTRACING;
+	}
+
+	return true;
 }
 
 void VK_UpdateViewportSize()

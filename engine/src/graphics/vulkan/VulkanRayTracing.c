@@ -54,7 +54,6 @@ static LunaBuffer topLevelAccelerationStructureInstancesBuffer;
 static uint32_t mapBottomLevelAccelerationStructureInstanceCount;
 static VkAccelerationStructureInstanceKHR *mapBottomLevelAccelerationStructureInstances;
 static uint32_t totalBottomLevelAccelerationStructureInstanceCount;
-static bool recreateTLAS;
 
 void InitRayTracing()
 {
@@ -113,7 +112,12 @@ void CleanupRayTracing()
 	ListFree(accelerationStructures.bottomLevelBuffers);
 	ListFree(accelerationStructures.bottomLevelScratchBuffers);
 	vkDestroyAccelerationStructureKHR(vkDevice, accelerationStructures.topLevelAccelerationStructure, NULL);
-	free(mapBottomLevelAccelerationStructureInstances);
+	accelerationStructures.topLevelAccelerationStructure = VK_NULL_HANDLE;
+	for (size_t i = 0; i < lodAccelerationStructureDeviceAddresses.length; i++)
+	{
+		ListFree(ListGetNestedList(lodAccelerationStructureDeviceAddresses, i));
+	}
+	ListFree(lodAccelerationStructureDeviceAddresses);
 }
 
 void MakeModelBLAS(const ModelDefinition *model,
@@ -445,7 +449,7 @@ void ClearLunaBufferList(List *list)
 	ListClear(*list);
 }
 
-void LoadMapForRaytracing(const Map *map)
+void ClearTempBuffers()
 {
 	ClearLunaBufferList(&accelerationStructures.vertexScratchBuffers);
 	ClearLunaBufferList(&accelerationStructures.indexScratchBuffers);
@@ -461,7 +465,10 @@ void LoadMapForRaytracing(const Map *map)
 
 	VulkanTest(lunaResizeBuffer(device, &topLevelAccelerationStructureInstancesBuffer, 0),
 			   "Failed to clear top level acceleration structure instances buffer!");
+}
 
+void LoadMapForRaytracing(const Map *map)
+{
 	mapBottomLevelAccelerationStructureInstanceCount = map->modelCount;
 	free(mapBottomLevelAccelerationStructureInstances);
 	mapBottomLevelAccelerationStructureInstances = calloc(map->modelCount, sizeof(VkAccelerationStructureInstanceKHR));

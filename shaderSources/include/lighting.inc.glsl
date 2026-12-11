@@ -2,10 +2,11 @@
 
 #include "model_fragment.inc.glsl"
 
+#ifdef USE_RAYTRACING
 #extension GL_EXT_ray_query : enable
+#endif
 
 // #define USE_CLUSTERED
-#define USE_RAYTRACING
 #define TRUE_ALPHA_SHADOWS
 // #define DISABLE_SHADOWS
 
@@ -48,7 +49,9 @@ layout(set = 0, binding = 7) uniform sampler2DShadow shadowMapAtlases[2];
 #define directionalLightShadowMapAtlas (shadowMapAtlases[0])
 #define shadowMapAtlas (shadowMapAtlases[1])
 
+#ifdef USE_RAYTRACING
 layout(set = 1, binding = 0) uniform accelerationStructureEXT topLevelAccelerationStructure;
+#endif
 
 layout(location = 1) in vec3 inPosition;
 layout(location = 2) in vec3 inNormal;

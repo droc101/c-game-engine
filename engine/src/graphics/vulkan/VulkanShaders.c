@@ -5,6 +5,7 @@
 #include <assert.h>
 #include <engine/assets/AssetReader.h>
 #include <engine/assets/ShaderLoader.h>
+#include <engine/graphics/RenderingHelpers.h>
 #include <engine/graphics/vulkan/VulkanHelpers.h>
 #include <engine/graphics/vulkan/VulkanShaders.h>
 #include <engine/helpers/Macros.h>
@@ -90,6 +91,7 @@ static bool cacheInitialized = false;
 static ShaderCache shaderCache;
 static ShaderCache backupShaderCache;
 static LunaShaderCompiler shaderCompiler = LUNA_NULL_HANDLE;
+static char *preambleDefines = NULL;
 
 static VulkanShader *LoadVulkanShader(const char *path, const bool header)
 {
@@ -191,6 +193,13 @@ static bool LocalIncludeCallback(const char *requestedFile,
 	return true;
 }
 
+void SetPreamble(const char *preamble)
+{
+	free(preambleDefines);
+	preambleDefines = strdup(preamble);
+	rendererQueuedActions |= QUEUED_ACTION_RELOAD_ALL_SHADERS;
+}
+
 bool CompileShaders(void)
 {
 	if (shaderCompiler == LUNA_NULL_HANDLE)
@@ -244,6 +253,7 @@ bool CompileShaders(void)
 		(void)lunaCreateShaderFromSource(device, &shader->source, NULL, &shader->shader);
 		shaders[i] = shader->shader;
 		shaderCompileInfos[i].compiler = shaderCompiler;
+		shaderCompileInfos[i].preamble = preambleDefines;
 		shaderCompileInfos[i].successfullyCompiled = &shaderCompileStatuses[i];
 	}
 

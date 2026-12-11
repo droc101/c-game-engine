@@ -8,10 +8,10 @@
 #include <luna/lunaTypes.h>
 #include <stdbool.h>
 
-/// @warning This function is not thread-safe
+void SetPreamble(const char *preamble);
+
 bool CompileShaders(void);
 
-/// @warning This function is not thread-safe
 LunaShader GetShader(const char *shaderName);
 
 #endif //GAME_VULKANSHADERS_H

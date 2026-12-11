@@ -44,6 +44,8 @@
 #include <vulkan/vulkan_core.h>
 
 #pragma region variables
+bool rayQuerySupported = false;
+bool enableRaytracing = false;
 bool debugUtils = false;
 bool minimized = false;
 LunaDevice device = LUNA_NULL_HANDLE;

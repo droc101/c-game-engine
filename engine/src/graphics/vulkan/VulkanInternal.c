@@ -3,6 +3,7 @@
 
 #include <assert.h>
 #include <engine/assets/TextureLoader.h>
+#include <engine/graphics/vulkan/Vulkan.h>
 #include <engine/graphics/vulkan/VulkanHelpers.h>
 #include <engine/graphics/vulkan/VulkanInternal.h>
 #include <engine/helpers/Arguments.h>
@@ -94,18 +95,8 @@ bool CreateLogicalDevice()
 	const LunaPhysicalDevicePreferenceDefinition devicePreferenceDefinition = {
 		.preferredDeviceType = preferred,
 	};
-	VkPhysicalDeviceAccelerationStructureFeaturesKHR requiredAccelerationStructureFeatures = {
-		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR,
-		.accelerationStructure = VK_TRUE,
-	};
-	VkPhysicalDeviceRayQueryFeaturesKHR rayQueryFeatures = {
-		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR,
-		.pNext = &requiredAccelerationStructureFeatures,
-		.rayQuery = VK_TRUE,
-	};
 	VkPhysicalDeviceVulkan12Features vulkan12Features = {
 		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES,
-		.pNext = &rayQueryFeatures,
 		.drawIndirectCount = VK_TRUE,
 		.scalarBlockLayout = VK_TRUE,
 		.bufferDeviceAddress = VK_TRUE,
@@ -125,16 +116,32 @@ bool CreateLogicalDevice()
 		.pNext = &vulkan12Features,
 		.features = vulkan10Features,
 	};
-	const char *const extensions[] = {
-		VK_KHR_SWAPCHAIN_EXTENSION_NAME,
+	VkPhysicalDeviceAccelerationStructureFeaturesKHR accelerationStructureFeatures = {
+		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR,
+		.accelerationStructure = VK_TRUE,
+	};
+	VkPhysicalDeviceRayQueryFeaturesKHR rayQueryFeatures = {
+		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR,
+		.pNext = &accelerationStructureFeatures,
+		.rayQuery = VK_TRUE,
+	};
+	VkPhysicalDeviceFeatures2 optionalFeatures = {
+		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
+		.pNext = &rayQueryFeatures,
+	};
+	const char *const requiredExtensions[] = {VK_KHR_SWAPCHAIN_EXTENSION_NAME};
+	const char *const optionalExtensions[] = {
 		VK_KHR_RAY_QUERY_EXTENSION_NAME,
 		VK_KHR_ACCELERATION_STRUCTURE_EXTENSION_NAME,
 		VK_KHR_DEFERRED_HOST_OPERATIONS_EXTENSION_NAME,
 	};
 	const LunaDeviceCreationInfo deviceCreationInfo = {
-		.requiredExtensionCount = ArrayLength(extensions),
-		.requiredExtensionNames = extensions,
+		.requiredExtensionCount = ArrayLength(requiredExtensions),
+		.requiredExtensionNames = requiredExtensions,
+		.optionalExtensionCount = ArrayLength(optionalExtensions),
+		.optionalExtensionNames = optionalExtensions,
 		.requiredFeatures = requiredFeatures,
+		.optionalFeatures = &optionalFeatures,
 		.surface = surface,
 		.physicalDevicePreferenceDefinition = &devicePreferenceDefinition,
 	};
@@ -142,6 +149,11 @@ bool CreateLogicalDevice()
 	{
 		return false;
 	}
+
+	rayQuerySupported = lunaGetEnabledDeviceFeatures(device, &optionalFeatures);
+	GetState()->options.raytracing = rayQuerySupported && GetState()->options.raytracing;
+	(void)VK_SetRaytracing(GetState()->options.raytracing);
+
 	lunaGetPhysicalDeviceProperties(device, &physicalDeviceProperties);
 	// TODO: Check that no limits are being exceeded
 

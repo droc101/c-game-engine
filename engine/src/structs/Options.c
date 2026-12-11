@@ -162,6 +162,7 @@ void LoadOptions(Options *options)
 
 		options->fullscreen = KvGetBool(list, "fullscreen", false);
 		options->vsync = KvGetBool(list, "vsync", true);
+		options->raytracing = KvGetBool(list, "raytracing", true);
 		options->preferWayland = KvGetBool(list, "prefer_wayland", true);
 		options->limitFpsWhenUnfocused = KvGetBool(list, "limit_fps_when_unfocused", true);
 		options->fov = KvGetFloat(list, "fov", 90.0f);
@@ -235,6 +236,7 @@ void SaveOptions(Options *options)
 
 	KvSetBool(list, "fullscreen", options->fullscreen);
 	KvSetBool(list, "vsync", options->vsync);
+	KvSetBool(list, "raytracing", options->raytracing);
 	KvSetBool(list, "prefer_wayland", options->preferWayland);
 	KvSetBool(list, "limit_fps_when_unfocused", options->limitFpsWhenUnfocused);
 	KvSetFloat(list, "fov", options->fov);

@@ -12,6 +12,8 @@ void InitRayTracing();
 
 void CleanupRayTracing();
 
+void ClearTempBuffers();
+
 void MakeModelBLAS(const ModelDefinition *modelDefinition,
 				   uint32_t vertexBufferSize,
 				   const ModelVertex *modelVertices,

@@ -89,6 +89,8 @@ struct Options
 	bool fullscreen;
 	/// Whether vsync is enabled
 	bool vsync;
+	/// Whether raytracing is enabled. Will be forced off if unsupported.
+	bool raytracing;
 	/// The MSAA level
 	OptionsMsaa msaa;
 	/// Whether to use mipmaps

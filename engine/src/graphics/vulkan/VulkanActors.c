@@ -516,24 +516,27 @@ static inline bool UpdateActorModelInstanceData(const Actor *actor,
 		instanceData->indexBuffer = lunaGetBufferDeviceAddress(device, buffers.modelIndices) +
 									materialSlotVertexData->firstIndex * sizeof(uint32_t);
 
-		VkAccelerationStructureInstanceKHR *blasInstance = &blasInstances[instanceIndex];
-
-		const float *transformMatrixPtr = &transformMatrix.m11;
-		for (uint32_t row = 0; row < 3; row++)
+		if (enableRaytracing)
 		{
-			for (uint32_t column = 0; column < 4; column++)
-			{
-				blasInstanceChanged |= fabsf(blasInstance->transform.matrix[row][column] -
-											 transformMatrixPtr[column * 4 + row]) > 2 * FLT_EPSILON;
-				blasInstance->transform.matrix[row][column] = transformMatrixPtr[column * 4 + row];
-			}
-		}
+			VkAccelerationStructureInstanceKHR *blasInstance = &blasInstances[instanceIndex];
 
-		blasInstance->instanceCustomIndex = (1u << 22) | (instanceIndex & ((1u << 22) - 1));
-		const uint32_t mask = material->castsShadows ? 0xFF : 0xFE;
-		blasInstanceChanged |= blasInstance->mask != mask;
-		blasInstance->mask = mask;
-		blasInstance->accelerationStructureReference = GetAccelerationStructureDeviceAddress(actor->model, j);
+			const float *transformMatrixPtr = &transformMatrix.m11;
+			for (uint32_t row = 0; row < 3; row++)
+			{
+				for (uint32_t column = 0; column < 4; column++)
+				{
+					blasInstanceChanged |= fabsf(blasInstance->transform.matrix[row][column] -
+												 transformMatrixPtr[column * 4 + row]) > 2 * FLT_EPSILON;
+					blasInstance->transform.matrix[row][column] = transformMatrixPtr[column * 4 + row];
+				}
+			}
+
+			blasInstance->instanceCustomIndex = (1u << 22) | (instanceIndex & ((1u << 22) - 1));
+			const uint32_t mask = material->castsShadows ? 0xFF : 0xFE;
+			blasInstanceChanged |= blasInstance->mask != mask;
+			blasInstance->mask = mask;
+			blasInstance->accelerationStructureReference = GetAccelerationStructureDeviceAddress(actor->model, j);
+		}
 
 		Vector3 offset = {
 			lod->components[j].centerOffset.x,

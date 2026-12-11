@@ -57,6 +57,8 @@ void VK_AddDynamicLight(const DynamicLight *light);
  */
 void VK_RemoveDynamicLight(const DynamicLight *light);
 
+bool VK_SetRaytracing(bool enabled);
+
 void VK_UpdateViewportSize();
 
 void VK_Minimize();

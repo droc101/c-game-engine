@@ -108,6 +108,8 @@ enum PendingTasksBitFlags
 	PENDING_TASK_UI_BUFFERS_RESIZE_BIT = 1 << 0,
 	PENDING_TASK_ADD_OR_REMOVE_DYNAMIC_LIGHTS = 1 << 1,
 	PENDING_TASK_RECREATE_GRAPHICS_PIPELINES = 1 << 2,
+	PENDING_TASK_INIT_MAP_RAYTRACING = 1 << 3,
+	PENDING_TASK_CLEANUP_RAYTRACING = 1 << 4,
 };
 
 typedef struct CameraUniform
@@ -531,6 +533,8 @@ typedef struct FrustumData
 #pragma endregion typedefs
 
 #pragma region variables
+extern bool rayQuerySupported;
+extern bool enableRaytracing;
 extern bool debugUtils;
 extern bool minimized;
 extern LunaDevice device;

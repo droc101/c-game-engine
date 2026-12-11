@@ -126,7 +126,10 @@ void LoadModelLods(const ModelDefinition *model)
 	bufferVertexCount += vertexCount;
 	bufferIndexCount += indexCount;
 
-	MakeModelBLAS(model, vertexCount * sizeof(ModelVertex), vertexData, indexCount * sizeof(uint32_t), indexData);
+	if (enableRaytracing)
+	{
+		MakeModelBLAS(model, vertexCount * sizeof(ModelVertex), vertexData, indexCount * sizeof(uint32_t), indexData);
+	}
 
 	VK_EndDebugLabel();
 }

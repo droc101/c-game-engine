@@ -23,6 +23,8 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+#include "engine/graphics/vulkan/Vulkan.h"
 #include "gameState/options/DeveloperVideoOptionsState.h"
 #include "gameState/options/RestartPromptState.h"
 #include "gameState/OptionsState.h"
@@ -187,6 +189,14 @@ static void DebugOptionsButtonCallback(Control * /*control*/, void * /*extraData
 	SetGameState(&DeveloperVideoOptionsState);
 }
 
+static void EnableRaytracingCallback(const OptionsButtonValue * /*value*/, void * /*extraData*/)
+{
+	if (!VK_SetRaytracing(GetState()->options.raytracing))
+	{
+		GetState()->options.raytracing = false;
+	}
+}
+
 static void RequireRestartCallback(const OptionsButtonValue * /*value*/, void * /*extraData*/)
 {
 	hasChangedVideoOptions = true;
@@ -348,6 +358,19 @@ static void VideoOptionsStateSet(void)
 															  (ControlValue){
 																  .type = CONTROL_VALUE_DWORD,
 																  .dwordValue = &GetState()->options.preferredGpuType,
+															  },
+															  NULL));
+		OptionsMenuAddSmallControl(videoOptionsMenu,
+								   CreateOptionsButtonControl(v2s(0),
+															  v2s(0),
+															  "Raytracing: %s",
+															  EnableRaytracingCallback,
+															  TOP_CENTER,
+															  &onOffButtonOptions,
+															  NULL,
+															  (ControlValue){
+																  .type = CONTROL_VALUE_BOOL,
+																  .boolValue = &GetState()->options.raytracing,
 															  },
 															  NULL));
 #ifdef SDL_PLATFORM_LINUX
