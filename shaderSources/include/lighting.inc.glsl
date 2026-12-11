@@ -58,6 +58,9 @@ layout(location = 2) in vec3 inNormal;
 layout(location = 3) in float inDistance;
 
 uint getCascadeIndex(const float distance) {
+#ifdef USE_RAYTRACING
+    return 0;
+#endif
     for (uint cascadeIndex = 0; cascadeIndex < 4; ++cascadeIndex) {
         if (distance < lightsData.cascadeDepths[cascadeIndex]) {
             return cascadeIndex;
@@ -127,15 +130,15 @@ float sampleDirectionalShadowMap(const uint cascadeIndex, const vec3 coord, cons
 #endif
 
 #ifdef USE_RAYTRACING
-float lightVisibility(const vec3 origin, const vec3 lightToWorld, const vec3 direction) {
+float lightVisibility(const vec3 origin, const vec3 direction, const float distance) {
 #ifdef DISABLE_SHADOWS
     return 1;
 #endif
     rayQueryEXT rayQuery;
 #ifdef TRUE_ALPHA_SHADOWS
-    rayQueryInitializeEXT(rayQuery, topLevelAccelerationStructure, 0, 0xFE, origin + direction * 0.01, EPSILON, lightToWorld, 1);
+    rayQueryInitializeEXT(rayQuery, topLevelAccelerationStructure, 0, 0xFE, origin + direction * 0.01, EPSILON, direction, distance);
 #else
-    rayQueryInitializeEXT(rayQuery, topLevelAccelerationStructure, gl_RayFlagsTerminateOnFirstHitEXT, 0xFE, origin + direction * 0.01, EPSILON, lightToWorld, 1);
+    rayQueryInitializeEXT(rayQuery, topLevelAccelerationStructure, gl_RayFlagsTerminateOnFirstHitEXT, 0xFE, origin + direction * 0.01, EPSILON, direction, distance);
 #endif
     float visibility = 1;
     while (visibility > EPSILON && rayQueryProceedEXT(rayQuery)) {
@@ -202,6 +205,7 @@ vec3 getLightingColor(const vec3 position, const vec3 normal, const uint cascade
 #endif
         if (light.type == LIGHT_TYPE_DIRECTIONAL) {
 #ifdef USE_RAYTRACING
+            lightingColor += light.brightness * max(dot(light.negativeForwardDirection, normal), 0) * lightVisibility(position, light.negativeForwardDirection, 28400) * light.color;
             continue;
 #else
             if (cascadeIndex == 4) {
@@ -239,7 +243,7 @@ vec3 getLightingColor(const vec3 position, const vec3 normal, const uint cascade
                     continue;
                 }
 #ifdef USE_RAYTRACING
-                brightness *= lightVisibility(position, lightToWorld, lightToWorldNormalized);
+                brightness *= lightVisibility(position, lightToWorldNormalized, distance);
                 if (brightness < MIN_BRIGHTNESS) {
                     continue;
                 }
@@ -276,7 +280,7 @@ vec3 getLightingColor(const vec3 position, const vec3 normal, const uint cascade
                     continue;
                 }
 #ifdef USE_RAYTRACING
-                brightness *= lightVisibility(position, lightToWorld, lightToWorldNormalized);
+                brightness *= lightVisibility(position, lightToWorldNormalized, distance);
                 if (brightness < MIN_BRIGHTNESS) {
                     continue;
                 }
