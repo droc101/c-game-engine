@@ -2367,6 +2367,7 @@ void VK_Cleanup()
 {
 	LogDebug("Cleaning up Vulkan renderer...\n");
 	VulkanTest(lunaDeviceWaitIdle(device), "Failed to wait for device idle!");
+	CleanupRayTracing();
 	free(buffers.ui.vertexData);
 	free(buffers.ui.indexData);
 	CreateShadowMapRenderPass(NULL);

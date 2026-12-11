@@ -98,6 +98,24 @@ void InitRayTracing()
 			   "Failed to create top level acceleration structure instances buffer!");
 }
 
+void CleanupRayTracing()
+{
+	const VkDevice vkDevice = lunaGetVkDevice(device);
+	for (size_t i = 0; i < accelerationStructures.bottomLevelAccelerationStructures.length; i++)
+	{
+		const VkAccelerationStructureKHR accelerationStructure = (VkAccelerationStructureKHR)
+				ListGetUint64(accelerationStructures.bottomLevelAccelerationStructures, i);
+		vkDestroyAccelerationStructureKHR(vkDevice, accelerationStructure, NULL);
+	}
+	ListFree(accelerationStructures.vertexScratchBuffers);
+	ListFree(accelerationStructures.indexScratchBuffers);
+	ListFree(accelerationStructures.bottomLevelAccelerationStructures);
+	ListFree(accelerationStructures.bottomLevelBuffers);
+	ListFree(accelerationStructures.bottomLevelScratchBuffers);
+	vkDestroyAccelerationStructureKHR(vkDevice, accelerationStructures.topLevelAccelerationStructure, NULL);
+	free(mapBottomLevelAccelerationStructureInstances);
+}
+
 void MakeModelBLAS(const ModelDefinition *model,
 				   const uint32_t vertexBufferSize,
 				   const ModelVertex *modelVertices,
@@ -435,12 +453,9 @@ void LoadMapForRaytracing(const Map *map)
 	ClearLunaBufferList(&accelerationStructures.bottomLevelScratchBuffers);
 	for (size_t i = 0; i < accelerationStructures.bottomLevelAccelerationStructures.length; i++)
 	{
-		vkDestroyAccelerationStructureKHR(lunaGetVkDevice(device),
-										  (VkAccelerationStructureKHR)
-												  ListGetUint64(accelerationStructures
-																		.bottomLevelAccelerationStructures,
-																i),
-										  NULL);
+		const VkAccelerationStructureKHR accelerationStructure = (VkAccelerationStructureKHR)
+				ListGetUint64(accelerationStructures.bottomLevelAccelerationStructures, i);
+		vkDestroyAccelerationStructureKHR(lunaGetVkDevice(device), accelerationStructure, NULL);
 	}
 	ListClear(accelerationStructures.bottomLevelAccelerationStructures);
 
@@ -569,6 +584,10 @@ void UpdateAccelerationStructureInstances(const uint32_t modelInstanceCount,
 
 void BuildTLAS()
 {
+	vkDestroyAccelerationStructureKHR(lunaGetVkDevice(device),
+									  accelerationStructures.topLevelAccelerationStructure,
+									  NULL);
+
 	const VkDeviceOrHostAddressConstKHR instancesDataAddress = {
 		.deviceAddress = lunaGetBufferDeviceAddress(device, topLevelAccelerationStructureInstancesBuffer),
 	};
