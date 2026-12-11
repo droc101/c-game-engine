@@ -1992,7 +1992,10 @@ static inline void HandleDeferredWork()
 	}
 	if (pendingTasks & PENDING_TASK_INIT_MAP_RAYTRACING)
 	{
-		LoadMapForRaytracing(loadedMap);
+		if (GetMap() != NULL)
+		{
+			LoadMapForRaytracing(loadedMap);
+		}
 
 		pendingTasks &= ~PENDING_TASK_INIT_MAP_RAYTRACING;
 	}
