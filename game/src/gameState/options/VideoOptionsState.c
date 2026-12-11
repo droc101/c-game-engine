@@ -360,19 +360,6 @@ static void VideoOptionsStateSet(void)
 																  .dwordValue = &GetState()->options.preferredGpuType,
 															  },
 															  NULL));
-		OptionsMenuAddSmallControl(videoOptionsMenu,
-								   CreateOptionsButtonControl(v2s(0),
-															  v2s(0),
-															  "Raytracing: %s",
-															  EnableRaytracingCallback,
-															  TOP_CENTER,
-															  &onOffButtonOptions,
-															  NULL,
-															  (ControlValue){
-																  .type = CONTROL_VALUE_BOOL,
-																  .boolValue = &GetState()->options.raytracing,
-															  },
-															  NULL));
 #ifdef SDL_PLATFORM_LINUX
 		OptionsMenuAddSmallControl(videoOptionsMenu,
 								   CreateOptionsButtonControl(v2s(0),
@@ -501,6 +488,20 @@ static void VideoOptionsStateSet(void)
 													   "Improves the appearance of textures viewed at sharp angles. "
 													   "Requires "
 													   "mipmaps to be enabled."));
+		OptionsMenuAddSmallControl(videoOptionsMenu,
+								   CreateOptionsButtonControl(v2s(0),
+															  v2s(0),
+															  "Raytracing: %s",
+															  EnableRaytracingCallback,
+															  TOP_CENTER,
+															  &onOffButtonOptions,
+															  NULL,
+															  (ControlValue){
+																  .type = CONTROL_VALUE_BOOL,
+																  .boolValue = &GetState()->options.raytracing,
+															  },
+															  NULL));
+		OptionsMenuAddSection(videoOptionsMenu, NULL);
 		OptionsMenuAddSection(videoOptionsMenu, NULL);
 		OptionsMenuAddLargeControl(videoOptionsMenu,
 								   CreateButtonControl(v2s(0),

@@ -17,6 +17,7 @@
 #include <engine/uiStack/controls/OptionsButton.h>
 #include <engine/uiStack/controls/Slider.h>
 #include <engine/uiStack/UiStack.h>
+#include <gameState/options/VideoOptionsState.h>
 #include <SDL3/SDL_scancode.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -106,7 +107,7 @@ static Control *CreateCullingSpheresFilterSlider(char *label, uint32_t *filter)
 static void BtnRenderingTogglesBack(Control * /*control*/, void * /*extraData*/)
 {
 	SaveOptions(&GetState()->options);
-	SetGameState(&OptionsState);
+	SetGameState(&VideoOptionsState);
 }
 
 static void DeveloperVideoOptionsStateUpdate(GlobalState *state, const double delta)
