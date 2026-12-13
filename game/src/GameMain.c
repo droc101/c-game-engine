@@ -3,7 +3,9 @@
 #include <engine/structs/GlobalState.h>
 #include <engine/subsystem/Logging.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include "actor/prop/Laser.h"
+#include "engine/gameState/LoadingState.h"
 #include "gameState/LogoSplashState.h"
 #include "gameState/MainState.h"
 #include "gameState/MenuState.h"
@@ -26,18 +28,14 @@ static void LoadingStateError(void)
 
 static void SetInitialGameState()
 {
-	bool loadMap = false;
+	const char *mapName = NULL;
 	if (HasCliArg("--map"))
 	{
-		const char *mapName = GetCliArgStr("--map", "");
-		if (ChangeMapByName(mapName))
-		{
-			loadMap = true;
-		}
+		mapName = GetCliArgStr("--map", "");
 	}
-	if (loadMap)
+	if (mapName)
 	{
-		SetGameState(&MainState);
+		SetLoadingState(strdup(mapName), NULL);
 	} else
 	{
 		if (!HasCliArg("--nosplash"))
