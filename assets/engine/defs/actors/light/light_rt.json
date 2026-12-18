@@ -24,6 +24,11 @@
       "type": "bool",
       "default": true,
       "description": "Whether this light should be on by default"
+    },
+    "pattern": {
+      "display": "Flicker Pattern",
+      "type": "string",
+      "default": ""
     }
   }
 }

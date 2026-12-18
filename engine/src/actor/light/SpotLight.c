@@ -4,6 +4,7 @@
 
 #include <engine/actor/light/SpotLight.h>
 #include <engine/graphics/RenderingHelpers.h>
+#include <engine/helpers/LightFlickerHelper.h>
 #include <engine/structs/Actor.h>
 #include <engine/structs/ActorDefinition.h>
 #include <engine/structs/Color.h>
@@ -20,6 +21,7 @@ typedef struct SpotLightData
 {
 	DynamicLight dlight;
 	bool isLightOn;
+	LightFlicker flicker;
 } SpotLightData;
 
 static void SpotLightInit(Actor *this, const KvList params, const Transform *transform)
@@ -34,7 +36,10 @@ static void SpotLightInit(Actor *this, const KvList params, const Transform *tra
 	data->isLightOn = KvGetBool(params, "start_on", true);
 
 	data->dlight.light.color = KvGetColor(params, "color", COLOR_WHITE);
-	data->dlight.light.brightness = KvGetFloat(params, "brightness", 1.0f);
+
+	data->flicker.baseBrightness = KvGetFloat(params, "brightness", 1.0f);
+	data->flicker.pattern = strdup(KvGetString(params, "pattern", ""));
+	data->flicker.patternTick = 0;
 
 	data->dlight.light.constantAttenuation = KvGetFloat(params, "constant_attenuation", 0.0f);
 	data->dlight.light.linearAttenuation = KvGetFloat(params, "linear_attenuation", 0.0f);
@@ -45,20 +50,24 @@ static void SpotLightInit(Actor *this, const KvList params, const Transform *tra
 	data->dlight.light.fadingAngle = KvGetFloat(params, "fading_angle", 60.0f);
 	data->dlight.light.cookie = strdup(KvGetString(params, "cookie", ""));
 
+	ApplyFlicker(&data->flicker, &data->dlight);
+
 	if (data->isLightOn)
 	{
 		AddDynamicLight(&data->dlight);
 	}
 }
 
-static void SpotLightUpdate(Actor * /*this*/, double /*delta*/)
+static void SpotLightUpdate(Actor *this, double /*delta*/)
 {
-	// SpotLightData *data = this->extraData;
+	SpotLightData *data = this->extraData;
+	TickFlicker(&data->flicker, &data->dlight);
 }
 
 static void SpotLightDestroy(Actor *this)
 {
 	SpotLightData *data = this->extraData;
+	free(data->flicker.pattern);
 	if (data->isLightOn)
 	{
 		// TODO: This only queues the light for removal, and when FreeActor calls this function it will allow the Vulkan code to still reference this pointer after it has been freed

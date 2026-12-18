@@ -200,6 +200,8 @@ target_sources(engine INTERFACE
         include/engine/helpers/PlatformHelpers.h
         src/helpers/AllocHelpers.c
         include/engine/helpers/AllocHelpers.h
+        src/helpers/LightFlickerHelper.c
+        include/engine/helpers/LightFlickerHelper.h
 
         src/physics/MapPhysics.c
         include/engine/physics/MapPhysics.h
