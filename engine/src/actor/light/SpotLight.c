@@ -11,6 +11,7 @@
 #include <engine/structs/KVList.h>
 #include <engine/structs/Light.h>
 #include <engine/subsystem/Error.h>
+#include <engine/subsystem/Logging.h>
 #include <joltc/Math/Transform.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -38,8 +39,6 @@ static void SpotLightInit(Actor *this, const KvList params, const Transform *tra
 	data->dlight.light.color = KvGetColor(params, "color", COLOR_WHITE);
 
 	data->flicker.baseBrightness = KvGetFloat(params, "brightness", 1.0f);
-	data->flicker.pattern = strdup(KvGetString(params, "pattern", ""));
-	data->flicker.patternTick = 0;
 
 	data->dlight.light.constantAttenuation = KvGetFloat(params, "constant_attenuation", 0.0f);
 	data->dlight.light.linearAttenuation = KvGetFloat(params, "linear_attenuation", 0.0f);
@@ -50,11 +49,24 @@ static void SpotLightInit(Actor *this, const KvList params, const Transform *tra
 	data->dlight.light.fadingAngle = KvGetFloat(params, "fading_angle", 60.0f);
 	data->dlight.light.cookie = strdup(KvGetString(params, "cookie", ""));
 
-	ApplyFlicker(&data->flicker, &data->dlight);
+	const char *pattern = KvGetString(params, "pattern", "");
+	if (!SetFlickerPattern(&data->flicker, &data->dlight, pattern))
+	{
+		LogWarning("Invalid flicker pattern \"%s\" passed to " SPOT_LIGHT_ACTOR_NAME "\n", pattern);
+	}
 
 	if (data->isLightOn)
 	{
 		AddDynamicLight(&data->dlight);
+	}
+}
+
+static void SpotLightPatternHandler(Actor *this, const Actor * /*sender*/, const Param *param)
+{
+	if (param->type == PARAM_TYPE_STRING)
+	{
+		SpotLightData *data = this->extraData;
+		(void)SetFlickerPattern(&data->flicker, &data->dlight, param->stringValue);
 	}
 }
 
@@ -110,5 +122,6 @@ void RegisterSpotLight()
 	RegisterDefaultActorInputs(&spotLightActorDefinition);
 	RegisterActorInput(&spotLightActorDefinition, SPOT_LIGHT_INPUT_TURN_ON, SpotLightTurnOnHandler);
 	RegisterActorInput(&spotLightActorDefinition, SPOT_LIGHT_INPUT_TURN_OFF, SpotLightTurnOffHandler);
+	RegisterActorInput(&spotLightActorDefinition, SPOT_LIGHT_INPUT_PATTERN, SpotLightPatternHandler);
 	RegisterActor(SPOT_LIGHT_ACTOR_NAME, &spotLightActorDefinition);
 }

@@ -5,6 +5,7 @@
 #include <engine/helpers/LightFlickerHelper.h>
 #include <engine/structs/GlobalState.h>
 #include <engine/structs/Light.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <string.h>
 
@@ -29,4 +30,21 @@ void TickFlicker(LightFlicker *flicker, DynamicLight *dlight)
 		flicker->patternTick++;
 	}
 	ApplyFlicker(flicker, dlight);
+}
+
+bool SetFlickerPattern(LightFlicker *flicker, DynamicLight *dlight, const char *pattern)
+{
+	for (size_t i = 0; i < strlen(pattern); i++)
+	{
+		const char c = pattern[i];
+		if (c < 'a' || c > 'z')
+		{
+			return false;
+		}
+	}
+	free(flicker->pattern);
+	flicker->pattern = strdup(pattern);
+	flicker->patternTick = 0;
+	ApplyFlicker(flicker, dlight);
+	return true;
 }

@@ -11,11 +11,11 @@
 #include <engine/structs/KVList.h>
 #include <engine/structs/Light.h>
 #include <engine/subsystem/Error.h>
+#include <engine/subsystem/Logging.h>
 #include <joltc/Math/Transform.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdlib.h>
-#include <string.h>
 
 typedef struct PointLightData
 {
@@ -39,19 +39,30 @@ static void PointLightInit(Actor *this, const KvList params, const Transform *tr
 	data->dlight.light.color = KvGetColor(params, "color", COLOR_WHITE);
 
 	data->flicker.baseBrightness = KvGetFloat(params, "brightness", 1.0f);
-	data->flicker.pattern = strdup(KvGetString(params, "pattern", ""));
-	data->flicker.patternTick = 0;
 
 	data->dlight.light.constantAttenuation = KvGetFloat(params, "constant_attenuation", 0.0f);
 	data->dlight.light.linearAttenuation = KvGetFloat(params, "linear_attenuation", 0.0f);
 	data->dlight.light.quadraticAttenuation = KvGetFloat(params, "quadratic_attenuation", 1.0f);
 	data->dlight.light.attenuationMultiplier = KvGetFloat(params, "attenuation_multiplier", 32.0f);
 
-	ApplyFlicker(&data->flicker, &data->dlight);
+	const char *pattern = KvGetString(params, "pattern", "");
+	if (!SetFlickerPattern(&data->flicker, &data->dlight, pattern))
+	{
+		LogWarning("Invalid flicker pattern \"%s\" passed to " POINT_LIGHT_ACTOR_NAME "\n", pattern);
+	}
 
 	if (data->isLightOn)
 	{
 		AddDynamicLight(&data->dlight);
+	}
+}
+
+static void PointLightPatternHandler(Actor *this, const Actor * /*sender*/, const Param *param)
+{
+	if (param->type == PARAM_TYPE_STRING)
+	{
+		PointLightData *data = this->extraData;
+		(void)SetFlickerPattern(&data->flicker, &data->dlight, param->stringValue);
 	}
 }
 
@@ -104,5 +115,6 @@ void RegisterPointLight()
 	RegisterDefaultActorInputs(&pointLightActorDefinition);
 	RegisterActorInput(&pointLightActorDefinition, POINT_LIGHT_INPUT_TURN_ON, PointLightTurnOnHandler);
 	RegisterActorInput(&pointLightActorDefinition, POINT_LIGHT_INPUT_TURN_OFF, PointLightTurnOffHandler);
+	RegisterActorInput(&pointLightActorDefinition, POINT_LIGHT_INPUT_PATTERN, PointLightPatternHandler);
 	RegisterActor(POINT_LIGHT_ACTOR_NAME, &pointLightActorDefinition);
 }

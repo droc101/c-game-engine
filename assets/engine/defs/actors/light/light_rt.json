@@ -4,7 +4,10 @@
   "extends": "actor",
   "inputs": {
     "turn_on": {},
-    "turn_off": {}
+    "turn_off": {},
+    "pattern": {
+      "type": "string"
+    }
   },
   "params": {
     "color": {
