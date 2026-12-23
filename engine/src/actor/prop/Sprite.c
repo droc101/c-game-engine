@@ -58,6 +58,7 @@ static void SpriteInit(Actor *this, const KvList params, const Transform *transf
 	this->wall->unshaded = KvGetBool(params, "unshaded", false);
 	this->wall->castsShadows = true;
 	this->modColor = KvGetColor(params, "color", COLOR_WHITE);
+	this->visible = KvGetBool(params, "visible", true);
 	if (KvGetBool(params, "solid", false))
 	{
 		CreateSpriteCollider(this, transform);
@@ -67,6 +68,24 @@ static void SpriteInit(Actor *this, const KvList params, const Transform *transf
 	}
 }
 
+static void SpriteSetColorHandler(Actor *this, const Actor * /*sender*/, const Param *param)
+{
+	if (param->type == PARAM_TYPE_COLOR)
+	{
+		this->modColor = param->colorValue;
+	}
+}
+
+static void SpriteHideHandler(Actor *this, const Actor * /*sender*/, const Param * /*param*/)
+{
+	this->visible = false;
+}
+
+static void SpriteShowHandler(Actor *this, const Actor * /*sender*/, const Param * /*param*/)
+{
+	this->visible = true;
+}
+
 ActorDefinition spriteActorDefinition = {
 	.Init = SpriteInit,
 };
@@ -74,5 +93,8 @@ ActorDefinition spriteActorDefinition = {
 void RegisterSprite()
 {
 	RegisterDefaultActorInputs(&spriteActorDefinition);
+	RegisterActorInput(&spriteActorDefinition, SPRITE_INPUT_SET_COLOR, SpriteSetColorHandler);
+	RegisterActorInput(&spriteActorDefinition, SPRITE_INPUT_HIDE, SpriteHideHandler);
+	RegisterActorInput(&spriteActorDefinition, SPRITE_INPUT_SHOW, SpriteShowHandler);
 	RegisterActor(SPRITE_ACTOR_NAME, &spriteActorDefinition);
 }

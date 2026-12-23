@@ -54,6 +54,7 @@ static void PhysicsModelInit(Actor *this, const KvList params, const Transform *
 	this->model = LoadModel(KvGetString(params, "model", "leafy"));
 	this->currentSkinIndex = KvGetInt(params, "skin", 0);
 	this->modColor = KvGetColor(params, "color", COLOR_WHITE);
+	this->visible = KvGetBool(params, "visible", true);
 	const float massOverride = KvGetFloat(params, "mass_override", 0.0f);
 	if (this->model->collisionModelType != COLLISION_MODEL_TYPE_DYNAMIC)
 	{
@@ -102,6 +103,16 @@ static void PhysicsModelSetSkinHandler(Actor *this, const Actor * /*sender*/, co
 	}
 }
 
+static void PhysicsModelHideHandler(Actor *this, const Actor * /*sender*/, const Param * /*param*/)
+{
+	this->visible = false;
+}
+
+static void PhysicsModelShowHandler(Actor *this, const Actor * /*sender*/, const Param * /*param*/)
+{
+	this->visible = true;
+}
+
 ActorDefinition physicsModelActorDefinition = {
 	.Init = PhysicsModelInit,
 };
@@ -111,5 +122,7 @@ void RegisterPhysicsModel()
 	RegisterDefaultActorInputs(&physicsModelActorDefinition);
 	RegisterActorInput(&physicsModelActorDefinition, PHYSICS_MODEL_INPUT_SET_COLOR, PhysicsModelSetColorHandler);
 	RegisterActorInput(&physicsModelActorDefinition, PHYSICS_MODEL_INPUT_SET_SKIN, PhysicsModelSetSkinHandler);
+	RegisterActorInput(&physicsModelActorDefinition, PHYSICS_MODEL_INPUT_HIDE, PhysicsModelHideHandler);
+	RegisterActorInput(&physicsModelActorDefinition, PHYSICS_MODEL_INPUT_SHOW, PhysicsModelShowHandler);
 	RegisterActor(PHYSICS_MODEL_ACTOR_NAME, &physicsModelActorDefinition);
 }

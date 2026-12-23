@@ -5,7 +5,9 @@
     "set_color": {
       "type": "color",
       "description": "Set this actor's tint color"
-    }
+    },
+    "show": {},
+    "hide": {}
   },
   "params": {
     "color": {
@@ -14,6 +16,11 @@
       "show_alpha": true,
       "default": 4294967295,
       "description": "The tint color of this prop"
+    },
+    "visible": {
+      "display": "Visible",
+      "type": "bool",
+      "default": true
     }
   }
 }

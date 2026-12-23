@@ -13,6 +13,8 @@ extern ActorDefinition dynamicModelActorDefinition;
 
 #define DYNAMIC_MODEL_INPUT_SET_SKIN "set_skin"
 #define DYNAMIC_MODEL_INPUT_SET_COLOR "set_color"
+#define DYNAMIC_MODEL_INPUT_HIDE "hide"
+#define DYNAMIC_MODEL_INPUT_SHOW "show"
 
 void RegisterDynamicModel();
 
