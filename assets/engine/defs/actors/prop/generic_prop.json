@@ -1,13 +1,18 @@
 {
   "extends": "actor",
+  "description": "Base class for generic props using a model",
   "virtual": true,
   "inputs": {
     "set_color": {
       "type": "color",
       "description": "Set this actor's tint color"
     },
-    "show": {},
-    "hide": {}
+    "show": {
+      "description": "Show this actor"
+    },
+    "hide": {
+      "description": "Hide this actor"
+    }
   },
   "params": {
     "color": {
@@ -20,7 +25,8 @@
     "visible": {
       "display": "Visible",
       "type": "bool",
-      "default": true
+      "default": true,
+      "description": "Whether this actor should be initially visible"
     }
   }
 }

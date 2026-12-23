@@ -31,7 +31,8 @@
     "pattern": {
       "display": "Flicker Pattern",
       "type": "string",
-      "default": ""
+      "default": "",
+      "description": "An a-z pattern for the light's brightness, where 'a' is 0% brightness and 'z' is 200% brightness, running at 10 TPS"
     }
   }
 }
