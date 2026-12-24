@@ -1,5 +1,5 @@
 {
-  "extends": "actor",
+  "extends": "world_actor",
   "description": "Button that can be pressed with the interact key",
   "renderers": [
     {

@@ -28,7 +28,7 @@ static inline void CreatePhysicsModelCollider(Actor *this,
 	(void)ActorAddShape(this, useAABB ? this->model->boundingBoxShape : this->model->collisionModelShape);
 	JPH_BodyCreationSettings *bodyCreationSettings = JPH_BodyCreationSettings_Create2_GAME(this->shape,
 																						   transform,
-																						   JPH_MotionType_Dynamic,
+																						   JPH_MotionType_Static,
 																						   OBJECT_LAYER_DYNAMIC,
 																						   this);
 
@@ -120,6 +120,7 @@ ActorDefinition physicsModelActorDefinition = {
 void RegisterPhysicsModel()
 {
 	RegisterDefaultActorInputs(&physicsModelActorDefinition);
+	RegisterWorldActorInputs(&physicsModelActorDefinition);
 	RegisterActorInput(&physicsModelActorDefinition, PHYSICS_MODEL_INPUT_SET_COLOR, PhysicsModelSetColorHandler);
 	RegisterActorInput(&physicsModelActorDefinition, PHYSICS_MODEL_INPUT_SET_SKIN, PhysicsModelSetSkinHandler);
 	RegisterActorInput(&physicsModelActorDefinition, PHYSICS_MODEL_INPUT_HIDE, PhysicsModelHideHandler);

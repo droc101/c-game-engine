@@ -1,6 +1,6 @@
 {
   "description": "Changes maps when a player enters a box",
-  "extends": "actor",
+  "extends": "world_actor",
   "renderers": [
     {
       "type": "point",

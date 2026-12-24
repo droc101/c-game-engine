@@ -179,6 +179,23 @@ void ActorSignalCancelQueuedIo(Actor *this, const Actor * /*sender*/, const Para
 	ListUnlock(map->ioQueue);
 }
 
+void ActorSignalSetParent(Actor *this, const Actor *sender, const Param *param)
+{
+	if (param->type == PARAM_TYPE_STRING)
+	{
+		Actor *parent = GetActorByName(param->stringValue, GetState()->map);
+		if (parent)
+		{
+			ActorSetParent(this, parent);
+		}
+	}
+}
+
+void ActorSignalClearParent(Actor *this, const Actor *sender, const Param *param)
+{
+	ActorRemoveParent(this);
+}
+
 void ActorCreateEmptyBody(Actor *this, const Transform *transform)
 {
 	JPH_BodyCreationSettings *bodyCreationSettings = JPH_BodyCreationSettings_Create2_GAME(this->shape,

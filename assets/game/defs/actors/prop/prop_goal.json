@@ -1,6 +1,6 @@
 {
   "description": "A goal the player can collect",
-  "extends": "actor",
+  "extends": "world_actor",
   "renderers": [
     {
       "type": "point",

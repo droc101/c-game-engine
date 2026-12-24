@@ -93,6 +93,7 @@ ActorDefinition spriteActorDefinition = {
 void RegisterSprite()
 {
 	RegisterDefaultActorInputs(&spriteActorDefinition);
+	RegisterWorldActorInputs(&spriteActorDefinition);
 	RegisterActorInput(&spriteActorDefinition, SPRITE_INPUT_SET_COLOR, SpriteSetColorHandler);
 	RegisterActorInput(&spriteActorDefinition, SPRITE_INPUT_HIDE, SpriteHideHandler);
 	RegisterActorInput(&spriteActorDefinition, SPRITE_INPUT_SHOW, SpriteShowHandler);

@@ -88,5 +88,6 @@ ActorDefinition itemEraserActorDefinition = {
 void RegisterItemEraser()
 {
 	RegisterDefaultActorInputs(&itemEraserActorDefinition);
+	RegisterWorldActorInputs(&itemEraserActorDefinition);
 	RegisterActor(ITEM_ERASER_ACTOR_NAME, &itemEraserActorDefinition);
 }

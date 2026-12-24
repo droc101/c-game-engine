@@ -125,6 +125,7 @@ ActorDefinition soundPlayerActorDefinition = {
 void RegisterSoundPlayer()
 {
 	RegisterDefaultActorInputs(&soundPlayerActorDefinition);
+	RegisterWorldActorInputs(&soundPlayerActorDefinition);
 	RegisterActorInput(&soundPlayerActorDefinition, SOUND_PLAYER_INPUT_PLAY, SoundPlayerPlayHandler);
 	RegisterActorInput(&soundPlayerActorDefinition, SOUND_PLAYER_INPUT_PAUSE, SoundPlayerPauseHandler);
 	RegisterActorInput(&soundPlayerActorDefinition, SOUND_PLAYER_INPUT_RESUME, SoundPlayerResumeHandler);

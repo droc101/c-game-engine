@@ -1,6 +1,6 @@
 {
   "description": "A laser that can be blocked by props",
-  "extends": "actor",
+  "extends": "world_actor",
   "inputs": {
     "turn_on": {
       "description": "Turn on this laser"

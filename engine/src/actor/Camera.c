@@ -79,6 +79,7 @@ ActorDefinition cameraActorDefinition = {
 void RegisterCamera()
 {
 	RegisterDefaultActorInputs(&cameraActorDefinition);
+	RegisterWorldActorInputs(&cameraActorDefinition);
 	RegisterActorInput(&cameraActorDefinition, CAMERA_INPUT_ENABLE, CameraEnableHandler);
 	RegisterActorInput(&cameraActorDefinition, CAMERA_INPUT_DISABLE, CameraDisableHandler);
 	RegisterActor(CAMERA_ACTOR_NAME, &cameraActorDefinition);

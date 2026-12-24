@@ -116,6 +116,7 @@ ActorDefinition laserEmitterActorDefinition = {
 void RegisterLaserEmitter()
 {
 	RegisterDefaultActorInputs(&laserEmitterActorDefinition);
+	RegisterWorldActorInputs(&laserEmitterActorDefinition);
 	RegisterActorInput(&laserEmitterActorDefinition, LASER_EMITTER_INPUT_TURN_ON, LaserEmitterTurnOnHandler);
 	RegisterActorInput(&laserEmitterActorDefinition, LASER_EMITTER_INPUT_TURN_OFF, LaserEmitterTurnOffHandler);
 	RegisterActor(LASER_EMITTER_ACTOR_NAME, &laserEmitterActorDefinition);

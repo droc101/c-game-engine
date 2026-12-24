@@ -121,6 +121,7 @@ ActorDefinition triggerActorDefinition = {
 void RegisterTrigger()
 {
 	RegisterDefaultActorInputs(&triggerActorDefinition);
+	RegisterWorldActorInputs(&triggerActorDefinition);
 	RegisterActorInput(&triggerActorDefinition, TRIGGER_INPUT_FORCE_TRIGGER, TriggerForceTriggerHandler);
 	RegisterActorInput(&triggerActorDefinition, TRIGGER_INPUT_ENABLE, TriggerEnableHandler);
 	RegisterActorInput(&triggerActorDefinition, TRIGGER_INPUT_DISABLE, TriggerDisableHandler);

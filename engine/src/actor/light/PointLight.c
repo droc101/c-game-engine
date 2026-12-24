@@ -113,6 +113,7 @@ ActorDefinition pointLightActorDefinition = {
 void RegisterPointLight()
 {
 	RegisterDefaultActorInputs(&pointLightActorDefinition);
+	RegisterWorldActorInputs(&pointLightActorDefinition);
 	RegisterActorInput(&pointLightActorDefinition, POINT_LIGHT_INPUT_TURN_ON, PointLightTurnOnHandler);
 	RegisterActorInput(&pointLightActorDefinition, POINT_LIGHT_INPUT_TURN_OFF, PointLightTurnOffHandler);
 	RegisterActorInput(&pointLightActorDefinition, POINT_LIGHT_INPUT_PATTERN, PointLightPatternHandler);

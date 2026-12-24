@@ -24,10 +24,11 @@ static inline void CreateDynamicModelCollider(Actor *this, const Transform *tran
 	(void)ActorAddShape(this, useAABB ? this->model->boundingBoxShape : this->model->collisionModelShape);
 	JPH_BodyCreationSettings *bodyCreationSettings = JPH_BodyCreationSettings_Create2_GAME(this->shape,
 																						   transform,
-																						   JPH_MotionType_Static,
+																						   JPH_MotionType_Dynamic,
 																						   OBJECT_LAYER_DYNAMIC,
 																						   this);
 
+	// TODO this causes an assert on SOME models (AABB collision perhaps?)
 	JPH_BodyCreationSettings_SetAllowedDOFs(bodyCreationSettings, 0);
 
 	this->bodyId = JPH_BodyInterface_CreateAndAddBody(this->bodyInterface,
@@ -102,6 +103,7 @@ ActorDefinition dynamicModelActorDefinition = {
 void RegisterDynamicModel()
 {
 	RegisterDefaultActorInputs(&dynamicModelActorDefinition);
+	RegisterWorldActorInputs(&dynamicModelActorDefinition);
 	RegisterActorInput(&dynamicModelActorDefinition, DYNAMIC_MODEL_INPUT_SET_COLOR, DynamicModelSetColorHandler);
 	RegisterActorInput(&dynamicModelActorDefinition, DYNAMIC_MODEL_INPUT_SET_SKIN, DynamicModelSetSkinHandler);
 	RegisterActorInput(&dynamicModelActorDefinition, DYNAMIC_MODEL_INPUT_HIDE, DynamicModelHideHandler);

@@ -88,5 +88,6 @@ ActorDefinition itemAxisHelperActorDefinition = {
 void RegisterItemAxisHelper()
 {
 	RegisterDefaultActorInputs(&itemAxisHelperActorDefinition);
+	RegisterWorldActorInputs(&itemAxisHelperActorDefinition);
 	RegisterActor(ITEM_AXIS_HELPER_ACTOR_NAME, &itemAxisHelperActorDefinition);
 }

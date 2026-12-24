@@ -120,6 +120,7 @@ ActorDefinition spotLightActorDefinition = {
 void RegisterSpotLight()
 {
 	RegisterDefaultActorInputs(&spotLightActorDefinition);
+	RegisterWorldActorInputs(&spotLightActorDefinition);
 	RegisterActorInput(&spotLightActorDefinition, SPOT_LIGHT_INPUT_TURN_ON, SpotLightTurnOnHandler);
 	RegisterActorInput(&spotLightActorDefinition, SPOT_LIGHT_INPUT_TURN_OFF, SpotLightTurnOffHandler);
 	RegisterActorInput(&spotLightActorDefinition, SPOT_LIGHT_INPUT_PATTERN, SpotLightPatternHandler);

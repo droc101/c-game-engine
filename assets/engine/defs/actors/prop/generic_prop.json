@@ -1,5 +1,5 @@
 {
-  "extends": "actor",
+  "extends": "world_actor",
   "description": "Base class for generic props using a model",
   "virtual": true,
   "inputs": {

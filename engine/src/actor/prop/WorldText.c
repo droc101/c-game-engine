@@ -92,5 +92,6 @@ ActorDefinition worldTextActorDefinition = {
 void RegisterWorldText()
 {
 	RegisterDefaultActorInputs(&worldTextActorDefinition);
+	RegisterWorldActorInputs(&worldTextActorDefinition);
 	RegisterActor(WORLD_TEXT_ACTOR_NAME, &worldTextActorDefinition);
 }

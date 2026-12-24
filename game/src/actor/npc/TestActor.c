@@ -113,5 +113,6 @@ ActorDefinition testActorDefinition = {
 void RegisterTestActor()
 {
 	RegisterDefaultActorInputs(&testActorDefinition);
+	RegisterWorldActorInputs(&testActorDefinition);
 	RegisterActor(TEST_ACTOR_NAME, &testActorDefinition);
 }

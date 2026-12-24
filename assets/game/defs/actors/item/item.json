@@ -1,0 +1,13 @@
+{
+  "description": "Base item class",
+  "extends": "world_actor",
+  "virtual": true,
+  "params": {
+    "always_give": {
+      "display": "Always give",
+      "type": "bool",
+      "description": "Whether the player should always pick up this item even if they already have it",
+      "default": false
+    }
+  }
+}

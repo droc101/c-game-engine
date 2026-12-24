@@ -89,6 +89,11 @@ bool LoadMap(Map *map, Asset *mapData)
 		return false;
 	}
 
+	List childPointers;
+	List parentNames;
+	ListInit(childPointers, LIST_POINTER);
+	ListInit(parentNames, LIST_POINTER);
+
 	EXPECT_BYTES_BOOL(sizeof(size_t), bytesRemaining);
 	const size_t numActors = ReadSizeT(reader);
 	for (size_t i = 0; i < numActors; i++)
@@ -185,6 +190,19 @@ bool LoadMap(Map *map, Asset *mapData)
 			}
 		}
 
+		const char *parentName = NULL;
+		if (KvHas(params, "parent", PARAM_TYPE_STRING))
+		{
+			parentName = KvGetString(params, "parent", "");
+			if (parentName[0] != '\0')
+			{
+				parentName = strdup(parentName);
+			} else
+			{
+				parentName = NULL;
+			}
+		}
+
 		Actor *actor = CreateActor(&xfm, actorClass, params, bodyInterface);
 		ListFree(actor->ioConnections);
 		actor->ioConnections = ioConnections;
@@ -195,6 +213,22 @@ bool LoadMap(Map *map, Asset *mapData)
 		{
 			ListAdd(map->namedActorNames, actorName);
 			ListAdd(map->namedActorPointers, actor);
+		}
+		if (parentName && parentName[0] != '\0')
+		{
+			ListAdd(childPointers, actor);
+			ListAdd(parentNames, parentName);
+		}
+	}
+
+	assert(parentNames.length == childPointers.length);
+	for (size_t i = 0; i < childPointers.length; i++)
+	{
+		Actor *child = ListGetPointer(childPointers, i);
+		Actor *parent = GetActorByName(ListGetPointer(parentNames, i), map);
+		if (parent)
+		{
+			(void)ActorSetParent(child, parent);
 		}
 	}
 

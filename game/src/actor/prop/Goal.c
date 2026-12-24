@@ -117,6 +117,7 @@ ActorDefinition goalActorDefinition = {
 void RegisterGoal()
 {
 	RegisterDefaultActorInputs(&goalActorDefinition);
+	RegisterWorldActorInputs(&goalActorDefinition);
 	RegisterActorInput(&goalActorDefinition, GOAL_INPUT_ENABLE, GoalEnableHandler);
 	RegisterActorInput(&goalActorDefinition, GOAL_INPUT_DISABLE, GoalDisableHandler);
 	RegisterActor(GOAL_ACTOR_NAME, &goalActorDefinition);

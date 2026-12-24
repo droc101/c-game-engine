@@ -84,6 +84,12 @@ void RegisterDefaultActorInputs(ActorDefinition *definition)
 	RegisterActorInput(definition, ACTOR_INPUT_CANCEL_QUEUED_IO, ActorSignalCancelQueuedIo);
 }
 
+void RegisterWorldActorInputs(ActorDefinition *definition)
+{
+	RegisterActorInput(definition, WORLD_ACTOR_INPUT_SET_PARENT, ActorSignalSetParent);
+	RegisterActorInput(definition, WORLD_ACTOR_INPUT_CLEAR_PARENT, ActorSignalClearParent);
+}
+
 void RegisterActors(const RegisterGameActorsFunction RegisterGameActors)
 {
 	LogDebug("Registering actors...\n");

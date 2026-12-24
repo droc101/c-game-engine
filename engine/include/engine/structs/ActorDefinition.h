@@ -155,6 +155,12 @@ void UnregisterActorInput(ActorDefinition *definition, const char *name);
 void RegisterDefaultActorInputs(ActorDefinition *definition);
 
 /**
+ * Register world actor inputs
+ * @param definition The definition to modify
+ */
+void RegisterWorldActorInputs(ActorDefinition *definition);
+
+/**
  * Register all actor types
  * @private
  */
