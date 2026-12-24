@@ -28,7 +28,7 @@ static inline void CreatePhysicsModelCollider(Actor *this,
 	(void)ActorAddShape(this, useAABB ? this->model->boundingBoxShape : this->model->collisionModelShape);
 	JPH_BodyCreationSettings *bodyCreationSettings = JPH_BodyCreationSettings_Create2_GAME(this->shape,
 																						   transform,
-																						   JPH_MotionType_Static,
+																						   JPH_MotionType_Dynamic,
 																						   OBJECT_LAYER_DYNAMIC,
 																						   this);
 
