@@ -2498,6 +2498,11 @@ void VK_RemoveDynamicLight(const DynamicLight *light)
 	ListUnlock(dynamicLightsToRemove);
 }
 
+bool VK_HasRaytracingSupport()
+{
+	return rayQuerySupported;
+}
+
 bool VK_SetRaytracing(const bool enabled)
 {
 	if (enabled && !rayQuerySupported)
