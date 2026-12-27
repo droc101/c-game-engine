@@ -1323,7 +1323,7 @@ static inline void CreateMapShadowMapPipeline(const bool shadowMaps)
 		},
 		{
 			.binding = 1,
-			.stride = sizeof(uint32_t),
+			.stride = sizeof(MapInstanceData),
 			.inputRate = VK_VERTEX_INPUT_RATE_INSTANCE,
 		},
 	};
