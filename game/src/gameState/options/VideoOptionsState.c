@@ -488,19 +488,33 @@ static void VideoOptionsStateSet(void)
 													   "Improves the appearance of textures viewed at sharp angles. "
 													   "Requires "
 													   "mipmaps to be enabled."));
-		OptionsMenuAddSmallControl(videoOptionsMenu,
-								   CreateOptionsButtonControl(v2s(0),
-															  v2s(0),
-															  "Raytracing: %s",
-															  EnableRaytracingCallback,
-															  TOP_CENTER,
-															  &onOffButtonOptions,
-															  NULL,
-															  (ControlValue){
-																  .type = CONTROL_VALUE_BOOL,
-																  .boolValue = &GetState()->options.raytracing,
-															  },
-															  NULL));
+		if (VK_HasRaytracingSupport())
+		{
+			OptionsMenuAddSmallControl(videoOptionsMenu,
+									   CreateOptionsButtonControl(v2s(0),
+																  v2s(0),
+																  "Raytracing: %s",
+																  EnableRaytracingCallback,
+																  TOP_CENTER,
+																  &onOffButtonOptions,
+																  NULL,
+																  (ControlValue){
+																	  .type = CONTROL_VALUE_BOOL,
+																	  .boolValue = &GetState()->options.raytracing,
+																  },
+																  NULL));
+		} else
+		{
+			Control *rtButton = CreateButtonControl(v2s(0),
+													v2s(0),
+													"Raytracing: Off",
+													NULL,
+													TOP_CENTER,
+													"Raytracing is not supported on this GPU.");
+			ButtonData *bData = rtButton->controlData;
+			bData->enabled = false;
+			OptionsMenuAddSmallControl(videoOptionsMenu, rtButton);
+		}
 		OptionsMenuAddSection(videoOptionsMenu, NULL);
 		OptionsMenuAddSection(videoOptionsMenu, NULL);
 		OptionsMenuAddLargeControl(videoOptionsMenu,
