@@ -322,7 +322,7 @@ static inline void CreateShadedMapPipeline()
 		},
 		{
 			.binding = 1,
-			.stride = sizeof(uint32_t),
+			.stride = sizeof(MapInstanceData),
 			.inputRate = VK_VERTEX_INPUT_RATE_INSTANCE,
 		},
 	};
@@ -410,7 +410,7 @@ static inline void CreateUnshadedMapPipeline()
 		},
 		{
 			.binding = 1,
-			.stride = sizeof(uint32_t),
+			.stride = sizeof(MapInstanceData),
 			.inputRate = VK_VERTEX_INPUT_RATE_INSTANCE,
 		},
 	};

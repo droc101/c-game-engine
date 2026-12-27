@@ -24,10 +24,16 @@
 #include <string.h>
 #include <vulkan/vulkan_core.h>
 
+// TODO: This is used for storage buffers in several places. Alignment requirements need to be checked for all buffers.
 static const LunaBufferCreationInfo UNALIGNED_BUFFER_CREATION_INFO = {
 	.memoryType = LUNA_MEMORY_TYPE_DEVICE_LOCAL,
 };
 static const LunaBufferCreationInfo UNALIGNED_BDA_BUFFER_CREATION_INFO = {
+	.memoryType = LUNA_MEMORY_TYPE_DEVICE_LOCAL,
+	.additionalUsageFlags = VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT,
+};
+static const LunaBufferCreationInfo BYTE_ALIGNED_BDA_BUFFER_CREATION_INFO = {
+	.alignment = 8,
 	.memoryType = LUNA_MEMORY_TYPE_DEVICE_LOCAL,
 	.additionalUsageFlags = VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT,
 };
@@ -113,6 +119,14 @@ static inline void CreateUniformBuffers()
 	VulkanTest(lunaCreateBuffer(device, &clustersBufferCreationInfo, &buffers.uniforms.clusters),
 			   "Failed to create clusters buffer!");
 
+	const LunaBufferCreationInfo instanceDatasUniformBufferCreationInfo = {
+		.size = sizeof(InstanceDatas),
+		.alignment = physicalDeviceProperties.limits.minUniformBufferOffsetAlignment,
+		.memoryType = LUNA_MEMORY_TYPE_DEVICE_LOCAL,
+	};
+	VulkanTest(lunaCreateBuffer(device, &instanceDatasUniformBufferCreationInfo, &buffers.uniforms.instanceDatas),
+			   "Failed to create instance datas uniform buffer!");
+
 	const LunaBufferCreationInfo softShadowKernelsBufferCreationInfo = {
 		.size = sizeof(vec2) * specializationConstants.sampleCount,
 		.alignment = physicalDeviceProperties.limits.minUniformBufferOffsetAlignment,
@@ -133,7 +147,7 @@ static inline void CreateFrustumsBuffers()
 
 static inline void CreateActorModelsBuffers()
 {
-	VulkanTest(lunaCreateBuffer(device, &storageBufferCreationInfo, &buffers.actorModels.instanceData),
+	VulkanTest(lunaCreateBuffer(device, &BYTE_ALIGNED_BDA_BUFFER_CREATION_INFO, &buffers.actorModels.instanceData),
 			   "Failed to create shaded actor models instance data buffer!");
 	VulkanTest(lunaCreateBuffer(device,
 								&UNALIGNED_BDA_BUFFER_CREATION_INFO,
@@ -233,7 +247,7 @@ static inline void CreateActorWallsBuffers()
 	VulkanTest(lunaWriteDataToBuffer(device, commandBuffer, buffers.actorWalls.vertices, &vertexDataWriteInfo),
 			   "Failed to write actor vertex data to buffer!");
 
-	VulkanTest(lunaCreateBuffer(device, &storageBufferCreationInfo, &buffers.actorWalls.instanceData),
+	VulkanTest(lunaCreateBuffer(device, &BYTE_ALIGNED_BDA_BUFFER_CREATION_INFO, &buffers.actorWalls.instanceData),
 			   "Failed to create actor walls instance data buffer!");
 
 	ListInit(buffers.actorWalls.shadedDrawInfo, LIST_POINTER);
@@ -258,7 +272,7 @@ static inline void CreateMapModelsBuffers(MapModelsBuffer *buffer)
 			   "Failed to create shaded map models vertex buffer!");
 	VulkanTest(lunaCreateBuffer(device, &ACCELERATION_STRUCTURE_INPUT_BUFFER_CREATION_INFO, &buffer->indices),
 			   "Failed to create shaded map models index buffer!");
-	VulkanTest(lunaCreateBuffer(device, &UNALIGNED_BUFFER_CREATION_INFO, &buffer->instanceData),
+	VulkanTest(lunaCreateBuffer(device, &BYTE_ALIGNED_BDA_BUFFER_CREATION_INFO, &buffer->instanceData),
 			   "Failed to create shaded map models instance data buffer!");
 	VulkanTest(lunaCreateBuffer(device, &UNALIGNED_BDA_BUFFER_CREATION_INFO, &buffer->unculledShadedDrawInfo),
 			   "Failed to create shaded map models unculled draw info buffer!");

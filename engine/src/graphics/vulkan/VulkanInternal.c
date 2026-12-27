@@ -415,9 +415,9 @@ void CreateDescriptorSetLayouts()
 			.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
 		},
 		{
-			.bindingName = "Actor Instance Data",
-			.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
-			.descriptorCount = 2,
+			.bindingName = "Instance Datas",
+			.descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+			.descriptorCount = 1,
 			.stageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
 		},
 		{
@@ -644,11 +644,11 @@ void CreateDescriptorSet()
 		},
 		{
 			.type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
-			.descriptorCount = 5,
+			.descriptorCount = 6,
 		},
 		{
 			.type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
-			.descriptorCount = 4,
+			.descriptorCount = 3,
 		},
 		{
 			.type = VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR,
@@ -721,7 +721,21 @@ void WriteDescriptorSet()
 		.descriptorCount = 1,
 		.bufferInfos = &clustersBufferInfo,
 	};
-	lunaWriteDescriptorSets(device,
-							4,
-							(LunaWriteDescriptorSet[]){transformMatrixWrite, lightingWrite, fogWrite, clustersWrite});
+	const LunaDescriptorBufferInfo instanceDatasUniformBufferInfo = {
+		.buffer = buffers.uniforms.instanceDatas,
+	};
+	const LunaWriteDescriptorSet instanceDatasUniformWrite = {
+		.descriptorSet = descriptorSets.common.set,
+		.bindingName = "Instance Datas",
+		.descriptorCount = 1,
+		.bufferInfos = &instanceDatasUniformBufferInfo,
+	};
+	const LunaWriteDescriptorSet writes[] = {
+		transformMatrixWrite,
+		lightingWrite,
+		fogWrite,
+		clustersWrite,
+		instanceDatasUniformWrite,
+	};
+	lunaWriteDescriptorSets(device, ArrayLength(writes), writes);
 }

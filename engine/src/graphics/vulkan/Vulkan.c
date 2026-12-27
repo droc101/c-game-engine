@@ -234,7 +234,7 @@ static inline void LoadMapModelsToBuffer(const size_t modelCount,
 	VulkanTest(lunaResizeBuffer(device, &buffer->vertices, vertexBufferSize), "Failed to resize map vertex buffer!");
 	const size_t indexBufferSize = totalIndexCount * sizeof(uint32_t);
 	VulkanTest(lunaResizeBuffer(device, &buffer->indices, indexBufferSize), "Failed to resize map index buffer!");
-	const size_t instanceDataBufferSize = totalMaterialCount * sizeof(uint32_t);
+	const size_t instanceDataBufferSize = totalMaterialCount * sizeof(MapInstanceData);
 	VulkanTest(lunaResizeBuffer(device, &buffer->instanceData, instanceDataBufferSize),
 			   "Failed to resize map instance data buffer!");
 
@@ -261,8 +261,8 @@ static inline void LoadMapModelsToBuffer(const size_t modelCount,
 	CheckAlloc(vertices);
 	uint32_t *indices = malloc(indexBufferSize);
 	CheckAlloc(indices);
-	uint32_t *textureIndices = malloc(instanceDataBufferSize);
-	CheckAlloc(textureIndices);
+	MapInstanceData *instanceData = malloc(instanceDataBufferSize);
+	CheckAlloc(instanceData);
 	VkDrawIndexedIndirectCommand *shadedDrawInfo = malloc(shadedDrawInfoBufferSize);
 	CheckAlloc(shadedDrawInfo);
 	VkDrawIndexedIndirectCommand *unshadedDrawInfo = malloc(unshadedDrawInfoBufferSize);
@@ -307,7 +307,9 @@ static inline void LoadMapModelsToBuffer(const size_t modelCount,
 		}
 		memcpy(vertices + vertexOffset, model->vertices, model->vertexCount * sizeof(MapVertex));
 		memcpy(indices + indexOffset, model->indices, model->indexCount * sizeof(uint32_t));
-		textureIndices[index] = TextureIndex(model->material->texture);
+		instanceData[index].textureIndex = TextureIndex(model->material->texture);
+		instanceData[index].vertexBuffer = lunaGetBufferDeviceAddress(device, buffer->vertices);
+		instanceData[index].indexBuffer = lunaGetBufferDeviceAddress(device, buffer->indices);
 
 		vertexOffset += model->vertexCount;
 		indexOffset += model->indexCount;
@@ -330,8 +332,8 @@ static inline void LoadMapModelsToBuffer(const size_t modelCount,
 			   "Failed to write data to map index buffer!");
 	const LunaBufferWriteInfo instanceDataBufferWriteInfo = {
 		.size = instanceDataBufferSize,
-		.data = textureIndices,
-		.synchronizationType = LUNA_BUFFER_SYNCHRONIZATION_TYPE_VERTEX_BUFFER,
+		.data = instanceData,
+		.synchronizationType = LUNA_BUFFER_SYNCHRONIZATION_TYPE_UNIFORM_BUFFER,
 	};
 	VulkanTest(lunaWriteDataToBuffer(device, commandBuffer, buffer->instanceData, &instanceDataBufferWriteInfo),
 			   "Failed to write data to map per-material data buffer!");
@@ -384,12 +386,13 @@ static inline void LoadMapModelsToBuffer(const size_t modelCount,
 
 	free(vertices);
 	free(indices);
-	free(textureIndices);
+	free(instanceData);
 	free(shadedDrawInfo);
 	free(unshadedDrawInfo);
 	free(shadedCullingInfo);
 	free(unshadedCullingInfo);
 
+	UpdateInstanceDatasUniform();
 	WriteFrustumCullingDatasBuffer();
 
 	const LunaMultiBufferMemoryBarrier perFrustumBuffesBarrier = {
@@ -422,8 +425,8 @@ static inline void UpdateMapInstanceData(const Map *map, const bool opaque, cons
 {
 	VK_BeginDebugLabel("Updating map instance data");
 
-	uint32_t *textureIndices = malloc(lunaGetBufferSize(buffer->instanceData));
-	CheckAlloc(textureIndices);
+	MapInstanceData *instanceData = malloc(lunaGetBufferSize(buffer->instanceData));
+	CheckAlloc(instanceData);
 	size_t materialIndex = 0;
 	for (size_t i = 0; i < map->modelCount; i++)
 	{
@@ -432,17 +435,21 @@ static inline void UpdateMapInstanceData(const Map *map, const bool opaque, cons
 		{
 			continue;
 		}
-		textureIndices[materialIndex] = TextureIndex(model->material->texture);
+		instanceData[materialIndex].textureIndex = TextureIndex(model->material->texture);
+		instanceData[materialIndex].vertexBuffer = lunaGetBufferDeviceAddress(device, buffer->vertices);
+		instanceData[materialIndex].indexBuffer = lunaGetBufferDeviceAddress(device, buffer->indices);
 		materialIndex++;
 	}
 	const LunaBufferWriteInfo instanceDataBufferWriteInfo = {
 		.size = lunaGetBufferSize(buffer->instanceData),
-		.data = textureIndices,
-		.synchronizationType = LUNA_BUFFER_SYNCHRONIZATION_TYPE_VERTEX_BUFFER,
+		.data = instanceData,
+		.synchronizationType = LUNA_BUFFER_SYNCHRONIZATION_TYPE_UNIFORM_BUFFER,
 	};
 	VulkanTest(lunaWriteDataToBuffer(device, commandBuffer, buffer->instanceData, &instanceDataBufferWriteInfo),
 			   "Failed to update map instance data buffer!");
-	free(textureIndices);
+	free(instanceData);
+
+	UpdateInstanceDatasUniform();
 
 	VK_EndDebugLabel();
 }

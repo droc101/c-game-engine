@@ -97,6 +97,7 @@ SpecializationConstants specializationConstants = {
 	.sampleRadius = 4,
 	.bakedLighting = VK_TRUE,
 };
+InstanceDatas instanceDatas = {0};
 
 static CameraUniform uniform;
 #pragma endregion variables
@@ -550,6 +551,20 @@ void UpdateSoftShadowKernels()
 	lunaWriteDescriptorSets(device, 1, &descriptorWrite);
 
 	free(data);
+}
+
+void UpdateInstanceDatasUniform()
+{
+	instanceDatas.map = lunaGetBufferDeviceAddress(device, buffers.map.instanceData);
+	instanceDatas.actorModel = lunaGetBufferDeviceAddress(device, buffers.actorModels.instanceData);
+	instanceDatas.actorWall = lunaGetBufferDeviceAddress(device, buffers.actorWalls.instanceData);
+	const LunaBufferWriteInfo writeInfo = {
+		.size = sizeof(InstanceDatas),
+		.data = &instanceDatas,
+		.synchronizationType = LUNA_BUFFER_SYNCHRONIZATION_TYPE_UNIFORM_BUFFER,
+	};
+	VulkanTest(lunaWriteDataToBuffer(device, commandBuffer, buffers.uniforms.instanceDatas, &writeInfo),
+			   "Failed to write instance datas uniform buffer!");
 }
 
 void ClearCullingData()

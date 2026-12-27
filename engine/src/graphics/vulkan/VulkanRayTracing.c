@@ -309,7 +309,8 @@ static inline VkAccelerationStructureKHR MakeTrianglesBLAS(const LunaBuffer vert
 														   const size_t vertexStride,
 														   const LunaBuffer indexBuffer,
 														   const VkDeviceSize indexOffset,
-														   const uint32_t triangleCount)
+														   const uint32_t triangleCount,
+														   const bool opaque)
 {
 	const VkDevice vkDevice = lunaGetVkDevice(device);
 	const VkDeviceOrHostAddressConstKHR vertexDataAddress = {
@@ -336,7 +337,7 @@ static inline VkAccelerationStructureKHR MakeTrianglesBLAS(const LunaBuffer vert
 		.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_KHR,
 		.geometryType = VK_GEOMETRY_TYPE_TRIANGLES_KHR,
 		.geometry = geometryData,
-		.flags = VK_GEOMETRY_OPAQUE_BIT_KHR,
+		.flags = opaque ? VK_GEOMETRY_OPAQUE_BIT_KHR : 0,
 	};
 
 	const VkAccelerationStructureBuildGeometryInfoKHR buildSizesGeometryInfo = {
@@ -413,25 +414,28 @@ static inline VkAccelerationStructureKHR MakeTrianglesBLAS(const LunaBuffer vert
 }
 
 // TODO: Investigate using a single BLAS with multiple instances for brushes that are rectangular prisms
-void MakeMapModelBLAS(const MapModelsBuffer *buffer,
-					  const VkDeviceSize firstVertex,
-					  const VkDeviceSize indexOffset,
-					  const uint32_t triangleCount,
-					  const uint32_t instanceIndex)
+static inline void MakeMapModelBLAS(const MapModelsBuffer *buffer,
+									const VkDeviceSize firstVertex,
+									const VkDeviceSize indexOffset,
+									const uint32_t triangleCount,
+									const uint32_t instanceIndex,
+									const uint32_t instanceCustomIndex,
+									const bool opaque)
 {
 	const VkAccelerationStructureKHR accelerationStructure = MakeTrianglesBLAS(buffer->vertices,
 																			   firstVertex,
 																			   sizeof(MapVertex),
 																			   buffer->indices,
 																			   indexOffset,
-																			   triangleCount);
+																			   triangleCount,
+																			   opaque);
 
 	VkAccelerationStructureInstanceKHR *instance = &mapBottomLevelAccelerationStructureInstances[instanceIndex];
 	instance->transform.matrix[0][0] = 1;
 	instance->transform.matrix[1][1] = 1;
 	instance->transform.matrix[2][2] = 1;
-	instance->instanceCustomIndex = (instanceIndex & ((1u << 22) - 1));
-	instance->mask = 0xFF;
+	instance->instanceCustomIndex = instanceCustomIndex;
+	instance->mask = 0xFE;
 	const VkAccelerationStructureDeviceAddressInfoKHR deviceAddressInfo = {
 		.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR,
 		.accelerationStructure = accelerationStructure,
@@ -500,17 +504,27 @@ void LoadMapForRaytracing(const Map *map)
 	VkDeviceSize opaqueIndexOffset = 0;
 	VkDeviceSize translucentVertexOffset = 0;
 	VkDeviceSize translucentIndexOffset = 0;
+	size_t opaqueIndex = 0;
 	for (size_t i = 0; i < map->modelCount; i++)
 	{
 		const MapModel *model = map->models + i;
 		const bool opaque = LoadImage(model->material->texture)->opaque;
 		VkDeviceSize *const vertexOffset = opaque ? &opaqueVertexOffset : &translucentVertexOffset;
 		VkDeviceSize *const indexOffset = opaque ? &opaqueIndexOffset : &translucentIndexOffset;
-		MakeMapModelBLAS(opaque ? &buffers.opaqueMap : &buffers.map,
-						 *vertexOffset,
-						 *indexOffset,
-						 model->indexCount / 3,
-						 i);
+		if (model->material->castsShadows)
+		{
+			MakeMapModelBLAS(opaque ? &buffers.opaqueMap : &buffers.map,
+							 *vertexOffset,
+							 *indexOffset,
+							 model->indexCount / 3,
+							 i,
+							 ((opaque ? opaqueIndex : i - opaqueIndex) & ((1u << 22) - 1)),
+							 opaque);
+		}
+		if (opaque)
+		{
+			opaqueIndex++;
+		}
 		*vertexOffset += model->vertexCount;
 		*indexOffset += model->indexCount * sizeof(uint32_t);
 	}

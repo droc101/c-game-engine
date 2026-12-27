@@ -101,6 +101,10 @@ struct ActorModelInstanceData
     float _padding2[2];
 };
 
+layout(scalar, buffer_reference, buffer_reference_align = 8) readonly buffer ActorModelInstanceDataBuffer {
+	ActorModelInstanceData data[];
+};
+
 struct ActorWallInstanceData
 {
 	vec3 position;
@@ -112,6 +116,33 @@ struct ActorWallInstanceData
 	vec2 uvScale;
 	vec2 uvOffset;
 	vec4 modColor;
+};
+
+layout(scalar, buffer_reference, buffer_reference_align = 8) readonly buffer ActorWallInstanceDataBuffer {
+	ActorWallInstanceData data[];
+};
+
+struct MapVertex {
+    vec3 position;
+    vec2 uv;
+    vec2 lightmapUv;
+    vec3 normal;
+};
+
+layout(scalar, buffer_reference, buffer_reference_align = 8) readonly buffer MapVertexBuffer {
+	MapVertex vertices[];
+};
+
+struct MapInstanceData
+{
+	uint textureIndex;
+    float _padding;
+    MapVertexBuffer vertexBuffer;
+    ReadonlyIndexBuffer indexBuffer;
+};
+
+layout(scalar, buffer_reference, buffer_reference_align = 8) readonly buffer MapInstanceDataBuffer {
+	MapInstanceData data[];
 };
 
 struct VkDrawIndexedIndirectCommand {

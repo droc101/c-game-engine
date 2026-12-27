@@ -203,6 +203,21 @@ typedef struct ActorWallInstanceData
 	Color modColor;
 } ActorWallInstanceData;
 
+typedef struct MapInstanceData
+{
+	uint32_t textureIndex;
+	float _padding;
+	VkDeviceAddress vertexBuffer;
+	VkDeviceAddress indexBuffer;
+} MapInstanceData;
+
+typedef struct InstanceDatas
+{
+	VkDeviceAddress map;
+	VkDeviceAddress actorModel;
+	VkDeviceAddress actorWall;
+} InstanceDatas;
+
 typedef struct FrustumCullingData
 {
 	mat4 viewMatrix;
@@ -265,6 +280,8 @@ typedef struct UniformBuffers
 	LunaBuffer fog;
 	LunaBuffer lights;
 	LunaBuffer clusters;
+	/// A buffer that contains the device addresses of the various instance data buffers
+	LunaBuffer instanceDatas;
 	LunaBuffer softShadowKernels;
 } UniformBuffers;
 
@@ -580,6 +597,7 @@ extern LockingList dynamicLightsToAdd;
 extern LockingList dynamicLightsToRemove;
 extern List dynamicLights;
 extern SpecializationConstants specializationConstants;
+extern InstanceDatas instanceDatas;
 
 #define DIRECTIONAL_LIGHT_SHADOW_MAP_ATLAS_SIZE (specializationConstants.shadowMapAtlasSize)
 
@@ -619,6 +637,8 @@ void WriteFrustumCullingDatasBuffer();
 void WriteFrustumShadowMapsBuffer();
 
 void UpdateSoftShadowKernels();
+
+void UpdateInstanceDatasUniform();
 
 void ClearCullingData();
 

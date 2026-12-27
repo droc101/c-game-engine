@@ -21,7 +21,6 @@
 #include <joltc/Math/Mat44.h>
 #include <joltc/Math/Quat.h>
 #include <joltc/Math/Vector3.h>
-#include <joltc/Physics/Body/BodyInterface.h>
 #include <luna/luna.h>
 #include <luna/lunaBuffer.h>
 #include <luna/lunaTypes.h>
@@ -346,17 +345,7 @@ static inline void ReallocateInstanceData(const LockingList *actors, const Insta
 									&buffers.actorModels.instanceData,
 									reallocInfo->modelInstanceCount * sizeof(ActorModelInstanceData)),
 				   "Failed to resize actor models instance data buffer!");
-		const LunaDescriptorBufferInfo instanceDataBuffer = {
-			.buffer = buffers.actorModels.instanceData,
-		};
-		const LunaWriteDescriptorSet instanceDataWrite = {
-			.descriptorSet = descriptorSets.common.set,
-			.bindingName = "Actor Instance Data",
-			.descriptorArrayElement = 1,
-			.descriptorCount = 1,
-			.bufferInfos = &instanceDataBuffer,
-		};
-		lunaWriteDescriptorSets(device, 1, &instanceDataWrite);
+		UpdateInstanceDatasUniform();
 	}
 
 	if (reallocInfo->shouldReallocShadedWalls)
@@ -437,17 +426,7 @@ static inline void ReallocateInstanceData(const LockingList *actors, const Insta
 		CheckAlloc(wallsInstanceData);
 		VulkanTest(lunaResizeBuffer(device, &buffers.actorWalls.instanceData, instanceDataSize),
 				   "Failed to resize shaded actor walls instance data buffer!");
-		const LunaDescriptorBufferInfo instanceDataBufferInfo = {
-			.buffer = buffers.actorWalls.instanceData,
-		};
-		const LunaWriteDescriptorSet instanceDataWrite = {
-			.descriptorSet = descriptorSets.common.set,
-			.bindingName = "Actor Instance Data",
-			.descriptorArrayElement = 0,
-			.descriptorCount = 1,
-			.bufferInfos = &instanceDataBufferInfo,
-		};
-		lunaWriteDescriptorSets(device, 1, &instanceDataWrite);
+		UpdateInstanceDatasUniform();
 	}
 
 	allocatedBufferCount = frustumCount;
@@ -484,7 +463,7 @@ static inline bool UpdateActorModelInstanceData(const Actor *actor,
 		const MaterialSlotData *materialSlotData = ListGetPointer(materialSlotsData->materialSlots, j);
 
 		const uint32_t instanceIndex = reallocInfo->shadedModelInstanceCount + reallocInfo->unshadedModelInstanceCount;
-		ModelActorCullingInfo *cullingInfo = NULL;
+		ModelActorCullingInfo *cullingInfo;
 		switch (material->shader)
 		{
 			case SHADER_SHADED:
@@ -532,7 +511,7 @@ static inline bool UpdateActorModelInstanceData(const Actor *actor,
 			}
 
 			blasInstance->instanceCustomIndex = (1u << 22) | (instanceIndex & ((1u << 22) - 1));
-			const uint32_t mask = material->castsShadows ? 0xFF : 0xFE;
+			const uint32_t mask = material->castsShadows ? 0xFE : 0x01;
 			blasInstanceChanged |= blasInstance->mask != mask;
 			blasInstance->mask = mask;
 			blasInstance->accelerationStructureReference = GetAccelerationStructureDeviceAddress(actor->model, j);
@@ -584,7 +563,7 @@ static inline void UpdateActorWallInstanceData(const Actor *actor,
 	JPH_Quat_Rotate(&rotation, &centerOffset, &centerOffset);
 	Vector3_Add(&position, &centerOffset, &cullingInfo->position);
 	cullingInfo->radius = Vector2Length(actorInstanceData->scale) / 2.0f;
-	cullingInfo->castsShadows = actor->wall->castsShadows;
+	cullingInfo->castsShadows = actor->wall->castsShadows ? VK_TRUE : VK_FALSE;
 }
 
 static inline void WriteActorModelBuffers(const InstanceDataReallocInfo *reallocInfo)

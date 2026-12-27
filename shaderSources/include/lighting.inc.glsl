@@ -35,9 +35,11 @@ layout(set = 0, binding = 6, scalar) readonly restrict uniform LightsData {
 	mat4 cascadeMatrices[4];
     Light lights[LIGHT_COUNT == 0 ? 1 : LIGHT_COUNT];
 } lightsData;
-layout(binding = 8, scalar) readonly restrict buffer InstanceData {
-    ActorModelInstanceData instanceDatas[];
-} instanceDatas[2];
+layout(binding = 8, scalar) readonly restrict uniform InstanceDatas {
+    MapInstanceDataBuffer map;
+	ActorModelInstanceDataBuffer actorModels;
+	ActorWallInstanceDataBuffer actorWalls;
+} instanceDatas;
 layout(set = 0, binding = 9, scalar) readonly restrict buffer Clusters {
     Cluster clusters[512];
 } clusters;
@@ -130,6 +132,74 @@ float sampleDirectionalShadowMap(const uint cascadeIndex, const vec3 coord, cons
 #endif
 
 #ifdef USE_RAYTRACING
+float mapShadowFactor(rayQueryEXT rayQuery, const uint instanceIndex) {
+    MapInstanceData instanceData = instanceDatas.map.data[instanceIndex];
+    if ((instanceData.textureIndex & (1 << 28)) == 0) {
+        const vec2 barycentricCoords = rayQueryGetIntersectionBarycentricsEXT(rayQuery, false);
+        const float xInterpolationFactor = 1 - barycentricCoords.x - barycentricCoords.y;
+        const uint baseIndex = 3 * rayQueryGetIntersectionPrimitiveIndexEXT(rayQuery, false);
+        const vec2 uv = xInterpolationFactor * instanceData.vertexBuffer.vertices[instanceData.indexBuffer.indices[baseIndex + 0]].uv +
+                        barycentricCoords.x * instanceData.vertexBuffer.vertices[instanceData.indexBuffer.indices[baseIndex + 1]].uv +
+                        barycentricCoords.y * instanceData.vertexBuffer.vertices[instanceData.indexBuffer.indices[baseIndex + 2]].uv;
+        const uint index = bitfieldExtract(instanceData.textureIndex, 0, 19);
+        const uint flags = bitfieldExtract(instanceData.textureIndex, 29, 3);
+        const float textureAlpha = textureLod(sampler2D(textures[nonuniformEXT(index)], samplers[(flags & 2) + 2 + (flags >> 2)]), uv, 0).a;
+#ifdef TRUE_ALPHA_SHADOWS
+        return textureAlpha;
+#else
+        return uint(!(textureAlpha < MIN_BRIGHTNESS || textureAlpha < coordHash()));
+#endif
+    }
+    return 1;
+}
+
+float actorModelShadowFactor(rayQueryEXT rayQuery, const uint instanceIndex) {
+    const uint baseIndex = 3 * rayQueryGetIntersectionPrimitiveIndexEXT(rayQuery, false);
+    ActorModelInstanceData instanceData = instanceDatas.actorModels.data[instanceIndex];
+    float alpha = instanceData.modColor.a * instanceData.materialColor.a;
+    if (alpha < MIN_BRIGHTNESS) {
+        return 0;
+    }
+#ifndef TRUE_ALPHA_SHADOWS
+    const float cutoff = coordHash();
+    if (alpha < cutoff) {
+        return 0;
+    }
+#endif
+    // TODO: It might be faster to hoist the texture read, since the compiler can't hoist it across branches
+    const ActorModelVertex v0 = instanceData.vertexBuffer.vertices[instanceData.indexBuffer.indices[baseIndex + 0]];
+    const ActorModelVertex v1 = instanceData.vertexBuffer.vertices[instanceData.indexBuffer.indices[baseIndex + 1]];
+    const ActorModelVertex v2 = instanceData.vertexBuffer.vertices[instanceData.indexBuffer.indices[baseIndex + 2]];
+    const vec2 barycentricCoords = rayQueryGetIntersectionBarycentricsEXT(rayQuery, false);
+    const vec3 interpolationFactor = vec3(1 - barycentricCoords.x - barycentricCoords.y, barycentricCoords.x, barycentricCoords.y);
+    alpha *= interpolationFactor.x * v0.color.a + interpolationFactor.y * v1.color.a + interpolationFactor.z * v2.color.a;
+#ifdef TRUE_ALPHA_SHADOWS
+    if (alpha < MIN_BRIGHTNESS) {
+#else
+    if (alpha < MIN_BRIGHTNESS || alpha < cutoff) {
+#endif
+        return 0;
+    }
+    if ((instanceData.textureIndex & (1 << 28)) == 0) {
+        const vec2 uv = interpolationFactor.x * v0.uv + interpolationFactor.y * v1.uv + interpolationFactor.z * v2.uv;
+        const uint index = bitfieldExtract(instanceData.textureIndex, 0, 19);
+        const uint flags = bitfieldExtract(instanceData.textureIndex, 29, 3);
+        const float textureAlpha = textureLod(sampler2D(textures[nonuniformEXT(index)], samplers[(flags & 2) + 2 + (flags >> 2)]), uv, 0).a;
+#ifdef TRUE_ALPHA_SHADOWS
+        return alpha * textureAlpha;
+    } else {
+        return alpha;
+    }
+#else
+        alpha *= textureAlpha;
+        if (alpha < MIN_BRIGHTNESS || alpha < cutoff) {
+            return 0;
+        }
+    }
+    return 1;
+#endif
+}
+
 float lightVisibility(const vec3 origin, const vec3 direction, const float distance) {
 #ifdef DISABLE_SHADOWS
     return 1;
@@ -146,46 +216,18 @@ float lightVisibility(const vec3 origin, const vec3 direction, const float dista
             continue;
         }
         const uint instanceIndex = rayQueryGetIntersectionInstanceCustomIndexEXT(rayQuery, false);
-        const uint type = bitfieldExtract(instanceIndex, 22, 2);
-        if (type != 1) {
-            continue;
-        }
-        const uint baseIndex = 3 * rayQueryGetIntersectionPrimitiveIndexEXT(rayQuery, false);
-        ActorModelInstanceData instanceData = instanceDatas[1].instanceDatas[bitfieldExtract(instanceIndex, 0, 22)];
-#ifndef TRUE_ALPHA_SHADOWS
-        float alpha = instanceData.modColor.a * instanceData.materialColor.a;
-        const float cutoff = coordHash();
-        if (alpha < 0.001 || alpha < cutoff) {
-            continue;
-        }
-#endif
-        if ((instanceData.textureIndex & (1 << 28)) == 0) {
-            const ActorModelVertex v0 = instanceData.vertexBuffer.vertices[instanceData.indexBuffer.indices[baseIndex + 0]];
-            const ActorModelVertex v1 = instanceData.vertexBuffer.vertices[instanceData.indexBuffer.indices[baseIndex + 1]];
-            const ActorModelVertex v2 = instanceData.vertexBuffer.vertices[instanceData.indexBuffer.indices[baseIndex + 2]];
-            const vec2 barycentricCoords = rayQueryGetIntersectionBarycentricsEXT(rayQuery, false);
-            const vec3 interpolationFactor = vec3(1 - barycentricCoords.x - barycentricCoords.y, barycentricCoords.x, barycentricCoords.y);
-            const vec2 uv = interpolationFactor.x * v0.uv + interpolationFactor.y * v1.uv + interpolationFactor.z * v2.uv;
-            const uint index = bitfieldExtract(instanceData.textureIndex, 0, 19);
-            const uint flags = bitfieldExtract(instanceData.textureIndex, 29, 3);
-            const float textureAlpha = textureLod(sampler2D(textures[nonuniformEXT(index)], samplers[(flags & 2) + 2 + (flags >> 2)]), uv, 0).a;
-#ifdef TRUE_ALPHA_SHADOWS
-            visibility -= instanceData.modColor.a * instanceData.materialColor.a * textureAlpha;
-        } else {
-            visibility -= instanceData.modColor.a * instanceData.materialColor.a;
+        switch (bitfieldExtract(instanceIndex, 22, 2)) {
+            case 0:
+                visibility -= mapShadowFactor(rayQuery, bitfieldExtract(instanceIndex, 0, 22));
+                break;
+            case 1:
+                visibility -= actorModelShadowFactor(rayQuery, bitfieldExtract(instanceIndex, 0, 22));
+                break;
+            case 2:
+                break;
         }
     }
     return rayQueryGetIntersectionTypeEXT(rayQuery, true) == gl_RayQueryCommittedIntersectionNoneEXT ? max(visibility, 0) : 0;
-#else
-            alpha *= textureAlpha;
-            if (alpha < 0.001 || alpha < cutoff) {
-                continue;
-            }
-        }
-        return 0;
-    }
-    return rayQueryGetIntersectionTypeEXT(rayQuery, true) == gl_RayQueryCommittedIntersectionNoneEXT ? 1 : 0;
-#endif
 }
 #endif
 

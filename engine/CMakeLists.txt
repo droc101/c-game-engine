@@ -34,7 +34,7 @@ message(STATUS "Fetching Luna...")
 FetchContent_Declare(
         Luna
         GIT_REPOSITORY https://github.com/NBT22/Luna
-        GIT_TAG 80cfeba80160560c4c16bd463ea2e95faf0524e6
+        GIT_TAG 821815e1e645cbf28068bcc39f6aa09484fa46bc
         GIT_PROGRESS TRUE
 )
 FetchContent_MakeAvailable(Luna)
