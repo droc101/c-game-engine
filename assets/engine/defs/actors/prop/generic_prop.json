@@ -1,10 +1,17 @@
 {
-  "extends": "actor",
+  "extends": "world_actor",
+  "description": "Base class for generic props using a model",
   "virtual": true,
   "inputs": {
     "set_color": {
       "type": "color",
       "description": "Set this actor's tint color"
+    },
+    "show": {
+      "description": "Show this actor"
+    },
+    "hide": {
+      "description": "Hide this actor"
     }
   },
   "params": {
@@ -14,6 +21,12 @@
       "show_alpha": true,
       "default": 4294967295,
       "description": "The tint color of this prop"
+    },
+    "visible": {
+      "display": "Visible",
+      "type": "bool",
+      "default": true,
+      "description": "Whether this actor should be initially visible"
     }
   }
 }

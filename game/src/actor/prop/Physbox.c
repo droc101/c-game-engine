@@ -53,5 +53,6 @@ ActorDefinition physboxActorDefinition = {
 void RegisterPhysbox()
 {
 	RegisterDefaultActorInputs(&physboxActorDefinition);
+	RegisterWorldActorInputs(&physboxActorDefinition);
 	RegisterActor(PHYSBOX_ACTOR_NAME, &physboxActorDefinition);
 }

@@ -15264,6 +15264,10 @@
                 "skin": {
                     "type": "int",
                     "value": 1
+                },
+                "visible": {
+                    "type": "bool",
+                    "value": true
                 }
             }
         },
@@ -15309,6 +15313,10 @@
                 "skin": {
                     "type": "int",
                     "value": 0
+                },
+                "visible": {
+                    "type": "bool",
+                    "value": true
                 }
             }
         },
@@ -15354,6 +15362,10 @@
                 "skin": {
                     "type": "int",
                     "value": 0
+                },
+                "visible": {
+                    "type": "bool",
+                    "value": true
                 }
             }
         },
@@ -15549,6 +15561,10 @@
                 "skin": {
                     "type": "int",
                     "value": 0
+                },
+                "visible": {
+                    "type": "bool",
+                    "value": true
                 }
             }
         },
@@ -15694,6 +15710,10 @@
                 "skin": {
                     "type": "int",
                     "value": 0
+                },
+                "visible": {
+                    "type": "bool",
+                    "value": true
                 }
             }
         },
@@ -15739,6 +15759,10 @@
                 "skin": {
                     "type": "int",
                     "value": 0
+                },
+                "visible": {
+                    "type": "bool",
+                    "value": true
                 }
             }
         },
@@ -15784,6 +15808,10 @@
                 "skin": {
                     "type": "int",
                     "value": 0
+                },
+                "visible": {
+                    "type": "bool",
+                    "value": true
                 }
             }
         },
@@ -16108,6 +16136,10 @@
                         "x": 1.0,
                         "y": 1.0
                     }
+                },
+                "visible": {
+                    "type": "bool",
+                    "value": true
                 }
             }
         },
@@ -18317,6 +18349,10 @@
                 "skin": {
                     "type": "int",
                     "value": 0
+                },
+                "visible": {
+                    "type": "bool",
+                    "value": true
                 }
             }
         },
@@ -19093,6 +19129,10 @@
                     "type": "string",
                     "value": "point_dlight"
                 },
+                "pattern": {
+                    "type": "string",
+                    "value": ""
+                },
                 "quadratic_attenuation": {
                     "type": "float",
                     "value": 1.0
@@ -19511,6 +19551,10 @@
                     "type": "string",
                     "value": "spot_dlight"
                 },
+                "pattern": {
+                    "type": "string",
+                    "value": ""
+                },
                 "quadratic_attenuation": {
                     "type": "float",
                     "value": 1.0
@@ -19575,6 +19619,10 @@
                 "name": {
                     "type": "string",
                     "value": "spot_dlight"
+                },
+                "pattern": {
+                    "type": "string",
+                    "value": ""
                 },
                 "quadratic_attenuation": {
                     "type": "float",
@@ -23586,7 +23634,7 @@
             "position": {
                 "x": 1120.0,
                 "y": 0.0,
-                "z": -64.0
+                "z": -88.0
             },
             "rotation": {
                 "x": -0.0,
@@ -23610,11 +23658,15 @@
                 },
                 "name": {
                     "type": "string",
-                    "value": ""
+                    "value": "hideable_prop"
                 },
                 "skin": {
                     "type": "int",
                     "value": 0
+                },
+                "visible": {
+                    "type": "bool",
+                    "value": true
                 }
             }
         },
@@ -23623,7 +23675,7 @@
             "position": {
                 "x": 1184.0,
                 "y": 0.0,
-                "z": -64.0
+                "z": -88.0
             },
             "rotation": {
                 "x": -0.0,
@@ -23664,7 +23716,7 @@
             "position": {
                 "x": 1152.0,
                 "y": 0.0,
-                "z": -64.0
+                "z": -88.0
             },
             "rotation": {
                 "x": 0.0,
@@ -23684,7 +23736,7 @@
                 },
                 "name": {
                     "type": "string",
-                    "value": ""
+                    "value": "hideable_prop"
                 },
                 "size": {
                     "type": "vec2",
@@ -23718,6 +23770,10 @@
                         "x": 1.0,
                         "y": 1.0
                     }
+                },
+                "visible": {
+                    "type": "bool",
+                    "value": true
                 }
             }
         },
@@ -23726,7 +23782,7 @@
             "position": {
                 "x": 1120.0,
                 "y": 0.0,
-                "z": -56.0
+                "z": -80.0
             },
             "rotation": {
                 "x": 0.0,
@@ -23776,7 +23832,7 @@
             "position": {
                 "x": 1152.0,
                 "y": 0.0,
-                "z": -56.0
+                "z": -80.0
             },
             "rotation": {
                 "x": 0.0,
@@ -23826,7 +23882,7 @@
             "position": {
                 "x": 1184.0,
                 "y": 0.0,
-                "z": -56.0
+                "z": -80.0
             },
             "rotation": {
                 "x": 0.0,
@@ -24311,6 +24367,218 @@
                 "quadratic_attenuation": {
                     "type": "float",
                     "value": 1.0
+                }
+            }
+        },
+        {
+            "class": "prop_button",
+            "position": {
+                "x": 1168.0,
+                "y": 0.0,
+                "z": -64.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 180.0,
+                "z": 0.0
+            },
+            "connections": [
+                {
+                    "targetName": "hideable_prop",
+                    "targetInput": "hide",
+                    "sourceOutput": "pressed",
+                    "numRefires": 0,
+                    "overridesParam": false,
+                    "param": {
+                        "type": "none"
+                    },
+                    "delay_msec": 0
+                }
+            ],
+            "params": {
+                "model": {
+                    "type": "string",
+                    "value": "model/wall_button.gmdl"
+                },
+                "name": {
+                    "type": "string",
+                    "value": ""
+                },
+                "off_skin": {
+                    "type": "int",
+                    "value": 0
+                },
+                "on_skin": {
+                    "type": "int",
+                    "value": 1
+                },
+                "reset_delay_ms": {
+                    "type": "int",
+                    "value": 100
+                },
+                "start_pressed": {
+                    "type": "bool",
+                    "value": false
+                },
+                "toggle_mode": {
+                    "type": "bool",
+                    "value": false
+                }
+            }
+        },
+        {
+            "class": "prop_button",
+            "position": {
+                "x": 1136.0,
+                "y": 0.0,
+                "z": -64.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 180.0,
+                "z": 0.0
+            },
+            "connections": [
+                {
+                    "targetName": "hideable_prop",
+                    "targetInput": "show",
+                    "sourceOutput": "pressed",
+                    "numRefires": 0,
+                    "overridesParam": false,
+                    "param": {
+                        "type": "none"
+                    },
+                    "delay_msec": 0
+                }
+            ],
+            "params": {
+                "model": {
+                    "type": "string",
+                    "value": "model/wall_button.gmdl"
+                },
+                "name": {
+                    "type": "string",
+                    "value": ""
+                },
+                "off_skin": {
+                    "type": "int",
+                    "value": 0
+                },
+                "on_skin": {
+                    "type": "int",
+                    "value": 1
+                },
+                "reset_delay_ms": {
+                    "type": "int",
+                    "value": 100
+                },
+                "start_pressed": {
+                    "type": "bool",
+                    "value": false
+                },
+                "toggle_mode": {
+                    "type": "bool",
+                    "value": false
+                }
+            }
+        },
+        {
+            "class": "prop_world_text",
+            "position": {
+                "x": 1136.0,
+                "y": 0.0,
+                "z": -60.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "connections": [],
+            "params": {
+                "background_color": {
+                    "type": "color",
+                    "value": {
+                        "r": 0.0,
+                        "g": 0.0,
+                        "b": 0.0,
+                        "a": 0.501960813999176
+                    }
+                },
+                "font_size": {
+                    "type": "int",
+                    "value": 16
+                },
+                "name": {
+                    "type": "string",
+                    "value": ""
+                },
+                "text": {
+                    "type": "string",
+                    "value": "show"
+                },
+                "text_color": {
+                    "type": "color",
+                    "value": {
+                        "r": 1.0,
+                        "g": 1.0,
+                        "b": 1.0,
+                        "a": 1.0
+                    }
+                },
+                "visible_distance": {
+                    "type": "float",
+                    "value": 80.0
+                }
+            }
+        },
+        {
+            "class": "prop_world_text",
+            "position": {
+                "x": 1168.0,
+                "y": 0.0,
+                "z": -60.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "connections": [],
+            "params": {
+                "background_color": {
+                    "type": "color",
+                    "value": {
+                        "r": 0.0,
+                        "g": 0.0,
+                        "b": 0.0,
+                        "a": 0.501960813999176
+                    }
+                },
+                "font_size": {
+                    "type": "int",
+                    "value": 16
+                },
+                "name": {
+                    "type": "string",
+                    "value": ""
+                },
+                "text": {
+                    "type": "string",
+                    "value": "hide"
+                },
+                "text_color": {
+                    "type": "color",
+                    "value": {
+                        "r": 1.0,
+                        "g": 1.0,
+                        "b": 1.0,
+                        "a": 1.0
+                    }
+                },
+                "visible_distance": {
+                    "type": "float",
+                    "value": 80.0
                 }
             }
         }

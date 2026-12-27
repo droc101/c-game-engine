@@ -1,6 +1,6 @@
 {
   "description": "John",
-  "extends": "actor",
+  "extends": "world_actor",
   "renderers": [
     {
       "type": "point",

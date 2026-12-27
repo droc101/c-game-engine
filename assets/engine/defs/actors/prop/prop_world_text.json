@@ -1,5 +1,5 @@
 {
-  "extends": "actor",
+  "extends": "world_actor",
   "description": "In-world text",
   "renderers": [
     {

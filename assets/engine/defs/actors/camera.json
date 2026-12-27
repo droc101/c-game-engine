@@ -1,6 +1,6 @@
 {
   "description": "Player independent camera, useful for cutscenes and such",
-  "extends": "actor",
+  "extends": "world_actor",
   "renderers": [
     {
       "type": "point"

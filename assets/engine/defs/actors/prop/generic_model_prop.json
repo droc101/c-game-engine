@@ -1,5 +1,6 @@
 {
   "extends": "generic_prop",
+  "description": "Base class for generic props",
   "virtual": true,
   "inputs": {
     "set_skin": {

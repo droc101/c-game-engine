@@ -1,10 +1,13 @@
 {
   "description": "Base realtime light class",
   "virtual": true,
-  "extends": "actor",
+  "extends": "world_actor",
   "inputs": {
     "turn_on": {},
-    "turn_off": {}
+    "turn_off": {},
+    "pattern": {
+      "type": "string"
+    }
   },
   "params": {
     "color": {
@@ -24,6 +27,12 @@
       "type": "bool",
       "default": true,
       "description": "Whether this light should be on by default"
+    },
+    "pattern": {
+      "display": "Flicker Pattern",
+      "type": "string",
+      "default": "",
+      "description": "An a-z pattern for the light's brightness, where 'a' is 0% brightness and 'z' is 200% brightness, running at 10 TPS"
     }
   }
 }

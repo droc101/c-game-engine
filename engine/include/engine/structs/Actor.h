@@ -35,6 +35,10 @@ typedef struct ActorConnection ActorConnection;
 #define ACTOR_INPUT_KILL "kill"
 /// Name of input to cancel queued I/O coming from an actor
 #define ACTOR_INPUT_CANCEL_QUEUED_IO "cancel_queued_io"
+/// Name of the input to set a world actor's parent
+#define WORLD_ACTOR_INPUT_SET_PARENT "set_parent"
+/// Name of the input to clear a world actor's parent
+#define WORLD_ACTOR_INPUT_CLEAR_PARENT "clear_parent"
 
 /// Name of output fired when an actor is spawned
 #define ACTOR_OUTPUT_SPAWNED "spawned"
@@ -207,6 +211,16 @@ void ActorSignalKill(Actor *this, const Actor *sender, const Param *param);
  * @private
  */
 void ActorSignalCancelQueuedIo(Actor *this, const Actor *sender, const Param *param);
+
+/**
+ * Actor set parent signal handler
+ */
+void ActorSignalSetParent(Actor *this, const Actor *sender, const Param *param);
+
+/**
+ * Actor clear parent signal handler
+ */
+void ActorSignalClearParent(Actor *this, const Actor *sender, const Param *param);
 
 /**
  * Sets the parent of an actor. Properly reparents the child actor if needed.

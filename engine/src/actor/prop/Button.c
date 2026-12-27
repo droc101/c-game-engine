@@ -105,5 +105,6 @@ ActorDefinition buttonActorDefinition = {
 void RegisterButton()
 {
 	RegisterDefaultActorInputs(&buttonActorDefinition);
+	RegisterWorldActorInputs(&buttonActorDefinition);
 	RegisterActor(BUTTON_ACTOR_NAME, &buttonActorDefinition);
 }

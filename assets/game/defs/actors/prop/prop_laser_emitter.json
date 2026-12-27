@@ -1,6 +1,6 @@
 {
   "description": "A prop that emits a prop_laser actor",
-  "extends": "actor",
+  "extends": "world_actor",
   "renderers": [
     {
       "type": "point",

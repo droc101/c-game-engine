@@ -1,0 +1,21 @@
+{
+  "description": "Base world actor class",
+  "extends": "actor",
+  "virtual": true,
+  "inputs": {
+    "set_parent": {
+      "description": "Set this actor's parent",
+      "type": "string"
+    },
+    "clear_parent": {
+      "description": "Clear this actor's parent"
+    }
+  },
+  "params": {
+    "parent": {
+      "display": "Parent Name",
+      "type": "string",
+      "string_hint": "actor"
+    }
+  }
+}

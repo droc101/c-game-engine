@@ -28,6 +28,7 @@ static inline void CreateDynamicModelCollider(Actor *this, const Transform *tran
 																						   OBJECT_LAYER_DYNAMIC,
 																						   this);
 
+	// TODO this causes an assert on SOME models (AABB collision perhaps?)
 	JPH_BodyCreationSettings_SetAllowedDOFs(bodyCreationSettings, 0);
 
 	this->bodyId = JPH_BodyInterface_CreateAndAddBody(this->bodyInterface,
@@ -42,6 +43,7 @@ static void DynamicModelInit(Actor *this, const KvList params, const Transform *
 	this->model = LoadModel(KvGetString(params, "model", "leafy"));
 	this->currentSkinIndex = KvGetInt(params, "skin", 0);
 	this->modColor = KvGetColor(params, "color", COLOR_WHITE);
+	this->visible = KvGetBool(params, "visible", true);
 	if (this->model->collisionModelType != COLLISION_MODEL_TYPE_DYNAMIC)
 	{
 		LogWarning("Tried to create a " DYNAMIC_MODEL_ACTOR_NAME
@@ -84,6 +86,16 @@ static void DynamicModelSetSkinHandler(Actor *this, const Actor * /*sender*/, co
 	}
 }
 
+static void DynamicModelHideHandler(Actor *this, const Actor * /*sender*/, const Param * /*param*/)
+{
+	this->visible = false;
+}
+
+static void DynamicModelShowHandler(Actor *this, const Actor * /*sender*/, const Param * /*param*/)
+{
+	this->visible = true;
+}
+
 ActorDefinition dynamicModelActorDefinition = {
 	.Init = DynamicModelInit,
 };
@@ -91,7 +103,10 @@ ActorDefinition dynamicModelActorDefinition = {
 void RegisterDynamicModel()
 {
 	RegisterDefaultActorInputs(&dynamicModelActorDefinition);
+	RegisterWorldActorInputs(&dynamicModelActorDefinition);
 	RegisterActorInput(&dynamicModelActorDefinition, DYNAMIC_MODEL_INPUT_SET_COLOR, DynamicModelSetColorHandler);
 	RegisterActorInput(&dynamicModelActorDefinition, DYNAMIC_MODEL_INPUT_SET_SKIN, DynamicModelSetSkinHandler);
+	RegisterActorInput(&dynamicModelActorDefinition, DYNAMIC_MODEL_INPUT_HIDE, DynamicModelHideHandler);
+	RegisterActorInput(&dynamicModelActorDefinition, DYNAMIC_MODEL_INPUT_SHOW, DynamicModelShowHandler);
 	RegisterActor(DYNAMIC_MODEL_ACTOR_NAME, &dynamicModelActorDefinition);
 }

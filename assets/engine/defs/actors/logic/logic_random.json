@@ -8,8 +8,12 @@
     }
   ],
   "inputs": {
-    "trigger": {},
-    "get_random_number": {}
+    "trigger": {
+      "description": "Emit one of the on_value_X outputs"
+    },
+    "get_random_number": {
+      "description": "Emit the \"random_value\" output"
+    }
   },
   "outputs": {
     "random_value": {

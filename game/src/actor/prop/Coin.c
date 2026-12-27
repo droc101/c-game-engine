@@ -125,5 +125,6 @@ ActorDefinition coinActorDefinition = {
 void RegisterCoin()
 {
 	RegisterDefaultActorInputs(&coinActorDefinition);
+	RegisterWorldActorInputs(&coinActorDefinition);
 	RegisterActor(COIN_ACTOR_NAME, &coinActorDefinition);
 }

@@ -81,5 +81,6 @@ ActorDefinition npcJohnActorDefinition = {
 void RegisterNpcJohn()
 {
 	RegisterDefaultActorInputs(&npcJohnActorDefinition);
+	RegisterWorldActorInputs(&npcJohnActorDefinition);
 	RegisterActor(NPC_JOHN_ACTOR_NAME, &npcJohnActorDefinition);
 }

@@ -1,6 +1,6 @@
 {
   "description": "Emits signals based on player contact",
-  "extends": "actor",
+  "extends": "world_actor",
   "renderers": [
     {
       "type": "point",

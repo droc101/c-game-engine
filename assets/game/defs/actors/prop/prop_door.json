@@ -1,6 +1,6 @@
 {
   "description": "A door that can open and close",
-  "extends": "actor",
+  "extends": "world_actor",
   "renderers": [
     {
       "type": "sprite",

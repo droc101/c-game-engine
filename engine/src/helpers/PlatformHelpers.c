@@ -52,6 +52,7 @@ _Noreturn void RestartProgram()
 	{
 		DestroyLock();
 	}
+	LogDestroy();
 #ifdef WIN32
 	STARTUPINFO si = {0};
 	PROCESS_INFORMATION pi = {0};

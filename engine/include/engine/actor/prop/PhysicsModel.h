@@ -13,6 +13,8 @@ extern ActorDefinition physicsModelActorDefinition;
 
 #define PHYSICS_MODEL_INPUT_SET_SKIN "set_skin"
 #define PHYSICS_MODEL_INPUT_SET_COLOR "set_color"
+#define PHYSICS_MODEL_INPUT_HIDE "hide"
+#define PHYSICS_MODEL_INPUT_SHOW "show"
 
 void RegisterPhysicsModel();
 

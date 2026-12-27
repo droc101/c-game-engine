@@ -13,6 +13,7 @@ extern ActorDefinition spotLightActorDefinition;
 
 #define SPOT_LIGHT_INPUT_TURN_ON "turn_on"
 #define SPOT_LIGHT_INPUT_TURN_OFF "turn_off"
+#define SPOT_LIGHT_INPUT_PATTERN "pattern"
 
 void RegisterSpotLight();
 

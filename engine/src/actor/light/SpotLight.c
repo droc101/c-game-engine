@@ -4,12 +4,14 @@
 
 #include <engine/actor/light/SpotLight.h>
 #include <engine/graphics/RenderingHelpers.h>
+#include <engine/helpers/LightFlickerHelper.h>
 #include <engine/structs/Actor.h>
 #include <engine/structs/ActorDefinition.h>
 #include <engine/structs/Color.h>
 #include <engine/structs/KVList.h>
 #include <engine/structs/Light.h>
 #include <engine/subsystem/Error.h>
+#include <engine/subsystem/Logging.h>
 #include <joltc/Math/Transform.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -20,6 +22,7 @@ typedef struct SpotLightData
 {
 	DynamicLight dlight;
 	bool isLightOn;
+	LightFlicker flicker;
 } SpotLightData;
 
 static void SpotLightInit(Actor *this, const KvList params, const Transform *transform)
@@ -34,7 +37,8 @@ static void SpotLightInit(Actor *this, const KvList params, const Transform *tra
 	data->isLightOn = KvGetBool(params, "start_on", true);
 
 	data->dlight.light.color = KvGetColor(params, "color", COLOR_WHITE);
-	data->dlight.light.brightness = KvGetFloat(params, "brightness", 1.0f);
+
+	data->flicker.baseBrightness = KvGetFloat(params, "brightness", 1.0f);
 
 	data->dlight.light.constantAttenuation = KvGetFloat(params, "constant_attenuation", 0.0f);
 	data->dlight.light.linearAttenuation = KvGetFloat(params, "linear_attenuation", 0.0f);
@@ -45,20 +49,37 @@ static void SpotLightInit(Actor *this, const KvList params, const Transform *tra
 	data->dlight.light.fadingAngle = KvGetFloat(params, "fading_angle", 60.0f);
 	data->dlight.light.cookie = strdup(KvGetString(params, "cookie", ""));
 
+	const char *pattern = KvGetString(params, "pattern", "");
+	if (!SetFlickerPattern(&data->flicker, &data->dlight, pattern))
+	{
+		LogWarning("Invalid flicker pattern \"%s\" passed to " SPOT_LIGHT_ACTOR_NAME "\n", pattern);
+	}
+
 	if (data->isLightOn)
 	{
 		AddDynamicLight(&data->dlight);
 	}
 }
 
-static void SpotLightUpdate(Actor * /*this*/, double /*delta*/)
+static void SpotLightPatternHandler(Actor *this, const Actor * /*sender*/, const Param *param)
 {
-	// SpotLightData *data = this->extraData;
+	if (param->type == PARAM_TYPE_STRING)
+	{
+		SpotLightData *data = this->extraData;
+		(void)SetFlickerPattern(&data->flicker, &data->dlight, param->stringValue);
+	}
+}
+
+static void SpotLightUpdate(Actor *this, double /*delta*/)
+{
+	SpotLightData *data = this->extraData;
+	TickFlicker(&data->flicker, &data->dlight);
 }
 
 static void SpotLightDestroy(Actor *this)
 {
 	SpotLightData *data = this->extraData;
+	free(data->flicker.pattern);
 	if (data->isLightOn)
 	{
 		// TODO: This only queues the light for removal, and when FreeActor calls this function it will allow the Vulkan code to still reference this pointer after it has been freed
@@ -99,7 +120,9 @@ ActorDefinition spotLightActorDefinition = {
 void RegisterSpotLight()
 {
 	RegisterDefaultActorInputs(&spotLightActorDefinition);
+	RegisterWorldActorInputs(&spotLightActorDefinition);
 	RegisterActorInput(&spotLightActorDefinition, SPOT_LIGHT_INPUT_TURN_ON, SpotLightTurnOnHandler);
 	RegisterActorInput(&spotLightActorDefinition, SPOT_LIGHT_INPUT_TURN_OFF, SpotLightTurnOffHandler);
+	RegisterActorInput(&spotLightActorDefinition, SPOT_LIGHT_INPUT_PATTERN, SpotLightPatternHandler);
 	RegisterActor(SPOT_LIGHT_ACTOR_NAME, &spotLightActorDefinition);
 }

@@ -18,6 +18,7 @@
   "params": {
     "exposure": {
       "display": "Exposure",
+      "description": "Exposure multiplier",
       "default": 1.0,
       "type": "float",
       "minimum": 0.0

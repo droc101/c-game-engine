@@ -303,6 +303,7 @@ ActorDefinition doorActorDefinition = {
 void RegisterDoor()
 {
 	RegisterDefaultActorInputs(&doorActorDefinition);
+	RegisterWorldActorInputs(&doorActorDefinition);
 	RegisterActorInput(&doorActorDefinition, DOOR_INPUT_OPEN, DoorOpenHandler);
 	RegisterActorInput(&doorActorDefinition, DOOR_INPUT_CLOSE, DoorCloseHandler);
 	RegisterActor(DOOR_ACTOR_NAME, &doorActorDefinition);

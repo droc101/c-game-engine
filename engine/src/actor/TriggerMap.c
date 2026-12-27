@@ -131,6 +131,7 @@ ActorDefinition triggerMapActorDefinition = {
 void RegisterTriggerMap()
 {
 	RegisterDefaultActorInputs(&triggerMapActorDefinition);
+	RegisterWorldActorInputs(&triggerMapActorDefinition);
 	RegisterActorInput(&triggerMapActorDefinition, TRIGGER_MAP_INPUT_FORCE_TRIGGER, TriggerForceTriggerHandler);
 	RegisterActorInput(&triggerMapActorDefinition, TRIGGER_MAP_INPUT_ENABLE, TriggerEnableHandler);
 	RegisterActorInput(&triggerMapActorDefinition, TRIGGER_MAP_INPUT_DISABLE, TriggerDisableHandler);
