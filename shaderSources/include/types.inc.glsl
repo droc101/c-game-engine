@@ -1,4 +1,7 @@
-// Include only. This file will not compile as a standalone module.
+#pragma once
+
+#pragma nvim_glsl source_types(frag,vert,comp)
+#pragma nvim_glsl source_files(include/shared.inc.glsl, clear_culling_data.comp)
 
 #extension GL_EXT_debug_printf : require
 #extension GL_EXT_buffer_reference : require

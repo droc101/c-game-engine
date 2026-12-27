@@ -1,14 +1,20 @@
-// Include only. This file will not compile as a standalone module.
+#pragma once
+
+#pragma nvim_glsl source_types(frag)
+#pragma nvim_glsl source_files(map/shaded.frag,model/shaded.frag)
+
+#ifdef __NVIM__
+#define USE_CLUSTERED
+#define TRUE_ALPHA_SHADOWS
+// #define DISABLE_SHADOWS
+#define USE_RAYTRACING
+#endif
 
 #include "model_fragment.inc.glsl"
 
 #ifdef USE_RAYTRACING
 #extension GL_EXT_ray_query : enable
 #endif
-
-// #define USE_CLUSTERED
-#define TRUE_ALPHA_SHADOWS
-// #define DISABLE_SHADOWS
 
 layout(constant_id = 1) const uint LIGHT_COUNT = 1;
 layout(constant_id = 2) const bool HAS_STATIC_LIGHT = true;

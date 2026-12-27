@@ -1,15 +1,14 @@
-// Include only. This file will not compile as a standalone module.
+#pragma once
+
+#pragma nvim_glsl source_types(frag,vert,comp)
+#pragma nvim_glsl source_files(include/model_fragment.inc.glsl,include/shadow_maps_shared.inc.glsl,culling.comp,populate_clusters.comp,sky.frag,sky.vert,ui.frag,actor/model/shaded.vert,actor/model/unshaded.vert,actor/wall/shaded.vert,actor/wall/unshaded.vert,debug/culling_spheres.frag,debug/culling_spheres.vert,debug/generic.vert,map/shaded.vert,map/unshaded.vert,model/shaded.vert,model/unshaded.vert)
 
 #include "types.inc.glsl"
 
-#if defined(SHADER_TYPE_FRAGMENT) || defined(IDE)
-#   ifndef DEPTH_ONLY
-#       ifdef IDE
-#           define DEBUG_RENDERING 0
-#       else
+#ifdef SHADER_TYPE_FRAGMENT
+#ifndef DEPTH_ONLY
 layout(constant_id = 0) const uint DEBUG_RENDERING = 0;
-#       endif
-#   endif
+#endif
 
 float coordHash() {
     return fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));

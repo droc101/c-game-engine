@@ -2511,7 +2511,13 @@ bool VK_SetRaytracing(const bool enabled)
 		return false;
 	}
 	enableRaytracing = enabled;
-	SetPreamble(enabled ? "#define USE_RAYTRACING\n" : "");
+#ifdef SHADER_DEFINES
+#error "hey I'm using that :("
+#endif
+#define SHADER_DEFINES "#define USE_CLUSTERED\n#define TRUE_ALPHA_SHADOWS\n"
+	SetPreamble(enabled ? "#define USE_RAYTRACING\n" SHADER_DEFINES : SHADER_DEFINES);
+#undef SHADER_DEFINES
+
 	if (enableRaytracing)
 	{
 		rendererQueuedActions |= QUEUED_ACTION_CLEAR_ALL_MODELS;
