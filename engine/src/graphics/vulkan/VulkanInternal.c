@@ -150,6 +150,7 @@ bool CreateLogicalDevice()
 		return false;
 	}
 
+	// TODO: Support can be claimed without the extension being enabled...
 	rayQuerySupported = lunaGetEnabledDeviceFeatures(device, &optionalFeatures);
 	GetState()->options.raytracing = rayQuerySupported && GetState()->options.raytracing;
 	(void)VK_SetRaytracing(GetState()->options.raytracing);
