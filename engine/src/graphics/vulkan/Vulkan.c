@@ -1835,11 +1835,14 @@ static inline void HandleDeferredWork()
 		return;
 	}
 
-	const VkDebugUtilsLabelEXT label = {
-		.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_LABEL_EXT,
-		.pLabelName = "Handle deferred work",
-	};
-	vkQueueInsertDebugUtilsLabelEXT(queue, &label);
+	if (debugUtils)
+	{
+		const VkDebugUtilsLabelEXT label = {
+			.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_LABEL_EXT,
+			.pLabelName = "Handle deferred work",
+		};
+		vkQueueInsertDebugUtilsLabelEXT(queue, &label);
+	}
 
 	VulkanTest(lunaDeviceWaitIdle(device), "Failed to wait for device idle!");
 	if (rendererQueuedActions & QUEUED_ACTION_CLEAR_ALL_MODELS)
