@@ -5,12 +5,11 @@
 #include <engine/assets/AssetReader.h>
 #include <engine/assets/TextureLoader.h>
 #include <engine/graphics/Drawing.h>
-#include <engine/graphics/Font.h>
 #include <engine/graphics/RenderingHelpers.h>
 #include <engine/graphics/vulkan/Vulkan.h>
+#include <engine/helpers/HudRenderer.h>
 #include <engine/helpers/Macros.h>
 #include <engine/physics/PhysicsThread.h>
-#include <engine/physics/PlayerPhysics.h>
 #include <engine/structs/Camera.h>
 #include <engine/structs/Color.h>
 #include <engine/structs/GlobalState.h>
@@ -262,48 +261,10 @@ void RenderInGameMenuBackground()
 {
 	const GlobalState *state = GetState();
 	RenderMap(state->map, state->camera);
-	RenderHUD();
+	RenderHud();
 	DrawTextureTiled(v2s(0),
 					 v2(ScaledWindowWidthFloat(), ScaledWindowHeightFloat()),
 					 TEXTURE("interface/ingame_menu_background"));
-}
-
-void RenderHUD()
-{
-	const GlobalState *state = GetState();
-	if (state->camera != &state->map->player.playerCamera)
-	{
-		return;
-	}
-
-	Vector2 coinIconPos = v2(ScaledWindowWidth() - 260, 16);
-	const Vector2 coinIconSize = v2s(40);
-	DrawTexture(v2(ScaledWindowWidthFloat() - 260, 16), coinIconSize, TEXTURE("interface/hud_ycoin"));
-
-	char coinStr[16];
-	sprintf(coinStr, "%d", state->saveData->coins);
-	FontDrawString(v2(ScaledWindowWidthFloat() - 210, 16), coinStr, 40, COLOR_WHITE, FONT("large_font"));
-
-	coinIconPos.y = 64;
-
-	for (int blueCoinIndex = 0; blueCoinIndex < state->saveData->blueCoins; blueCoinIndex++)
-	{
-		coinIconPos.x = (float)ScaledWindowWidth() - 260 + (float)blueCoinIndex * 48;
-		DrawTexture(coinIconPos, coinIconSize, TEXTURE("interface/hud_bcoin"));
-	}
-
-	const Color *crosshairColor = GetCrosshairColor();
-
-	DrawTextureMod(v2((ScaledWindowWidth() * 0.5) - 12, (ScaledWindowHeight() * 0.5) - 12),
-				   v2s(24),
-				   TEXTURE("interface/crosshair"),
-				   crosshairColor);
-
-	Item *item = GetItem();
-	if (item)
-	{
-		item->definition->RenderHud(item);
-	}
 }
 
 void RenderMap3D(Map *map, Camera *camera)

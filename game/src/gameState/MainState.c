@@ -6,8 +6,8 @@
 #include <cglm/euler.h>
 #include <cglm/quat.h>
 #include <engine/assets/AssetReader.h>
-#include <engine/graphics/Drawing.h>
 #include <engine/graphics/RenderingHelpers.h>
+#include <engine/helpers/HudRenderer.h>
 #include <engine/physics/MapPhysics.h>
 #include <engine/structs/Actor.h>
 #include <engine/structs/ActorDefinition.h>
@@ -90,7 +90,7 @@ static void MainStateFixedUpdate(GlobalState *state, const double delta)
 static void MainStateRender(GlobalState *state, const double /*delta*/)
 {
 	RenderMap(state->map, state->camera);
-	RenderHUD();
+	RenderHud();
 }
 
 static void MainStateSet(void)

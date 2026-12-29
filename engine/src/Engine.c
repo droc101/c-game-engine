@@ -14,6 +14,7 @@
 #include <engine/Engine.h>
 #include <engine/graphics/RenderingHelpers.h>
 #include <engine/helpers/Arguments.h>
+#include <engine/helpers/HudRenderer.h>
 #include <engine/helpers/MathEx.h>
 #include <engine/helpers/PlatformHelpers.h>
 #include <engine/physics/Physics.h>
@@ -291,6 +292,8 @@ void InitEngine(const EngineInitializationInfo initInfo)
 
 	WindowAndRenderInit();
 
+	InitHudRenderer(initInfo.RegisterGameHudElements);
+
 	InitFrameGrapher();
 
 	if (GetState()->options.enableDiscordRpc)
@@ -421,6 +424,7 @@ void DestroyEngine()
 	DestroyAchievementSystem();
 	ShutdownSteamworks();
 	DiscordDestroy();
+	DestroyHudRenderer();
 	DestroyFrameGrapher();
 	InputDestroy();
 	DestroyGlobalState();

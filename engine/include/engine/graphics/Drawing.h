@@ -208,11 +208,6 @@ void DrawJoltDebugRendererDrawTriangle(void *userData,
 void RenderInGameMenuBackground();
 
 /**
- * Render the in-game HUD
- */
-void RenderHUD();
-
-/**
  * Render the 3D portion of a map
  * @param map The map to render
  * @param camera The camera to render with

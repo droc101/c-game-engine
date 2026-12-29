@@ -56,6 +56,8 @@ add_library(game MODULE EXCLUDE_FROM_ALL
         include/helpers/OptionsMenu.h
         src/helpers/GameAchievements.c
         include/helpers/GameAchievements.h
+        src/helpers/GameHudElements.c
+        include/helpers/GameHudElements.h
 
         src/GameMain.c
 
