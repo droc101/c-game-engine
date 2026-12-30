@@ -13,6 +13,7 @@
 #include "helpers/GameAchievements.h"
 #include "helpers/GameActorRegistration.h"
 #include "helpers/GameControls.h"
+#include "helpers/GameHudElements.h"
 
 #undef main // Leaked by SDL_main.h
 
@@ -67,6 +68,7 @@ EXPORT_SYM int GameMain(const int argc, char *argv[]) // NOLINT(*-use-internal-l
 		.defaultGamePath = "assets/game",
 		.LoadingStateDoneCallback = LoadingStateDone,
 		.LoadingStateErrorCallback = LoadingStateError,
+		.RegisterGameHudElements = RegisterGameHudElements,
 	};
 
 	InitEngine(initInfo);

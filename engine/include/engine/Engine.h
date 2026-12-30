@@ -12,6 +12,7 @@
 
 #include <engine/Commit.h>
 #include <engine/gameState/LoadingState.h>
+#include <engine/helpers/HudRenderer.h>
 #include <engine/structs/Achievements.h>
 #include <engine/structs/ActorDefinition.h>
 #include <engine/structs/ControlOptions.h>
@@ -62,6 +63,8 @@ typedef struct EngineInitializationInfo
 	const LoadingStateDoneFunction LoadingStateDoneCallback;
 	/// Loading state load error callback
 	const LoadingStateErrorFunction LoadingStateErrorCallback;
+	/// HUD element registration function
+	const RegisterHudElementsFunction RegisterGameHudElements;
 } EngineInitializationInfo;
 
 /**

@@ -231,6 +231,8 @@ bool LoadMap(Map *map, Asset *mapData)
 			(void)ActorSetParent(child, parent);
 		}
 	}
+	ListAndContentsFree(parentNames);
+	ListFree(childPointers);
 
 	EXPECT_BYTES_BOOL(sizeof(size_t), bytesRemaining);
 	map->modelCount = ReadSizeT(reader);

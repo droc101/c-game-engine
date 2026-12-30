@@ -185,7 +185,7 @@ void ActorSignalSetParent(Actor *this, const Actor * /*sender*/, const Param *pa
 		Actor *parent = GetActorByName(param->stringValue, GetState()->map);
 		if (parent)
 		{
-			ActorSetParent(this, parent);
+			(void)ActorSetParent(this, parent);
 		}
 	}
 }
