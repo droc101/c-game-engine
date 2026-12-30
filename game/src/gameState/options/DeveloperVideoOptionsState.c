@@ -14,6 +14,7 @@
 #include <engine/structs/Vector2.h>
 #include <engine/subsystem/Error.h>
 #include <engine/subsystem/Input.h>
+#include <engine/uiStack/controls/CheckBox.h>
 #include <engine/uiStack/controls/OptionsButton.h>
 #include <engine/uiStack/controls/Slider.h>
 #include <engine/uiStack/UiStack.h>
@@ -104,6 +105,39 @@ static Control *CreateCullingSpheresFilterSlider(char *label, uint32_t *filter)
 							   NULL);
 }
 
+static void ClusteredCheckboxCallback(const bool checked)
+{
+	if (checked)
+	{
+		VK_EnableShaderOption(VULKAN_SHADER_OPTIONS_CLUSTERED);
+	} else
+	{
+		VK_DisableShaderOption(VULKAN_SHADER_OPTIONS_CLUSTERED);
+	}
+}
+
+static void TrueAlphaShadowsCheckboxCallback(const bool checked)
+{
+	if (checked)
+	{
+		VK_EnableShaderOption(VULKAN_SHADER_OPTIONS_TRUE_ALPHA_SHADOWS);
+	} else
+	{
+		VK_DisableShaderOption(VULKAN_SHADER_OPTIONS_TRUE_ALPHA_SHADOWS);
+	}
+}
+
+static void DisableShadowsCheckboxCallback(const bool checked)
+{
+	if (checked)
+	{
+		VK_EnableShaderOption(VULKAN_SHADER_OPTIONS_DISABLE_SHADOWS);
+	} else
+	{
+		VK_DisableShaderOption(VULKAN_SHADER_OPTIONS_DISABLE_SHADOWS);
+	}
+}
+
 static void BtnRenderingTogglesBack(Control * /*control*/, void * /*extraData*/)
 {
 	SaveOptions(&GetState()->options);
@@ -185,6 +219,33 @@ static void DeveloperVideoOptionsStateSet(void)
 																	&cullingSpheresFilters.actorModels));
 		OptionsMenuAddLargeControl(developerVideoOptionsMenu,
 								   CreateCullingSpheresFilterSlider("Actor walls", &cullingSpheresFilters.actorWalls));
+
+		// TODO: These will always be false when opening the menu
+		OptionsMenuAddSection(developerVideoOptionsMenu, "Shader Options");
+		OptionsMenuAddSmallControl(developerVideoOptionsMenu,
+								   CreateCheckboxControl(v2s(0),
+														 v2s(0),
+														 "Clustered",
+														 ClusteredCheckboxCallback,
+														 TOP_CENTER,
+														 false,
+														 NULL));
+		OptionsMenuAddSmallControl(developerVideoOptionsMenu,
+								   CreateCheckboxControl(v2s(0),
+														 v2s(0),
+														 "True Alpha Shadows",
+														 TrueAlphaShadowsCheckboxCallback,
+														 TOP_CENTER,
+														 false,
+														 NULL));
+		OptionsMenuAddSmallControl(developerVideoOptionsMenu,
+								   CreateCheckboxControl(v2s(0),
+														 v2s(0),
+														 "Disable Shadows",
+														 DisableShadowsCheckboxCallback,
+														 TOP_CENTER,
+														 false,
+														 NULL));
 
 		OptionsMenuAddSimpleHeaderFooter(developerVideoOptionsMenu, "Developer Video Options", BtnRenderingTogglesBack);
 	}

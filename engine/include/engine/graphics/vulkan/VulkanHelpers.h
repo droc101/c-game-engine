@@ -606,6 +606,7 @@ extern LockingList dynamicLightsToRemove;
 extern List dynamicLights;
 extern SpecializationConstants specializationConstants;
 extern InstanceDatas instanceDatas;
+extern VulkanShaderOptions shaderOptions;
 
 #define DIRECTIONAL_LIGHT_SHADOW_MAP_ATLAS_SIZE (specializationConstants.shadowMapAtlasSize)
 

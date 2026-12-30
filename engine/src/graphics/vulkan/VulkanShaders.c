@@ -21,6 +21,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define MAX_PREAMBLE_LENGTH 4096
+
 typedef struct
 {
 	ShaderType type;
@@ -91,7 +93,7 @@ static bool cacheInitialized = false;
 static ShaderCache shaderCache;
 static ShaderCache backupShaderCache;
 static LunaShaderCompiler shaderCompiler = LUNA_NULL_HANDLE;
-static char *preambleDefines = NULL;
+static char preambleDefines[MAX_PREAMBLE_LENGTH] = "";
 
 static VulkanShader *LoadVulkanShader(const char *path, const bool header)
 {
@@ -193,10 +195,14 @@ static bool LocalIncludeCallback(const char *requestedFile,
 	return true;
 }
 
-void SetPreamble(const char *preamble)
+void SetPreamble(void)
 {
-	free(preambleDefines);
-	preambleDefines = strdup(preamble);
+	sprintf(preambleDefines,
+			"%s%s%s%s",
+			enableRaytracing ? "#define USE_RAYTRACING\n" : "",
+			(shaderOptions & VULKAN_SHADER_OPTIONS_CLUSTERED) != 0 ? "#define USE_CLUSTERED\n" : "",
+			(shaderOptions & VULKAN_SHADER_OPTIONS_TRUE_ALPHA_SHADOWS) != 0 ? "#define TRUE_ALPHA_SHADOWS\n" : "",
+			(shaderOptions & VULKAN_SHADER_OPTIONS_DISABLE_SHADOWS) != 0 ? "#define DISABLE_SHADOWS\n" : "");
 	rendererQueuedActions |= QUEUED_ACTION_RELOAD_ALL_SHADERS;
 }
 

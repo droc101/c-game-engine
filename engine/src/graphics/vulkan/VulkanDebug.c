@@ -13,6 +13,7 @@
 #include <engine/graphics/RenderingHelpers.h>
 #include <engine/graphics/vulkan/VulkanDebug.h>
 #include <engine/graphics/vulkan/VulkanHelpers.h>
+#include <engine/graphics/vulkan/VulkanShaders.h>
 #include <engine/helpers/Macros.h>
 #include <engine/structs/Color.h>
 #include <joltc/Math/Vector3.h>
@@ -83,6 +84,18 @@ void VK_SetDebugRendering(const DebugRendering value)
 {
 	specializationConstants.debugRendering = value;
 	rendererQueuedActions |= QUEUED_ACTION_RELOAD_ALL_SHADERS;
+}
+
+void VK_EnableShaderOption(const VulkanShaderOptions option)
+{
+	shaderOptions |= option;
+	SetPreamble();
+}
+
+void VK_DisableShaderOption(const VulkanShaderOptions option)
+{
+	shaderOptions &= ~option;
+	SetPreamble();
 }
 
 void VK_BeginDebugLabel(const char *formatString, ...)

@@ -98,6 +98,7 @@ SpecializationConstants specializationConstants = {
 	.bakedLighting = VK_TRUE,
 };
 InstanceDatas instanceDatas = {0};
+VulkanShaderOptions shaderOptions = VULKAN_SHADER_OPTIONS_CLUSTERED | VULKAN_SHADER_OPTIONS_TRUE_ALPHA_SHADOWS;
 
 static CameraUniform uniform;
 #pragma endregion variables

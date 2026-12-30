@@ -229,7 +229,6 @@ float actorWallShadowFactor(rayQueryEXT rayQuery, const uint instanceIndex) {
     if ((instanceData.textureIndex & (1 << 28)) == 0) {
         const vec2 barycentricCoords = rayQueryGetIntersectionBarycentricsEXT(rayQuery, false);
         const float xInterpolationFactor = 1 - barycentricCoords.x - barycentricCoords.y;
-        
         const uint primitiveIndex = rayQueryGetIntersectionPrimitiveIndexEXT(rayQuery, false) & 3;
         const bool front = (primitiveIndex & 2) == 0;
         const uint baseVertex = 3 * (primitiveIndex & 1);

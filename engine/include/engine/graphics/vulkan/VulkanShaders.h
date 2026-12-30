@@ -8,7 +8,7 @@
 #include <luna/lunaTypes.h>
 #include <stdbool.h>
 
-void SetPreamble(const char *preamble);
+void SetPreamble(void);
 
 bool CompileShaders(void);
 
