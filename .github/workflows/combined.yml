@@ -4,6 +4,7 @@ on:
     branches: [ "*" ]
   pull_request:
     branches: [ "master" ]
+    types: [ opened, reopened, synchronize, review_requested, ready_for_review ]
   workflow_dispatch:
     inputs:
       buildForDistribution:
@@ -14,10 +15,12 @@ on:
 
 jobs:
   linux-x86_64:
+    if: ${{ !github.event.pull_request.draft }}
     uses: './.github/workflows/linux-x86_64.yml'
     with:
       buildForDistribution: ${{ github.event_name == 'workflow_dispatch' && inputs.buildForDistribution }}
   windows:
+    if: ${{ !github.event.pull_request.draft }}
     uses: './.github/workflows/windows.yml'
     with:
       buildForDistribution: ${{ github.event_name == 'workflow_dispatch' && inputs.buildForDistribution }}
