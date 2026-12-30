@@ -97,6 +97,9 @@ void LoadModelLods(const ModelDefinition *model)
 	size_t indexOffset = 0;
 	for (uint32_t i = 0; i < model->lodCount; i++)
 	{
+		ModelVertex *blasVertexData = vertexData + vertexOffset;
+		uint32_t *blasIndexData = indexData + indexOffset;
+
 		const ModelLod *lod = &model->lods[i];
 		memcpy(vertexData + vertexOffset, lod->vertexData, lod->vertexCount * sizeof(ModelVertex));
 		vertexOffset += lod->vertexCount;
@@ -106,6 +109,12 @@ void LoadModelLods(const ModelDefinition *model)
 			memcpy(indexData + indexOffset, component->indices, component->indexCount * sizeof(uint32_t));
 			indexOffset += component->indexCount;
 		}
+		MakeLodBLAS(model,
+					i,
+					lod->vertexCount * sizeof(ModelVertex),
+					blasVertexData,
+					lod->totalIndexCount * sizeof(uint32_t),
+					blasIndexData);
 	}
 
 	const LunaBufferWriteInfo vertexBufferWriteInfo = {
@@ -125,11 +134,6 @@ void LoadModelLods(const ModelDefinition *model)
 
 	bufferVertexCount += vertexCount;
 	bufferIndexCount += indexCount;
-
-	if (enableRaytracing)
-	{
-		MakeModelBLAS(model, vertexCount * sizeof(ModelVertex), vertexData, indexCount * sizeof(uint32_t), indexData);
-	}
 
 	VK_EndDebugLabel();
 }

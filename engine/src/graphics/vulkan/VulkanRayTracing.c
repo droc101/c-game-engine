@@ -42,8 +42,6 @@ typedef struct AccelerationStructures
 	LunaBuffer topLevelScratchBuffer;
 } AccelerationStructures;
 
-static const uint32_t LOD_INDEX = 0;
-
 static VkPhysicalDeviceAccelerationStructurePropertiesKHR physicalDeviceAccelerationStructureProperties = {
 	.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_PROPERTIES_KHR,
 };
@@ -124,13 +122,14 @@ void CleanupRayTracing()
 	ListFree(lodAccelerationStructureDeviceAddresses);
 }
 
-void MakeModelBLAS(const ModelDefinition *model,
-				   const uint32_t vertexBufferSize,
-				   const ModelVertex *modelVertices,
-				   const uint32_t indexBufferSize,
-				   const uint32_t *modelIndices)
+void MakeLodBLAS(const ModelDefinition *model,
+				 const uint32_t lodIndex,
+				 const uint32_t vertexBufferSize,
+				 const ModelVertex *modelVertices,
+				 const uint32_t indexBufferSize,
+				 const uint32_t *modelIndices)
 {
-	const uint32_t lodId = model->lods[LOD_INDEX].id;
+	const uint32_t lodId = model->lods[lodIndex].id;
 
 	LunaBuffer *vertexScratchBuffer = ListAdd(accelerationStructures.vertexScratchBuffers, LUNA_NULL_HANDLE);
 	const LunaBufferCreationInfo vertexScratchBufferCreationInfo = {
@@ -194,7 +193,7 @@ void MakeModelBLAS(const ModelDefinition *model,
 
 	const MaterialSlotVertexData
 			*modelFirstMaterialSlotVertexData = ListGetPointer(ListGetNestedList(lodMaterialSlotsVertexData,
-																				 model->lods[0].id),
+																				 model->lods[lodIndex].id),
 															   0);
 	const uint32_t modelFirstIndex = modelFirstMaterialSlotVertexData->firstIndex;
 	const int32_t modelVertexOffset = modelFirstMaterialSlotVertexData->vertexOffset;
@@ -748,18 +747,18 @@ void BuildTLAS()
 	lunaWriteDescriptorSets(device, 1, &descriptorWrite);
 }
 
-VkDeviceAddress GetAccelerationStructureDeviceAddress(const ModelDefinition *model, const uint32_t componentIndex)
+VkDeviceAddress GetActorWallAccelerationStructureDeviceAddress(const bool opaque)
 {
-	if (model == NULL)
-	{
-		const VkAccelerationStructureDeviceAddressInfoKHR deviceAddressInfo = {
-			.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR,
-			.accelerationStructure = componentIndex == 0 ? accelerationStructures.opaqueActorWallBLAS
-														 : accelerationStructures.transparentActorWallBLAS,
-		};
-		return vkGetAccelerationStructureDeviceAddressKHR(lunaGetVkDevice(device), &deviceAddressInfo);
-	}
-	return (VkDeviceAddress)ListGetUint64(ListGetNestedList(lodAccelerationStructureDeviceAddresses,
-															model->lods[LOD_INDEX].id),
+	const VkAccelerationStructureDeviceAddressInfoKHR deviceAddressInfo = {
+		.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR,
+		.accelerationStructure = opaque ? accelerationStructures.opaqueActorWallBLAS
+										: accelerationStructures.transparentActorWallBLAS,
+	};
+	return vkGetAccelerationStructureDeviceAddressKHR(lunaGetVkDevice(device), &deviceAddressInfo);
+}
+
+VkDeviceAddress GetLodAccelerationStructureDeviceAddress(const uint32_t lodId, const uint32_t componentIndex)
+{
+	return (VkDeviceAddress)ListGetUint64(ListGetNestedList(lodAccelerationStructureDeviceAddresses, lodId),
 										  componentIndex);
 }

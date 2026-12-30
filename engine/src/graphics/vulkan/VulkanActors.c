@@ -526,7 +526,9 @@ static inline bool UpdateActorModelInstanceData(const Actor *actor,
 			const uint32_t mask = material->castsShadows ? 0xFE : 0x01;
 			blasInstanceChanged |= blasInstance->mask != mask;
 			blasInstance->mask = mask;
-			blasInstance->accelerationStructureReference = GetAccelerationStructureDeviceAddress(actor->model, j);
+			blasInstance->accelerationStructureReference = GetLodAccelerationStructureDeviceAddress(
+					actor->model->lods[actor->currentLod].id,
+					j);
 		}
 
 		Vector3 offset = {
@@ -603,9 +605,8 @@ static inline bool UpdateActorWallInstanceData(const Actor *actor,
 			blasInstance->mask = mask;
 			const bool opaque = actor->modColor.a >= 1 && ((wallsInstanceData[instanceIndex].textureIndex &
 															IMAGE_METADATA_FLAG_OPAQUE) == IMAGE_METADATA_FLAG_OPAQUE);
-			const VkDeviceAddress accelerationStructureReference = GetAccelerationStructureDeviceAddress(NULL,
-																										 opaque ? 0
-																												: 1);
+			const VkDeviceAddress
+					accelerationStructureReference = GetActorWallAccelerationStructureDeviceAddress(opaque);
 			blasInstanceChanged |= blasInstance->accelerationStructureReference != accelerationStructureReference;
 			blasInstance->accelerationStructureReference = accelerationStructureReference;
 		}
@@ -615,8 +616,7 @@ static inline bool UpdateActorWallInstanceData(const Actor *actor,
 	{
 		const bool opaque = actor->modColor.a >= 1 && ((wallsInstanceData[instanceIndex].textureIndex &
 														IMAGE_METADATA_FLAG_OPAQUE) == IMAGE_METADATA_FLAG_OPAQUE);
-		const VkDeviceAddress accelerationStructureReference = GetAccelerationStructureDeviceAddress(NULL,
-																									 opaque ? 0 : 1);
+		const VkDeviceAddress accelerationStructureReference = GetActorWallAccelerationStructureDeviceAddress(opaque);
 		VkAccelerationStructureInstanceKHR *blasInstance = &wallBlasInstances[instanceIndex];
 		if (blasInstance->accelerationStructureReference != accelerationStructureReference)
 		{

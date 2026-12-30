@@ -14,11 +14,12 @@ void CleanupRayTracing();
 
 void ClearTempBuffers();
 
-void MakeModelBLAS(const ModelDefinition *modelDefinition,
-				   uint32_t vertexBufferSize,
-				   const ModelVertex *modelVertices,
-				   uint32_t indexBufferSize,
-				   const uint32_t *modelIndices);
+void MakeLodBLAS(const ModelDefinition *modelDefinition,
+				 uint32_t lodIndex,
+				 uint32_t vertexBufferSize,
+				 const ModelVertex *modelVertices,
+				 uint32_t indexBufferSize,
+				 const uint32_t *modelIndices);
 
 void LoadMapForRaytracing(const Map *map);
 
@@ -29,6 +30,8 @@ void UpdateAccelerationStructureInstances(uint32_t modelInstanceCount,
 
 void BuildTLAS();
 
-VkDeviceAddress GetAccelerationStructureDeviceAddress(const ModelDefinition *modelDefinition, uint32_t componentIndex);
+VkDeviceAddress GetActorWallAccelerationStructureDeviceAddress(bool opaque);
+
+VkDeviceAddress GetLodAccelerationStructureDeviceAddress(uint32_t lodId, uint32_t componentIndex);
 
 #endif //GAME_VULKANRAYTRACING_H
