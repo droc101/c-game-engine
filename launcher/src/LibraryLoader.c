@@ -53,7 +53,7 @@ void *OpenSymbol(const LibraryHandle library, const char *symbol)
 int CloseLibrary(const LibraryHandle library)
 {
 #ifdef WIN32
-	return FreeLibrary(library);
+	return FreeLibrary(library) == 0 ? 1 : 0;
 #else
 	return dlclose(library);
 #endif
