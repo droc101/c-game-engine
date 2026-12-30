@@ -35,6 +35,13 @@ typedef enum CullingSpheresFilter
 	CULLING_SPHERES_FILTER_BOTH,
 } CullingSpheresFilter;
 
+typedef enum VulkanShaderOptions
+{
+	VULKAN_SHADER_OPTIONS_CLUSTERED = 1 << 0,
+	VULKAN_SHADER_OPTIONS_TRUE_ALPHA_SHADOWS = 1 << 1,
+	VULKAN_SHADER_OPTIONS_DISABLE_SHADOWS = 1 << 2,
+} VulkanShaderOptions;
+
 typedef struct CullingSpheresFilters
 {
 	uint32_t opaqueMapModels;
@@ -52,6 +59,10 @@ void VK_DPrintSceneStatistics();
 void VK_ToggleBakedLighting();
 
 void VK_SetDebugRendering(DebugRendering value);
+
+void VK_EnableShaderOption(VulkanShaderOptions option);
+
+void VK_DisableShaderOption(VulkanShaderOptions option);
 
 void VK_BeginDebugLabel(const char *formatString, ...);
 

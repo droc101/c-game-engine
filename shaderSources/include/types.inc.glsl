@@ -1,4 +1,7 @@
-// Include only. This file will not compile as a standalone module.
+#pragma nvim_glsl INCLUDE_ONLY_HEADER
+
+#pragma nvim_glsl source_types(frag,vert,comp)
+#pragma nvim_glsl source_files(include/shared.inc.glsl, clear_culling_data.comp)
 
 #extension GL_EXT_debug_printf : require
 #extension GL_EXT_buffer_reference : require
@@ -73,13 +76,36 @@ struct ModelInstanceData
 	uint textureIndex;
 };
 
+struct ActorModelVertex {
+    vec3 position;
+	vec2 uv;
+	vec4 color;
+	vec3 normal;
+	vec2 lightmapUv;
+};
+
+layout(scalar, buffer_reference, buffer_reference_align = 4) readonly buffer ActorModelVertexBuffer {
+	ActorModelVertex vertices[];
+};
+
+layout(scalar, buffer_reference, buffer_reference_align = 4) readonly buffer ReadonlyIndexBuffer {
+    uint indices[];
+};
+
 struct ActorModelInstanceData
 {
 	mat4 transformMatrix;
 	vec4 modColor;
 	vec4 materialColor;
 	uint textureIndex;
-    float _padding[7];
+    float _padding;
+    ActorModelVertexBuffer vertexBuffer;
+    ReadonlyIndexBuffer indexBuffer;
+    float _padding2[2];
+};
+
+layout(scalar, buffer_reference, buffer_reference_align = 8) readonly buffer ActorModelInstanceDataBuffer {
+	ActorModelInstanceData data[];
 };
 
 struct ActorWallInstanceData
@@ -93,6 +119,33 @@ struct ActorWallInstanceData
 	vec2 uvScale;
 	vec2 uvOffset;
 	vec4 modColor;
+};
+
+layout(scalar, buffer_reference, buffer_reference_align = 8) readonly buffer ActorWallInstanceDataBuffer {
+	ActorWallInstanceData data[];
+};
+
+struct MapVertex {
+    vec3 position;
+    vec2 uv;
+    vec2 lightmapUv;
+    vec3 normal;
+};
+
+layout(scalar, buffer_reference, buffer_reference_align = 8) readonly buffer MapVertexBuffer {
+	MapVertex vertices[];
+};
+
+struct MapInstanceData
+{
+	uint textureIndex;
+    float _padding;
+    MapVertexBuffer vertexBuffer;
+    ReadonlyIndexBuffer indexBuffer;
+};
+
+layout(scalar, buffer_reference, buffer_reference_align = 8) readonly buffer MapInstanceDataBuffer {
+	MapInstanceData data[];
 };
 
 struct VkDrawIndexedIndirectCommand {
@@ -116,10 +169,6 @@ layout(scalar, buffer_reference, buffer_reference_align = 4) readonly buffer Act
 
 layout(scalar, buffer_reference, buffer_reference_align = 4) readonly buffer DrawIndexedIndirectBuffer {
     VkDrawIndexedIndirectCommand drawInfos[];
-};
-
-layout(scalar, buffer_reference, buffer_reference_align = 4) readonly buffer UnculledInstanceIndicesBuffer {
-    uint indices[];
 };
 
 layout(scalar, buffer_reference, buffer_reference_align = 4) writeonly buffer OutputInstanceIndicesBuffer {
@@ -168,12 +217,12 @@ struct FrustumCullingData
     ActorWallsDrawInfoBuffer unshadedActorWallsDrawInfo;
 
     ActorModelCullingInfoBuffer shadedActorModelsCullingInfo;
-    UnculledInstanceIndicesBuffer shadedActorModelsUnculledInstanceIndices;
+    ReadonlyIndexBuffer shadedActorModelsUnculledInstanceIndices;
     OutputInstanceIndicesBuffer shadedActorModelsInstanceIndices;
     DrawIndexedIndirectBuffer shadedActorModelsDrawInfo;
 
     ActorModelCullingInfoBuffer unshadedActorModelsCullingInfo;
-    UnculledInstanceIndicesBuffer unshadedActorModelsUnculledInstanceIndices;
+    ReadonlyIndexBuffer unshadedActorModelsUnculledInstanceIndices;
     OutputInstanceIndicesBuffer unshadedActorModelsInstanceIndices;
     DrawIndexedIndirectBuffer unshadedActorModelsDrawInfo;
 };

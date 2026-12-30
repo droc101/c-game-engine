@@ -100,6 +100,7 @@ static void GoalInit(Actor *this, const KvList params, const Transform *transfor
 	this->wall->height = 16.0f;
 	this->wall->unshaded = false;
 	this->wall->castsShadows = true;
+	this->wall->dirty = true;
 
 	const Transform adjustedTransform = {
 		.position = transform->position,

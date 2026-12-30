@@ -5,13 +5,13 @@
 #include <assert.h>
 #include <engine/assets/AssetReader.h>
 #include <engine/assets/ShaderLoader.h>
+#include <engine/graphics/RenderingHelpers.h>
 #include <engine/graphics/vulkan/VulkanHelpers.h>
 #include <engine/graphics/vulkan/VulkanShaders.h>
 #include <engine/helpers/Macros.h>
 #include <engine/structs/Dict.h>
 #include <engine/subsystem/Error.h>
-#include <luna/luna.h>
-#include <luna/lunaShaderCompiler.h>
+#include <luna/lunaShader.h>
 #include <luna/lunaTypes.h>
 #include <SDL3/SDL_stdinc.h>
 #include <stdbool.h>
@@ -21,20 +21,20 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define MAX_PREAMBLE_LENGTH 4096
+
 typedef struct
 {
 	ShaderType type;
-	LunaShaderSource source;
-	LunaShaderModule shaderModule;
+	LunaShaderGlslSource source;
+	LunaShader shader;
 } VulkanShader;
 
 static void FreeVulkanShader(VulkanShader *shader)
 {
 	free((char *)shader->source.fileName);
 	free((char *)shader->source.code);
-	free(shader->source.shaderModuleCreationInfo);
-	free(shader->source.log);
-	lunaDestroyShaderModule(device, shader->shaderModule);
+	lunaDestroyShader(device, shader->shader);
 }
 
 #define VULKAN_SHADER_OPLIST_ZERO(shader) memset(&(shader), 0, sizeof(shader));
@@ -93,6 +93,7 @@ static bool cacheInitialized = false;
 static ShaderCache shaderCache;
 static ShaderCache backupShaderCache;
 static LunaShaderCompiler shaderCompiler = LUNA_NULL_HANDLE;
+static char preambleDefines[MAX_PREAMBLE_LENGTH] = "";
 
 static VulkanShader *LoadVulkanShader(const char *path, const bool header)
 {
@@ -152,10 +153,6 @@ static VulkanShader *LoadVulkanShader(const char *path, const bool header)
 			default:
 				return NULL;
 		}
-		vulkanShader->source.shaderModuleCreationInfo = calloc(1, sizeof(LunaSpirvShaderModuleCreationInfo));
-		CheckAlloc(vulkanShader->source.shaderModuleCreationInfo);
-		vulkanShader->source.log = calloc(1, sizeof(const char *));
-		CheckAlloc(vulkanShader->source.log);
 	}
 
 	FreeShader(shader);
@@ -198,7 +195,18 @@ static bool LocalIncludeCallback(const char *requestedFile,
 	return true;
 }
 
-void CompileShaders(void)
+void SetPreamble(void)
+{
+	sprintf(preambleDefines,
+			"%s%s%s%s",
+			enableRaytracing ? "#define USE_RAYTRACING\n" : "",
+			(shaderOptions & VULKAN_SHADER_OPTIONS_CLUSTERED) != 0 ? "#define USE_CLUSTERED\n" : "",
+			(shaderOptions & VULKAN_SHADER_OPTIONS_TRUE_ALPHA_SHADOWS) != 0 ? "#define TRUE_ALPHA_SHADOWS\n" : "",
+			(shaderOptions & VULKAN_SHADER_OPTIONS_DISABLE_SHADOWS) != 0 ? "#define DISABLE_SHADOWS\n" : "");
+	rendererQueuedActions |= QUEUED_ACTION_RELOAD_ALL_SHADERS;
+}
+
+bool CompileShaders(void)
 {
 	if (shaderCompiler == LUNA_NULL_HANDLE)
 	{
@@ -224,15 +232,17 @@ void CompileShaders(void)
 		cacheInitialized = true;
 	}
 
-	ShaderCache_clear(backupShaderCache);
-	ShaderCache_init(backupShaderCache);
-	ShaderCache_reserve(backupShaderCache, ArrayLength(SOURCE_FILES));
 	ShaderCache_swap(shaderCache, backupShaderCache);
+	ShaderCache_clear(shaderCache);
+	ShaderCache_init(shaderCache);
+	ShaderCache_reserve(shaderCache, ArrayLength(SOURCE_FILES));
 
-	LunaShaderSource lunaShaderSources[ArrayLength(SOURCE_FILES)] = {0};
+	LunaShader shaders[ArrayLength(SOURCE_FILES)] = {0};
+	bool shaderCompileStatuses[ArrayLength(SOURCE_FILES)] = {0};
+	LunaShaderGlslCompileInfo shaderCompileInfos[ArrayLength(SOURCE_FILES)] = {0};
 	for (uint32_t i = 0; i < ArrayLength(SOURCE_FILES); i++)
 	{
-		const VulkanShader *shader = LoadVulkanShader(SOURCE_FILES[i], false);
+		VulkanShader *shader = LoadVulkanShader(SOURCE_FILES[i], false);
 		if (shader == NULL)
 		{
 			const char *baseMessage = "Failed to load shader ";
@@ -243,21 +253,29 @@ void CompileShaders(void)
 			log[logSize - 1] = '\0';
 			ShowWarning("Loading shaders failed", log);
 			ShaderCache_swap(backupShaderCache, shaderCache);
-			return;
+			return false;
 		}
-		lunaShaderSources[i] = shader->source;
+		// Safe to discard the return since it will literally always either terminate or return VK_SUCCESS
+		(void)lunaCreateShaderFromSource(device, &shader->source, NULL, &shader->shader);
+		shaders[i] = shader->shader;
+		shaderCompileInfos[i].compiler = shaderCompiler;
+		shaderCompileInfos[i].preamble = preambleDefines;
+		shaderCompileInfos[i].successfullyCompiled = &shaderCompileStatuses[i];
 	}
 
 	// TODO: Threading
-	if (!lunaCompileShaders(shaderCompiler, ArrayLength(lunaShaderSources), lunaShaderSources, 1))
+	if (!lunaCompileShaders(device, ArrayLength(SOURCE_FILES), shaders, shaderCompileInfos, 1))
 	{
 		size_t logSize = 1;
-		for (uint32_t i = 0; i < ArrayLength(lunaShaderSources); i++)
+		for (uint32_t i = 0; i < ArrayLength(SOURCE_FILES); i++)
 		{
-			const LunaShaderSource *source = &lunaShaderSources[i];
-			if (source->log && *source->log)
+			if (shaderCompileStatuses[i] == false)
 			{
-				logSize += strlen(source->fileName) + strlen(*source->log) + 3; // +3 for ": " and '\n'
+				// TODO: This has a race condition where if a different thread recompiles this shader we can have a different log.
+				//  I've attempted to prevent this being able to write past the end of the log, but it could still lead to garbage being shown for the message
+				logSize += strlen(SOURCE_FILES[i]) +
+						   strlen(lunaShaderCompileLog(shaders[i])) +
+						   3; // +3 for ": " and '\n'
 			}
 		}
 
@@ -265,61 +283,37 @@ void CompileShaders(void)
 		CheckAlloc(log);
 
 		char *head = log;
-		for (uint32_t i = 0; i < ArrayLength(lunaShaderSources); i++)
+		for (uint32_t i = 0; i < ArrayLength(SOURCE_FILES); i++)
 		{
-			const LunaShaderSource *source = &lunaShaderSources[i];
-			if (source->log && *source->log)
+			if (shaderCompileStatuses[i] == false)
 			{
-				head += sprintf(head, "%s: %s\n", source->fileName, *source->log);
+				head += snprintf(head,
+								 logSize - (head - log),
+								 "%s: %s\n",
+								 SOURCE_FILES[i],
+								 lunaShaderCompileLog(shaders[i]));
+			}
+			if ((head - log) >= (ptrdiff_t)logSize)
+			{
+				break;
 			}
 		}
 		log[logSize - 1] = '\0';
 		ShowWarning("Compiling shaders failed", log);
 		ShaderCache_swap(backupShaderCache, shaderCache);
+		return false;
 	}
 
-	ShaderCache_clear(shaderCache);
-	ShaderCache_init(shaderCache);
-	ShaderCache_reserve(shaderCache, ArrayLength(SOURCE_FILES));
+	return true;
 }
 
-LunaShaderModule GetShaderModule(const char *shaderName)
+LunaShader GetShader(const char *shaderName)
 {
-	VulkanShader *shader = LoadVulkanShader(shaderName, false);
+	const VulkanShader *shader = ShaderCache_get(shaderCache, shaderName);
 	if (shader == NULL || shader->type == SHADER_TYPE_INCLUDE_ONLY_HEADER)
 	{
 		return LUNA_NULL_HANDLE;
 	}
 
-	if (shader->source.shaderModuleCreationInfo)
-	{
-		if (shader->source.shaderModuleCreationInfo->size == 0)
-		{
-			if (!lunaCompileShader(shaderCompiler, &shader->source))
-			{
-				const size_t logSize = strlen(shader->source.fileName) +
-									   strlen(*shader->source.log) +
-									   4; // +4 for ": ", '\n', and null
-				char *log = malloc(logSize);
-				CheckAlloc(log);
-				if (shader->source.log && *shader->source.log)
-				{
-					sprintf(log, "%s: %s\n", shader->source.fileName, *shader->source.log);
-				}
-				log[logSize - 1] = '\0';
-				ShowWarning("Compiling shaders failed", log);
-				ShaderCache_swap(backupShaderCache, shaderCache);
-				return LUNA_NULL_HANDLE;
-			}
-		}
-		const LunaShaderModuleCreationInfo shaderModuleCreationInfo = {
-			.creationInfoType = LUNA_SHADER_MODULE_CREATION_INFO_TYPE_SPIRV,
-			.creationInfoUnion.spirv = *shader->source.shaderModuleCreationInfo,
-		};
-		lunaCreateShaderModule(device, &shaderModuleCreationInfo, &shader->shaderModule);
-		free(shader->source.shaderModuleCreationInfo);
-		shader->source.shaderModuleCreationInfo = NULL;
-	}
-
-	return shader->shaderModule;
+	return shader->shader;
 }

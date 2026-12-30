@@ -6,10 +6,12 @@
 #define GAME_VULKANSHADERS_H
 
 #include <luna/lunaTypes.h>
+#include <stdbool.h>
 
-void CompileShaders(void);
+void SetPreamble(void);
 
-/// @warning This function is not thread-safe
-LunaShaderModule GetShaderModule(const char *shaderName);
+bool CompileShaders(void);
+
+LunaShader GetShader(const char *shaderName);
 
 #endif //GAME_VULKANSHADERS_H

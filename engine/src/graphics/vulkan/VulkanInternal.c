@@ -3,6 +3,7 @@
 
 #include <assert.h>
 #include <engine/assets/TextureLoader.h>
+#include <engine/graphics/vulkan/Vulkan.h>
 #include <engine/graphics/vulkan/VulkanHelpers.h>
 #include <engine/graphics/vulkan/VulkanInternal.h>
 #include <engine/helpers/Arguments.h>
@@ -115,11 +116,32 @@ bool CreateLogicalDevice()
 		.pNext = &vulkan12Features,
 		.features = vulkan10Features,
 	};
-	const char *const extensions[] = {VK_KHR_SWAPCHAIN_EXTENSION_NAME};
+	VkPhysicalDeviceAccelerationStructureFeaturesKHR accelerationStructureFeatures = {
+		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR,
+		.accelerationStructure = VK_TRUE,
+	};
+	VkPhysicalDeviceRayQueryFeaturesKHR rayQueryFeatures = {
+		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR,
+		.pNext = &accelerationStructureFeatures,
+		.rayQuery = VK_TRUE,
+	};
+	VkPhysicalDeviceFeatures2 optionalFeatures = {
+		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
+		.pNext = &rayQueryFeatures,
+	};
+	const char *const requiredExtensions[] = {VK_KHR_SWAPCHAIN_EXTENSION_NAME};
+	const char *const optionalExtensions[] = {
+		VK_KHR_RAY_QUERY_EXTENSION_NAME,
+		VK_KHR_ACCELERATION_STRUCTURE_EXTENSION_NAME,
+		VK_KHR_DEFERRED_HOST_OPERATIONS_EXTENSION_NAME,
+	};
 	const LunaDeviceCreationInfo deviceCreationInfo = {
-		.requiredExtensionCount = ArrayLength(extensions),
-		.requiredExtensionNames = extensions,
+		.requiredExtensionCount = ArrayLength(requiredExtensions),
+		.requiredExtensionNames = requiredExtensions,
+		.optionalExtensionCount = ArrayLength(optionalExtensions),
+		.optionalExtensionNames = optionalExtensions,
 		.requiredFeatures = requiredFeatures,
+		.optionalFeatures = &optionalFeatures,
 		.surface = surface,
 		.physicalDevicePreferenceDefinition = &devicePreferenceDefinition,
 	};
@@ -127,6 +149,11 @@ bool CreateLogicalDevice()
 	{
 		return false;
 	}
+
+	rayQuerySupported = lunaGetEnabledDeviceFeatures(device, &optionalFeatures);
+	GetState()->options.raytracing = rayQuerySupported && GetState()->options.raytracing;
+	(void)VK_SetRaytracing(GetState()->options.raytracing);
+
 	lunaGetPhysicalDeviceProperties(device, &physicalDeviceProperties);
 	// TODO: Check that no limits are being exceeded
 
@@ -194,8 +221,13 @@ void CreateSwapchain()
 		presentModes[0] = VK_PRESENT_MODE_FIFO_KHR;
 	} else
 	{
+#ifdef WIN32
+		presentModes[0] = VK_PRESENT_MODE_IMMEDIATE_KHR;
+		presentModes[1] = VK_PRESENT_MODE_MAILBOX_KHR;
+#else
 		presentModes[0] = VK_PRESENT_MODE_MAILBOX_KHR;
 		presentModes[1] = VK_PRESENT_MODE_IMMEDIATE_KHR;
+#endif
 		presentModes[2] = VK_PRESENT_MODE_FIFO_KHR;
 	}
 
@@ -383,10 +415,10 @@ void CreateDescriptorSetLayouts()
 			.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
 		},
 		{
-			.bindingName = "Actor Instance Data",
-			.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
-			.descriptorCount = 2,
-			.stageFlags = VK_SHADER_STAGE_VERTEX_BIT,
+			.bindingName = "Instance Datas",
+			.descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+			.descriptorCount = 1,
+			.stageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
 		},
 		{
 			.bindingName = "Clusters",
@@ -427,6 +459,23 @@ void CreateDescriptorSetLayouts()
 											 &cullingDescriptorSetLayoutCreationInfo,
 											 &descriptorSets.culling.layout),
 			   "Failed to create culling descriptor set layout!");
+
+	const LunaDescriptorSetLayoutBinding rayTracingBindings[] = {
+		{
+			.bindingName = "Acceleration Structure",
+			.descriptorType = VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR,
+			.descriptorCount = 1,
+			.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
+		},
+	};
+	const LunaDescriptorSetLayoutCreationInfo rayTracingDescriptorSetLayoutCreationInfo = {
+		.bindingCount = ArrayLength(rayTracingBindings),
+		.bindings = rayTracingBindings,
+	};
+	VulkanTest(lunaCreateDescriptorSetLayout(device,
+											 &rayTracingDescriptorSetLayoutCreationInfo,
+											 &descriptorSets.rayTracing.layout),
+			   "Failed to create ray tracing descriptor set layout!");
 }
 
 void CreateTextureSamplers()
@@ -595,11 +644,15 @@ void CreateDescriptorSet()
 		},
 		{
 			.type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
-			.descriptorCount = 5,
+			.descriptorCount = 6,
 		},
 		{
 			.type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
-			.descriptorCount = 4,
+			.descriptorCount = 3,
+		},
+		{
+			.type = VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR,
+			.descriptorCount = 1,
 		},
 	};
 	const LunaDescriptorPoolCreationInfo descriptorPoolCreationInfo = {
@@ -614,10 +667,12 @@ void CreateDescriptorSet()
 	const LunaDescriptorSetLayout layouts[] = {
 		descriptorSets.common.layout,
 		descriptorSets.culling.layout,
+		descriptorSets.rayTracing.layout,
 	};
 	LunaDescriptorSet *descriptorSetHandles[] = {
 		&descriptorSets.common.set,
 		&descriptorSets.culling.set,
+		&descriptorSets.rayTracing.set,
 	};
 	const LunaDescriptorSetAllocationInfo allocationInfo = {
 		.descriptorPool = descriptorPool,
@@ -666,7 +721,21 @@ void WriteDescriptorSet()
 		.descriptorCount = 1,
 		.bufferInfos = &clustersBufferInfo,
 	};
-	lunaWriteDescriptorSets(device,
-							4,
-							(LunaWriteDescriptorSet[]){transformMatrixWrite, lightingWrite, fogWrite, clustersWrite});
+	const LunaDescriptorBufferInfo instanceDatasUniformBufferInfo = {
+		.buffer = buffers.uniforms.instanceDatas,
+	};
+	const LunaWriteDescriptorSet instanceDatasUniformWrite = {
+		.descriptorSet = descriptorSets.common.set,
+		.bindingName = "Instance Datas",
+		.descriptorCount = 1,
+		.bufferInfos = &instanceDatasUniformBufferInfo,
+	};
+	const LunaWriteDescriptorSet writes[] = {
+		transformMatrixWrite,
+		lightingWrite,
+		fogWrite,
+		clustersWrite,
+		instanceDatasUniformWrite,
+	};
+	lunaWriteDescriptorSets(device, ArrayLength(writes), writes);
 }

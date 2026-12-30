@@ -7,6 +7,7 @@
 #include <engine/graphics/vulkan/VulkanActors.h>
 #include <engine/graphics/vulkan/VulkanHelpers.h>
 #include <engine/graphics/vulkan/VulkanModel.h>
+#include <engine/graphics/vulkan/VulkanRayTracing.h>
 #include <engine/helpers/AllocHelpers.h>
 #include <engine/helpers/MathEx.h>
 #include <engine/physics/PhysicsThread.h>
@@ -17,13 +18,14 @@
 #include <engine/structs/Vector2.h>
 #include <engine/subsystem/Error.h>
 #include <engine/subsystem/Logging.h>
+#include <float.h>
 #include <joltc/Math/Mat44.h>
 #include <joltc/Math/Quat.h>
 #include <joltc/Math/Vector3.h>
-#include <joltc/Physics/Body/BodyInterface.h>
 #include <luna/luna.h>
 #include <luna/lunaBuffer.h>
 #include <luna/lunaTypes.h>
+#include <math.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -74,6 +76,8 @@ static ModelActorCullingInfo *unshadedModelsCullingInfo;
 static ActorWallInstanceData *wallsInstanceData;
 static CullingInfo *shadedWallsCullingInfo;
 static CullingInfo *unshadedWallsCullingInfo;
+static VkAccelerationStructureInstanceKHR *modelBlasInstances;
+static VkAccelerationStructureInstanceKHR *wallBlasInstances;
 
 void InitActorLoadingVariables()
 {
@@ -204,6 +208,8 @@ static inline void ReallocateInstanceData(const LockingList *actors, const Insta
 		free(unshadedModelsDrawInfo);
 		free(shadedModelsCullingInfo);
 		free(unshadedModelsCullingInfo);
+		free(modelBlasInstances);
+		free(wallBlasInstances);
 
 		shadedModelsInstanceIndices = malloc(instanceIndicesBytes);
 		CheckAlloc(shadedModelsInstanceIndices);
@@ -219,6 +225,11 @@ static inline void ReallocateInstanceData(const LockingList *actors, const Insta
 		CheckAlloc(shadedModelsCullingInfo);
 		unshadedModelsCullingInfo = malloc(cullingInfoBytes);
 		CheckAlloc(unshadedModelsCullingInfo);
+		modelBlasInstances = calloc(reallocInfo->modelInstanceCount, sizeof(VkAccelerationStructureInstanceKHR));
+		CheckAlloc(modelBlasInstances);
+		wallBlasInstances = calloc(reallocInfo->shadedWallsInstanceCount + reallocInfo->unshadedWallsInstanceCount,
+								   sizeof(VkAccelerationStructureInstanceKHR));
+		CheckAlloc(wallBlasInstances);
 
 		ClearActorLodMaterialSlotsData();
 		ListInit(lodMaterialSlotsData, LIST_POINTER);
@@ -341,17 +352,7 @@ static inline void ReallocateInstanceData(const LockingList *actors, const Insta
 									&buffers.actorModels.instanceData,
 									reallocInfo->modelInstanceCount * sizeof(ActorModelInstanceData)),
 				   "Failed to resize actor models instance data buffer!");
-		const LunaDescriptorBufferInfo instanceDataBuffer = {
-			.buffer = buffers.actorModels.instanceData,
-		};
-		const LunaWriteDescriptorSet instanceDataWrite = {
-			.descriptorSet = descriptorSets.common.set,
-			.bindingName = "Actor Instance Data",
-			.descriptorArrayElement = 1,
-			.descriptorCount = 1,
-			.bufferInfos = &instanceDataBuffer,
-		};
-		lunaWriteDescriptorSets(device, 1, &instanceDataWrite);
+		UpdateInstanceDatasUniform();
 	}
 
 	if (reallocInfo->shouldReallocShadedWalls)
@@ -432,33 +433,43 @@ static inline void ReallocateInstanceData(const LockingList *actors, const Insta
 		CheckAlloc(wallsInstanceData);
 		VulkanTest(lunaResizeBuffer(device, &buffers.actorWalls.instanceData, instanceDataSize),
 				   "Failed to resize shaded actor walls instance data buffer!");
-		const LunaDescriptorBufferInfo instanceDataBufferInfo = {
-			.buffer = buffers.actorWalls.instanceData,
-		};
-		const LunaWriteDescriptorSet instanceDataWrite = {
-			.descriptorSet = descriptorSets.common.set,
-			.bindingName = "Actor Instance Data",
-			.descriptorArrayElement = 0,
-			.descriptorCount = 1,
-			.bufferInfos = &instanceDataBufferInfo,
-		};
-		lunaWriteDescriptorSets(device, 1, &instanceDataWrite);
+		UpdateInstanceDatasUniform();
 	}
 
 	allocatedBufferCount = frustumCount;
 	WriteFrustumCullingDatasBuffer();
 }
 
-static inline void UpdateActorModelInstanceData(const Actor *actor,
+static inline bool Mat44ToVkTransformMatrix(const JPH_Mat44 *in, VkTransformMatrixKHR *out)
+{
+	bool blasInstanceChanged = false;
+	const float *transformMatrixPtr = &in->m11;
+	for (uint32_t row = 0; row < 3; row++)
+	{
+		for (uint32_t column = 0; column < 4; column++)
+		{
+			blasInstanceChanged |= fabsf(out->matrix[row][column] - transformMatrixPtr[column * 4 + row]) >
+								   2 * FLT_EPSILON;
+			out->matrix[row][column] = transformMatrixPtr[column * 4 + row];
+		}
+	}
+	return blasInstanceChanged;
+}
+
+static inline bool UpdateActorModelInstanceData(const Actor *actor,
 												List *lodInstanceCounts,
 												InstanceDataReallocInfo *reallocInfo)
 {
+	bool blasInstanceChanged = false;
+
 	const ModelLod *lod = &actor->model->lods[actor->currentLod];
 	const uint32_t lodId = lod->id;
 	const LodMaterialSlotsData *materialSlotsData = ListGetPointer(lodMaterialSlotsData, lodId);
+	List *materialSlotsVertexData = &ListGetNestedList(lodMaterialSlotsVertexData, lodId);
 	assert(lodInstanceCounts->length == lodMaterialSlotsData.length &&
 		   ListGetUint32(*lodInstanceCounts, lodId) <= materialSlotsData->instanceCount);
 	assert(actor->model->materialSlotCount == materialSlotsData->materialSlots.length);
+	assert(actor->model->materialSlotCount == materialSlotsVertexData->length);
 	const uint32_t remainingInstances = ListGetUint32(*lodInstanceCounts, lodId) - 1;
 	ListSet(*lodInstanceCounts, lodId, remainingInstances);
 	JPH_Mat44 transformMatrix;
@@ -475,7 +486,7 @@ static inline void UpdateActorModelInstanceData(const Actor *actor,
 		const MaterialSlotData *materialSlotData = ListGetPointer(materialSlotsData->materialSlots, j);
 
 		const uint32_t instanceIndex = reallocInfo->shadedModelInstanceCount + reallocInfo->unshadedModelInstanceCount;
-		ModelActorCullingInfo *cullingInfo = NULL;
+		ModelActorCullingInfo *cullingInfo;
 		switch (material->shader)
 		{
 			case SHADER_SHADED:
@@ -495,28 +506,46 @@ static inline void UpdateActorModelInstanceData(const Actor *actor,
 				assert(material->shader != SHADER_SKY);
 				continue;
 		}
+
+		const MaterialSlotVertexData *materialSlotVertexData = ListGetPointer(*materialSlotsVertexData, j);
 		ActorModelInstanceData *instanceData = &modelsInstanceData[instanceIndex];
 		memcpy(instanceData->transformMatrix, &transformMatrix, sizeof(transformMatrix));
 		instanceData->modColor = actor->modColor;
 		instanceData->materialColor = material->color;
 		instanceData->textureIndex = TextureIndex(material->texture);
+		instanceData->vertexBuffer = lunaGetBufferDeviceAddress(device, buffers.modelVertices) +
+									 materialSlotVertexData->vertexOffset * sizeof(ModelVertex);
+		instanceData->indexBuffer = lunaGetBufferDeviceAddress(device, buffers.modelIndices) +
+									materialSlotVertexData->firstIndex * sizeof(uint32_t);
 
-		Vector3 position;
-		JPH_BodyInterface_GetPosition(actor->bodyInterface, actor->bodyId, &position);
+		if (enableRaytracing)
+		{
+			VkAccelerationStructureInstanceKHR *blasInstance = &modelBlasInstances[instanceIndex];
+			blasInstanceChanged |= Mat44ToVkTransformMatrix(&transformMatrix, &blasInstance->transform);
+			blasInstance->instanceCustomIndex = (1u << 22) | (instanceIndex & ((1u << 22) - 1));
+			const uint32_t mask = material->castsShadows ? 0xFE : 0x01;
+			blasInstanceChanged |= blasInstance->mask != mask;
+			blasInstance->mask = mask;
+			blasInstance->accelerationStructureReference = GetLodAccelerationStructureDeviceAddress(
+					actor->model->lods[actor->currentLod].id,
+					j);
+		}
+
 		Vector3 offset = {
-			lod->components[j].centerOffset.x,
-			lod->components[j].centerOffset.y,
-			lod->components[j].centerOffset.z,
+			.x = lod->components[j].centerOffset.x,
+			.y = lod->components[j].centerOffset.y,
+			.z = lod->components[j].centerOffset.z,
 		};
 		JPH_Quat_Rotate(&actor->previousTickEndTransform.rotation, &offset, &offset);
-		Vector3_Add(&position, &offset, &cullingInfo->position);
+		Vector3_Add(&actor->previousTickEndTransform.position, &offset, &cullingInfo->position);
 		cullingInfo->radius = lod->components[j].radius;
-		cullingInfo->castsShadows = material->castsShadows;
+		cullingInfo->castsShadows = material->castsShadows ? VK_TRUE : VK_FALSE;
 	}
+	return blasInstanceChanged;
 }
 
-static inline void UpdateActorWallInstanceData(const Actor *actor,
-											   ActorWallInstanceData *actorInstanceData,
+static inline bool UpdateActorWallInstanceData(const Actor *actor,
+											   const uint32_t instanceIndex,
 											   CullingInfo *cullingInfo)
 {
 	const float interpolationFactor = PhysicsInterpolationFactor();
@@ -528,27 +557,74 @@ static inline void UpdateActorWallInstanceData(const Actor *actor,
 	Vector3 position;
 	Vector3_MultiplyScalar(&actor->deltaPosition, interpolationFactor, &position);
 	Vector3_Add(&actor->previousTickStartTransform.position, &position, &position);
-	actorInstanceData->position = position;
-	actorInstanceData->scale.x = actor->wall->length;
-	actorInstanceData->scale.y = actor->wall->height;
-	actorInstanceData->axis.x = actor->wall->orientation == ACTOR_WALL_ORIENTATION_X_AXIS ? 1 : 0;
-	actorInstanceData->axis.y = actor->wall->orientation == ACTOR_WALL_ORIENTATION_Z_AXIS ? 1 : 0;
-	actorInstanceData->centerOffset = actor->wall->centerOffset;
-	actorInstanceData->rotationQuat = rotation;
-	actorInstanceData->textureIndex = TextureIndex(actor->wall->texture);
-	actorInstanceData->uvScale = actor->wall->uvScale;
-	actorInstanceData->uvOffset = actor->wall->uvOffset;
-	actorInstanceData->modColor = actor->modColor;
+	wallsInstanceData[instanceIndex].position = position;
+	wallsInstanceData[instanceIndex].rotationQuat = rotation;
+	wallsInstanceData[instanceIndex].modColor = actor->modColor;
 
 	Vector3 centerOffset = {
-		.x = actorInstanceData->centerOffset.x * actorInstanceData->axis.x,
-		.y = actorInstanceData->centerOffset.y,
-		.z = actorInstanceData->centerOffset.x * actorInstanceData->axis.y,
+		.x = wallsInstanceData[instanceIndex].centerOffset.x * wallsInstanceData[instanceIndex].axis.x,
+		.y = wallsInstanceData[instanceIndex].centerOffset.y,
+		.z = wallsInstanceData[instanceIndex].centerOffset.x * wallsInstanceData[instanceIndex].axis.y,
 	};
 	JPH_Quat_Rotate(&rotation, &centerOffset, &centerOffset);
 	Vector3_Add(&position, &centerOffset, &cullingInfo->position);
-	cullingInfo->radius = Vector2Length(actorInstanceData->scale) / 2.0f;
-	cullingInfo->castsShadows = actor->wall->castsShadows;
+
+	if (actor->wall->dirty)
+	{
+		wallsInstanceData[instanceIndex].scale.x = actor->wall->length;
+		wallsInstanceData[instanceIndex].scale.y = actor->wall->height;
+		wallsInstanceData[instanceIndex].axis.x = actor->wall->orientation == ACTOR_WALL_ORIENTATION_X_AXIS ? 1 : 0;
+		wallsInstanceData[instanceIndex].axis.y = actor->wall->orientation == ACTOR_WALL_ORIENTATION_Z_AXIS ? 1 : 0;
+		wallsInstanceData[instanceIndex].centerOffset = actor->wall->centerOffset;
+		wallsInstanceData[instanceIndex].textureIndex = TextureIndex(actor->wall->texture);
+		wallsInstanceData[instanceIndex].uvScale = actor->wall->uvScale;
+		wallsInstanceData[instanceIndex].uvOffset = actor->wall->uvOffset;
+
+		cullingInfo->radius = Vector2Length(wallsInstanceData[instanceIndex].scale) / 2.0f;
+		cullingInfo->castsShadows = actor->wall->castsShadows ? VK_TRUE : VK_FALSE;
+
+		bool blasInstanceChanged = false;
+		if (enableRaytracing)
+		{
+			JPH_Mat44 transformMatrix;
+			if (actor->wall->orientation == ACTOR_WALL_ORIENTATION_Z_AXIS)
+			{
+				const JPH_Quat axisRotation = {.x = GLM_SQRT1_2f, .y = 0, .z = GLM_SQRT1_2f, .w = 0};
+				JPH_Quat_Multiply(&rotation, &axisRotation, &rotation);
+			}
+			JPH_Mat44_RotationTranslation(&rotation, &position, &transformMatrix);
+			const Vector3 scale = {.x = actor->wall->length, .y = actor->wall->height, .z = 1};
+			JPH_Mat44 scaleMatrix;
+			JPH_Mat44_Scale(&scale, &scaleMatrix);
+			JPH_Mat44_Multiply(&transformMatrix, &scaleMatrix, &transformMatrix);
+			VkAccelerationStructureInstanceKHR *blasInstance = &wallBlasInstances[instanceIndex];
+			blasInstanceChanged |= Mat44ToVkTransformMatrix(&transformMatrix, &blasInstance->transform);
+			blasInstance->instanceCustomIndex = (1u << 23) | (instanceIndex & ((1u << 22) - 1));
+			const uint32_t mask = actor->wall->castsShadows ? 0xFE : 0x01;
+			blasInstanceChanged |= blasInstance->mask != mask;
+			blasInstance->mask = mask;
+			const bool opaque = actor->modColor.a >= 1 && ((wallsInstanceData[instanceIndex].textureIndex &
+															IMAGE_METADATA_FLAG_OPAQUE) == IMAGE_METADATA_FLAG_OPAQUE);
+			const VkDeviceAddress
+					accelerationStructureReference = GetActorWallAccelerationStructureDeviceAddress(opaque);
+			blasInstanceChanged |= blasInstance->accelerationStructureReference != accelerationStructureReference;
+			blasInstance->accelerationStructureReference = accelerationStructureReference;
+		}
+		return blasInstanceChanged;
+	}
+	if (enableRaytracing)
+	{
+		const bool opaque = actor->modColor.a >= 1 && ((wallsInstanceData[instanceIndex].textureIndex &
+														IMAGE_METADATA_FLAG_OPAQUE) == IMAGE_METADATA_FLAG_OPAQUE);
+		const VkDeviceAddress accelerationStructureReference = GetActorWallAccelerationStructureDeviceAddress(opaque);
+		VkAccelerationStructureInstanceKHR *blasInstance = &wallBlasInstances[instanceIndex];
+		if (blasInstance->accelerationStructureReference != accelerationStructureReference)
+		{
+			blasInstance->accelerationStructureReference = accelerationStructureReference;
+			return true;
+		}
+	}
+	return false;
 }
 
 static inline void WriteActorModelBuffers(const InstanceDataReallocInfo *reallocInfo)
@@ -681,10 +757,12 @@ static inline void WriteActorWallBuffers()
 			   "Failed to write unshaded actor walls culling info to buffer!");
 }
 
-static inline void UpdateInstanceData(const LockingList *actors,
+static inline bool UpdateInstanceData(const LockingList *actors,
 									  List *lodInstanceCounts,
 									  InstanceDataReallocInfo *reallocInfo)
 {
+	bool blasInstanceChanged = false;
+
 	size_t shadedWallsInstanceIndex = 0;
 	size_t unshadedWallsInstanceIndex = 0;
 	for (size_t i = 0; i < actors->length; i++)
@@ -696,21 +774,22 @@ static inline void UpdateInstanceData(const LockingList *actors,
 		}
 		if (actor->hasModel)
 		{
-			UpdateActorModelInstanceData(actor, lodInstanceCounts, reallocInfo);
+			blasInstanceChanged |= UpdateActorModelInstanceData(actor, lodInstanceCounts, reallocInfo);
 		} else if (actor->wall)
 		{
 			if (actor->wall->unshaded)
 			{
-				UpdateActorWallInstanceData(actor,
-											&wallsInstanceData[unshadedWallsInstanceIndex +
-															   buffers.actorWalls.shadedInstanceCount],
-											&unshadedWallsCullingInfo[unshadedWallsInstanceIndex]);
+				blasInstanceChanged |= UpdateActorWallInstanceData(actor,
+																   unshadedWallsInstanceIndex +
+																		   buffers.actorWalls.shadedInstanceCount,
+																   &unshadedWallsCullingInfo
+																		   [unshadedWallsInstanceIndex]);
 				unshadedWallsInstanceIndex++;
 			} else
 			{
-				UpdateActorWallInstanceData(actor,
-											&wallsInstanceData[shadedWallsInstanceIndex],
-											&shadedWallsCullingInfo[shadedWallsInstanceIndex]);
+				blasInstanceChanged |= UpdateActorWallInstanceData(actor,
+																   shadedWallsInstanceIndex,
+																   &shadedWallsCullingInfo[shadedWallsInstanceIndex]);
 				shadedWallsInstanceIndex++;
 			}
 		}
@@ -737,6 +816,8 @@ static inline void UpdateInstanceData(const LockingList *actors,
 	};
 	VulkanTest(lunaPipelineBarrier(device, commandBuffer, &dependencyInfo),
 			   "Failed to insert pipeline barrier after writing actor model instance data!");
+
+	return blasInstanceChanged;
 }
 
 void UpdateActors()
@@ -751,8 +832,18 @@ void UpdateActors()
 	{
 		ReallocateInstanceData(actors, &reallocInfo);
 	}
-	UpdateInstanceData(actors, &lodInstanceCounts, &reallocInfo);
+	const bool blasInstanceChanged = UpdateInstanceData(actors, &lodInstanceCounts, &reallocInfo);
 	ListUnlock(*actors);
 
 	ListFree(lodInstanceCounts);
+
+	if (blasInstanceChanged)
+	{
+		UpdateAccelerationStructureInstances(reallocInfo.modelInstanceCount,
+											 modelBlasInstances,
+											 reallocInfo.shadedWallsInstanceCount +
+													 reallocInfo.unshadedWallsInstanceCount,
+											 wallBlasInstances);
+		BuildTLAS();
+	}
 }

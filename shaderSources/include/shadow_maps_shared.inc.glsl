@@ -1,4 +1,7 @@
-// Include only. This file will not compile as a standalone module.
+#pragma nvim_glsl INCLUDE_ONLY_HEADER
+
+#pragma nvim_glsl source_types(frag,vert)
+#pragma nvim_glsl source_files(depth_only.frag,actor/model/depth_only.vert,actor/wall/depth_only.vert,map/depth_only.vert,map/opaque_materials_depth_only.vert)
 
 #define DEPTH_ONLY
 #include "shared.inc.glsl"

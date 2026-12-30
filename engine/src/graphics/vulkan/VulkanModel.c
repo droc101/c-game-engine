@@ -8,6 +8,7 @@
 #include <engine/graphics/vulkan/VulkanDebug.h>
 #include <engine/graphics/vulkan/VulkanHelpers.h>
 #include <engine/graphics/vulkan/VulkanModel.h>
+#include <engine/graphics/vulkan/VulkanRayTracing.h>
 #include <engine/helpers/Macros.h>
 #include <engine/structs/List.h>
 #include <engine/subsystem/Error.h>
@@ -96,6 +97,9 @@ void LoadModelLods(const ModelDefinition *model)
 	size_t indexOffset = 0;
 	for (uint32_t i = 0; i < model->lodCount; i++)
 	{
+		ModelVertex *blasVertexData = vertexData + vertexOffset;
+		uint32_t *blasIndexData = indexData + indexOffset;
+
 		const ModelLod *lod = &model->lods[i];
 		memcpy(vertexData + vertexOffset, lod->vertexData, lod->vertexCount * sizeof(ModelVertex));
 		vertexOffset += lod->vertexCount;
@@ -104,6 +108,15 @@ void LoadModelLods(const ModelDefinition *model)
 			const ModelComponent *component = &lod->components[materialSlotIndex];
 			memcpy(indexData + indexOffset, component->indices, component->indexCount * sizeof(uint32_t));
 			indexOffset += component->indexCount;
+		}
+		if (enableRaytracing)
+		{
+			MakeLodBLAS(model,
+						i,
+						lod->vertexCount * sizeof(ModelVertex),
+						blasVertexData,
+						lod->totalIndexCount * sizeof(uint32_t),
+						blasIndexData);
 		}
 	}
 

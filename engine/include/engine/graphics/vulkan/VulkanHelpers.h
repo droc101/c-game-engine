@@ -108,6 +108,16 @@ enum PendingTasksBitFlags
 	PENDING_TASK_UI_BUFFERS_RESIZE_BIT = 1 << 0,
 	PENDING_TASK_ADD_OR_REMOVE_DYNAMIC_LIGHTS = 1 << 1,
 	PENDING_TASK_RECREATE_GRAPHICS_PIPELINES = 1 << 2,
+	PENDING_TASK_INIT_MAP_RAYTRACING = 1 << 3,
+	PENDING_TASK_CLEANUP_RAYTRACING = 1 << 4,
+};
+
+enum ImageMetadataFlag : uint32_t
+{
+	IMAGE_METADATA_FLAG_FILTER = 1u << 31u,
+	IMAGE_METADATA_FLAG_REPEAT = 1u << 30u,
+	IMAGE_METADATA_FLAG_ANISOTROPIC_FILTER = 1u << 29u,
+	IMAGE_METADATA_FLAG_OPAQUE = 1u << 28u,
 };
 
 typedef struct CameraUniform
@@ -182,7 +192,10 @@ typedef struct ActorModelInstanceData
 	Color modColor;
 	Color materialColor;
 	uint32_t textureIndex;
-	float _padding[7]; // I hate alignment
+	float _padding;
+	VkDeviceAddress vertexBuffer;
+	VkDeviceAddress indexBuffer;
+	float _padding2[2]; // I hate alignment
 } ActorModelInstanceData;
 
 typedef struct ActorWallInstanceData
@@ -197,6 +210,21 @@ typedef struct ActorWallInstanceData
 	Vector2 uvOffset;
 	Color modColor;
 } ActorWallInstanceData;
+
+typedef struct MapInstanceData
+{
+	uint32_t textureIndex;
+	float _padding;
+	VkDeviceAddress vertexBuffer;
+	VkDeviceAddress indexBuffer;
+} MapInstanceData;
+
+typedef struct InstanceDatas
+{
+	VkDeviceAddress map;
+	VkDeviceAddress actorModel;
+	VkDeviceAddress actorWall;
+} InstanceDatas;
 
 typedef struct FrustumCullingData
 {
@@ -260,6 +288,8 @@ typedef struct UniformBuffers
 	LunaBuffer fog;
 	LunaBuffer lights;
 	LunaBuffer clusters;
+	/// A buffer that contains the device addresses of the various instance data buffers
+	LunaBuffer instanceDatas;
 	LunaBuffer softShadowKernels;
 } UniformBuffers;
 
@@ -462,6 +492,7 @@ typedef struct DescriptorSets
 {
 	DescriptorSet common;
 	DescriptorSet culling;
+	DescriptorSet rayTracing;
 } DescriptorSets;
 
 typedef struct CullingInfo
@@ -475,7 +506,7 @@ typedef struct ModelActorCullingInfo
 {
 	Vector3 position;
 	float radius;
-	uint32_t castsShadows;
+	VkBool32 castsShadows;
 	uint32_t drawInfoIndex;
 } ModelActorCullingInfo;
 
@@ -527,6 +558,8 @@ typedef struct FrustumData
 #pragma endregion typedefs
 
 #pragma region variables
+extern bool rayQuerySupported;
+extern bool enableRaytracing;
 extern bool debugUtils;
 extern bool minimized;
 extern LunaDevice device;
@@ -572,6 +605,8 @@ extern LockingList dynamicLightsToAdd;
 extern LockingList dynamicLightsToRemove;
 extern List dynamicLights;
 extern SpecializationConstants specializationConstants;
+extern InstanceDatas instanceDatas;
+extern VulkanShaderOptions shaderOptions;
 
 #define DIRECTIONAL_LIGHT_SHADOW_MAP_ATLAS_SIZE (specializationConstants.shadowMapAtlasSize)
 
@@ -611,6 +646,8 @@ void WriteFrustumCullingDatasBuffer();
 void WriteFrustumShadowMapsBuffer();
 
 void UpdateSoftShadowKernels();
+
+void UpdateInstanceDatasUniform();
 
 void ClearCullingData();
 

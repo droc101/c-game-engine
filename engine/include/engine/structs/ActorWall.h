@@ -49,6 +49,8 @@ struct ActorWall
 	bool unshaded;
 	/// Whether the wall should cast shadows or not
 	bool castsShadows;
+	/// Set to inform the rendering backend that the struct has been changed
+	bool dirty;
 };
 
 /**

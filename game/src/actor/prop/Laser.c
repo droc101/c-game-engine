@@ -139,6 +139,7 @@ static void LaserUpdate(Actor *this, const double delta)
 			this->wall->centerOffset = v2(-this->wall->length / 2.0f, 0);
 		}
 		this->wall->uvOffset.x = (float)fmod(this->wall->uvOffset.x + delta / 8, 1.0);
+		this->wall->dirty = true;
 	}
 }
 
@@ -177,6 +178,7 @@ static void LaserInit(Actor *this, const KvList params, const Transform *transfo
 	this->wall->height = 16.0f;
 	this->wall->unshaded = true;
 	this->wall->castsShadows = false;
+	this->wall->dirty = true;
 	this->visible = data->on;
 
 	Transform adjustedTransform = *transform;

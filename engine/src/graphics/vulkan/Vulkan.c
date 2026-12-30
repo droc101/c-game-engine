@@ -20,6 +20,7 @@
 #include <engine/graphics/vulkan/VulkanHelpers.h>
 #include <engine/graphics/vulkan/VulkanInternal.h>
 #include <engine/graphics/vulkan/VulkanModel.h>
+#include <engine/graphics/vulkan/VulkanRayTracing.h>
 #include <engine/graphics/vulkan/VulkanShaders.h>
 #include <engine/helpers/AllocHelpers.h>
 #include <engine/helpers/Macros.h>
@@ -233,7 +234,7 @@ static inline void LoadMapModelsToBuffer(const size_t modelCount,
 	VulkanTest(lunaResizeBuffer(device, &buffer->vertices, vertexBufferSize), "Failed to resize map vertex buffer!");
 	const size_t indexBufferSize = totalIndexCount * sizeof(uint32_t);
 	VulkanTest(lunaResizeBuffer(device, &buffer->indices, indexBufferSize), "Failed to resize map index buffer!");
-	const size_t instanceDataBufferSize = totalMaterialCount * sizeof(uint32_t);
+	const size_t instanceDataBufferSize = totalMaterialCount * sizeof(MapInstanceData);
 	VulkanTest(lunaResizeBuffer(device, &buffer->instanceData, instanceDataBufferSize),
 			   "Failed to resize map instance data buffer!");
 
@@ -260,8 +261,8 @@ static inline void LoadMapModelsToBuffer(const size_t modelCount,
 	CheckAlloc(vertices);
 	uint32_t *indices = malloc(indexBufferSize);
 	CheckAlloc(indices);
-	uint32_t *textureIndices = malloc(instanceDataBufferSize);
-	CheckAlloc(textureIndices);
+	MapInstanceData *instanceData = malloc(instanceDataBufferSize);
+	CheckAlloc(instanceData);
 	VkDrawIndexedIndirectCommand *shadedDrawInfo = malloc(shadedDrawInfoBufferSize);
 	CheckAlloc(shadedDrawInfo);
 	VkDrawIndexedIndirectCommand *unshadedDrawInfo = malloc(unshadedDrawInfoBufferSize);
@@ -306,7 +307,9 @@ static inline void LoadMapModelsToBuffer(const size_t modelCount,
 		}
 		memcpy(vertices + vertexOffset, model->vertices, model->vertexCount * sizeof(MapVertex));
 		memcpy(indices + indexOffset, model->indices, model->indexCount * sizeof(uint32_t));
-		textureIndices[index] = TextureIndex(model->material->texture);
+		instanceData[index].textureIndex = TextureIndex(model->material->texture);
+		instanceData[index].vertexBuffer = lunaGetBufferDeviceAddress(device, buffer->vertices);
+		instanceData[index].indexBuffer = lunaGetBufferDeviceAddress(device, buffer->indices);
 
 		vertexOffset += model->vertexCount;
 		indexOffset += model->indexCount;
@@ -329,8 +332,8 @@ static inline void LoadMapModelsToBuffer(const size_t modelCount,
 			   "Failed to write data to map index buffer!");
 	const LunaBufferWriteInfo instanceDataBufferWriteInfo = {
 		.size = instanceDataBufferSize,
-		.data = textureIndices,
-		.synchronizationType = LUNA_BUFFER_SYNCHRONIZATION_TYPE_VERTEX_BUFFER,
+		.data = instanceData,
+		.synchronizationType = LUNA_BUFFER_SYNCHRONIZATION_TYPE_UNIFORM_BUFFER,
 	};
 	VulkanTest(lunaWriteDataToBuffer(device, commandBuffer, buffer->instanceData, &instanceDataBufferWriteInfo),
 			   "Failed to write data to map per-material data buffer!");
@@ -383,12 +386,13 @@ static inline void LoadMapModelsToBuffer(const size_t modelCount,
 
 	free(vertices);
 	free(indices);
-	free(textureIndices);
+	free(instanceData);
 	free(shadedDrawInfo);
 	free(unshadedDrawInfo);
 	free(shadedCullingInfo);
 	free(unshadedCullingInfo);
 
+	UpdateInstanceDatasUniform();
 	WriteFrustumCullingDatasBuffer();
 
 	const LunaMultiBufferMemoryBarrier perFrustumBuffesBarrier = {
@@ -421,8 +425,8 @@ static inline void UpdateMapInstanceData(const Map *map, const bool opaque, cons
 {
 	VK_BeginDebugLabel("Updating map instance data");
 
-	uint32_t *textureIndices = malloc(lunaGetBufferSize(buffer->instanceData));
-	CheckAlloc(textureIndices);
+	MapInstanceData *instanceData = malloc(lunaGetBufferSize(buffer->instanceData));
+	CheckAlloc(instanceData);
 	size_t materialIndex = 0;
 	for (size_t i = 0; i < map->modelCount; i++)
 	{
@@ -431,17 +435,21 @@ static inline void UpdateMapInstanceData(const Map *map, const bool opaque, cons
 		{
 			continue;
 		}
-		textureIndices[materialIndex] = TextureIndex(model->material->texture);
+		instanceData[materialIndex].textureIndex = TextureIndex(model->material->texture);
+		instanceData[materialIndex].vertexBuffer = lunaGetBufferDeviceAddress(device, buffer->vertices);
+		instanceData[materialIndex].indexBuffer = lunaGetBufferDeviceAddress(device, buffer->indices);
 		materialIndex++;
 	}
 	const LunaBufferWriteInfo instanceDataBufferWriteInfo = {
 		.size = lunaGetBufferSize(buffer->instanceData),
-		.data = textureIndices,
-		.synchronizationType = LUNA_BUFFER_SYNCHRONIZATION_TYPE_VERTEX_BUFFER,
+		.data = instanceData,
+		.synchronizationType = LUNA_BUFFER_SYNCHRONIZATION_TYPE_UNIFORM_BUFFER,
 	};
 	VulkanTest(lunaWriteDataToBuffer(device, commandBuffer, buffer->instanceData, &instanceDataBufferWriteInfo),
 			   "Failed to update map instance data buffer!");
-	free(textureIndices);
+	free(instanceData);
+
+	UpdateInstanceDatasUniform();
 
 	VK_EndDebugLabel();
 }
@@ -533,16 +541,12 @@ static inline void CreatePerFrustumBuffers()
 	ListFree(perFrustumBuffersHandles);
 	ListInit(perFrustumBuffersHandles, LIST_POINTER);
 
+	const LunaBufferCreationInfo bufferCreationInfo = {
+		.memoryType = LUNA_MEMORY_TYPE_DEVICE_LOCAL,
+		.additionalUsageFlags = VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT,
+	};
 	const LunaBufferCreationInfo actorWallDrawInfoBufferCreationInfo = {
 		.size = sizeof(VkDrawIndirectCommand),
-		.memoryType = LUNA_MEMORY_TYPE_DEVICE_LOCAL,
-		.additionalUsageFlags = VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT,
-	};
-	const LunaBufferCreationInfo drawInfoBufferCreationInfo = {
-		.memoryType = LUNA_MEMORY_TYPE_DEVICE_LOCAL,
-		.additionalUsageFlags = VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT,
-	};
-	const LunaBufferCreationInfo instanceIndicesBufferCreationInfo = {
 		.memoryType = LUNA_MEMORY_TYPE_DEVICE_LOCAL,
 		.additionalUsageFlags = VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT,
 	};
@@ -585,15 +589,14 @@ static inline void CreatePerFrustumBuffers()
 
 			} else
 			{
-				VulkanTest(lunaCreateBuffer(device, &drawInfoBufferCreationInfo, buffer),
-						   "Failed to create draw info buffer!");
+				VulkanTest(lunaCreateBuffer(device, &bufferCreationInfo, buffer), "Failed to create draw info buffer!");
 			}
 			ListAdd(perFrustumBuffersHandles, *buffer);
 		}
 		for (size_t j = 0; j < ArrayLength(instanceIndicesLists); j++)
 		{
 			LunaBuffer *buffer = ListAdd(*(instanceIndicesLists[j]), LUNA_NULL_HANDLE);
-			VulkanTest(lunaCreateBuffer(device, &instanceIndicesBufferCreationInfo, buffer),
+			VulkanTest(lunaCreateBuffer(device, &bufferCreationInfo, buffer),
 					   "Failed to create instance indices buffer!");
 			ListAdd(perFrustumBuffersHandles, *buffer);
 		}
@@ -1008,7 +1011,7 @@ static inline void DrawSky(const LunaGraphicsPipelineBindInfo *pipelineBindInfo)
 }
 
 static inline void DrawModelBuffer(const ModelBuffer *buffer,
-								   const LunaGraphicsPipelineBindInfo *pipelineBindInfo,
+								   LunaGraphicsPipelineBindInfo *pipelineBindInfo,
 								   const char *name)
 {
 	VK_BeginDebugLabel("Draw %s", name);
@@ -1038,6 +1041,10 @@ static inline void DrawModelBuffer(const ModelBuffer *buffer,
 	{
 		VK_BeginDebugLabel("Draw shaded %s", name);
 
+		if (pipelineBindInfo->descriptorSetBindInfo.descriptorSets)
+		{
+			pipelineBindInfo->descriptorSetBindInfo.descriptorSetCount = 2;
+		}
 		const LunaDrawIndexedIndirectInfo drawInfo = {
 			.pipeline = pipelines.shadedModel,
 			.pipelineBindInfo = pipelineBindInfo,
@@ -1053,6 +1060,10 @@ static inline void DrawModelBuffer(const ModelBuffer *buffer,
 	{
 		VK_BeginDebugLabel("Draw unshaded %s", name);
 
+		if (pipelineBindInfo->descriptorSetBindInfo.descriptorSets)
+		{
+			pipelineBindInfo->descriptorSetBindInfo.descriptorSetCount = 1;
+		}
 		const LunaDrawIndexedIndirectInfo drawInfo = {
 			.pipeline = pipelines.unshadedModel,
 			.pipelineBindInfo = pipelineBindInfo,
@@ -1071,7 +1082,7 @@ static inline void DrawMapModelsBuffer(const MapModelsBuffer *buffer,
 									   const uint32_t frustumIndex,
 									   const LunaGraphicsPipeline shadedPipeline,
 									   const LunaGraphicsPipeline unshadedPipeline,
-									   const LunaGraphicsPipelineBindInfo *pipelineBindInfo,
+									   LunaGraphicsPipelineBindInfo *pipelineBindInfo,
 									   const char *name)
 {
 	const size_t shadedDrawCount = lunaGetBufferSize(buffer->unculledShadedDrawInfo) /
@@ -1101,6 +1112,10 @@ static inline void DrawMapModelsBuffer(const MapModelsBuffer *buffer,
 	{
 		VK_BeginDebugLabel("Draw shaded %s models", name);
 
+		if (shadedPipeline == pipelines.shadedMap && pipelineBindInfo->descriptorSetBindInfo.descriptorSets)
+		{
+			pipelineBindInfo->descriptorSetBindInfo.descriptorSetCount = 2;
+		}
 		const LunaDrawIndexedIndirectCountInfo drawInfo = {
 			.pipeline = shadedPipeline,
 			.pipelineBindInfo = pipelineBindInfo,
@@ -1116,6 +1131,10 @@ static inline void DrawMapModelsBuffer(const MapModelsBuffer *buffer,
 	{
 		VK_BeginDebugLabel("Draw unshaded %s models", name);
 
+		if (pipelineBindInfo->descriptorSetBindInfo.descriptorSets)
+		{
+			pipelineBindInfo->descriptorSetBindInfo.descriptorSetCount = 1;
+		}
 		const LunaDrawIndexedIndirectCountInfo drawInfo = {
 			.pipeline = unshadedPipeline,
 			.pipelineBindInfo = pipelineBindInfo,
@@ -1129,7 +1148,7 @@ static inline void DrawMapModelsBuffer(const MapModelsBuffer *buffer,
 }
 
 static inline void DrawMap(const uint32_t frustumIndex,
-						   const LunaGraphicsPipelineBindInfo *pipelineBindInfo,
+						   LunaGraphicsPipelineBindInfo *pipelineBindInfo,
 						   const bool depthPrepass,
 						   const LunaGraphicsPipeline opaqueShadowMapsPipeline,
 						   const LunaGraphicsPipeline shadowMapsPipeline)
@@ -1185,7 +1204,7 @@ static inline void DrawMap(const uint32_t frustumIndex,
 }
 
 static inline void DrawActors(const uint32_t frustumIndex,
-							  const LunaGraphicsPipelineBindInfo *pipelineBindInfo,
+							  LunaGraphicsPipelineBindInfo *pipelineBindInfo,
 							  const LunaGraphicsPipeline modelShadowMapsPipeline,
 							  const LunaGraphicsPipeline wallShadowMapsPipeline)
 {
@@ -1213,6 +1232,11 @@ static inline void DrawActors(const uint32_t frustumIndex,
 		{
 			VK_BeginDebugLabel("Draw shaded actor models");
 
+			if (pipelineBindInfo->descriptorSetBindInfo.descriptorSetCount != 0 &&
+				modelShadowMapsPipeline == LUNA_NULL_HANDLE)
+			{
+				pipelineBindInfo->descriptorSetBindInfo.descriptorSetCount = 2;
+			}
 			const LunaBuffer instanceIndicesBuffer = (LunaBuffer)
 					ListGetPointer(buffers.actorModels.shadedInstanceIndices, frustumIndex);
 			VulkanTest(lunaBindVertexBuffers(device, commandBuffer, &instanceIndicesBuffer, 1, 1),
@@ -1233,6 +1257,10 @@ static inline void DrawActors(const uint32_t frustumIndex,
 		{
 			VK_BeginDebugLabel("Draw unshaded actor models");
 
+			if (pipelineBindInfo->descriptorSetBindInfo.descriptorSetCount != 0)
+			{
+				pipelineBindInfo->descriptorSetBindInfo.descriptorSetCount = 1;
+			}
 			const LunaBuffer instanceIndicesBuffer = (LunaBuffer)
 					ListGetPointer(buffers.actorModels.unshadedInstanceIndices, frustumIndex);
 			VulkanTest(lunaBindVertexBuffers(device, commandBuffer, &instanceIndicesBuffer, 1, 1),
@@ -1266,6 +1294,11 @@ static inline void DrawActors(const uint32_t frustumIndex,
 		{
 			VK_BeginDebugLabel("Draw shaded actor walls");
 
+			if (pipelineBindInfo->descriptorSetBindInfo.descriptorSetCount != 0 &&
+				wallShadowMapsPipeline == LUNA_NULL_HANDLE)
+			{
+				pipelineBindInfo->descriptorSetBindInfo.descriptorSetCount = 2;
+			}
 			const LunaBuffer drawInfoBuffer = (LunaBuffer)ListGetPointer(buffers.actorWalls.shadedDrawInfo,
 																		 frustumIndex);
 			const LunaBuffer instanceIndicesBuffer = (LunaBuffer)
@@ -1287,6 +1320,10 @@ static inline void DrawActors(const uint32_t frustumIndex,
 		{
 			VK_BeginDebugLabel("Draw unshaded actor walls");
 
+			if (pipelineBindInfo->descriptorSetBindInfo.descriptorSetCount != 0)
+			{
+				pipelineBindInfo->descriptorSetBindInfo.descriptorSetCount = 1;
+			}
 			const LunaBuffer drawInfoBuffer = (LunaBuffer)ListGetPointer(buffers.actorWalls.unshadedDrawInfo,
 																		 frustumIndex);
 			const LunaBuffer instanceIndicesBuffer = (LunaBuffer)
@@ -1403,7 +1440,7 @@ static inline VkRect2D GetFrustumScissor(const uint32_t size, uint32_t frustumIn
 
 static inline void UpdateDirectionalLightShadowMap(VkViewport *viewport,
 												   VkRect2D *scissor,
-												   const LunaGraphicsPipelineBindInfo *pipelineBindInfo)
+												   LunaGraphicsPipelineBindInfo *pipelineBindInfo)
 {
 	VK_BeginDebugLabel("Update directional light shadow map");
 
@@ -1467,7 +1504,7 @@ static inline void UpdateLightShadowMap(VulkanLight *light,
 										uint32_t *const frustumIndex,
 										VkViewport *viewport,
 										VkRect2D *scissor,
-										const LunaGraphicsPipelineBindInfo *pipelineBindInfo)
+										LunaGraphicsPipelineBindInfo *pipelineBindInfo)
 {
 	assert(light->type != LIGHT_TYPE_DIRECTIONAL);
 
@@ -1528,7 +1565,7 @@ static inline void UpdateLightShadowMap(VulkanLight *light,
 
 static inline void UpdateShadowMaps(const Map *map)
 {
-	if (!ShadowMapsEnabled())
+	if (!ShadowMapsEnabled() || enableRaytracing)
 	{
 		return;
 	}
@@ -1564,7 +1601,7 @@ static inline void UpdateShadowMaps(const Map *map)
 			.bindInfo.scissorBindInfo = &scissorBindInfo,
 		},
 	};
-	const LunaGraphicsPipelineBindInfo pipelineBindInfo = {
+	LunaGraphicsPipelineBindInfo pipelineBindInfo = {
 		.dynamicStateCount = ArrayLength(dynamicStateBindInfos),
 		.dynamicStates = dynamicStateBindInfos,
 	};
@@ -1798,7 +1835,14 @@ static inline void HandleDeferredWork()
 		return;
 	}
 
-	VK_BeginDebugLabel("Handle deferred work");
+	if (debugUtils)
+	{
+		const VkDebugUtilsLabelEXT label = {
+			.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_LABEL_EXT,
+			.pLabelName = "Handle deferred work",
+		};
+		vkQueueInsertDebugUtilsLabelEXT(queue, &label);
+	}
 
 	VulkanTest(lunaDeviceWaitIdle(device), "Failed to wait for device idle!");
 	if (rendererQueuedActions & QUEUED_ACTION_CLEAR_ALL_MODELS)
@@ -1880,7 +1924,7 @@ static inline void HandleDeferredWork()
 		lunaDestroyComputePipeline(device, pipelines.clearCullingData);
 		lunaDestroyComputePipeline(device, pipelines.populateClusters);
 
-		CompileShaders();
+		(void)CompileShaders(); // We don't care about the return since it'll just fall back to the previous ones
 		CreateComputePipelines();
 		RecreateGraphicsPipelines();
 		CreateDepthGraphicsPipelines();
@@ -1956,8 +2000,24 @@ static inline void HandleDeferredWork()
 
 		pendingTasks &= ~PENDING_TASK_RECREATE_GRAPHICS_PIPELINES;
 	}
+	if (pendingTasks & PENDING_TASK_INIT_MAP_RAYTRACING)
+	{
+		if (enableRaytracing && GetMap() != NULL)
+		{
+			LoadMapForRaytracing(loadedMap);
+		}
 
-	VK_EndDebugLabel();
+		pendingTasks &= ~PENDING_TASK_INIT_MAP_RAYTRACING;
+	}
+	if (pendingTasks & PENDING_TASK_CLEANUP_RAYTRACING)
+	{
+		if (enableRaytracing)
+		{
+			CleanupRayTracing();
+		}
+
+		pendingTasks &= ~PENDING_TASK_CLEANUP_RAYTRACING;
+	}
 }
 
 bool VK_Init(SDL_Window *window)
@@ -1970,7 +2030,7 @@ bool VK_Init(SDL_Window *window)
 
 	CreateInstance();
 	CreateSurface(window);
-	if (!CreateLogicalDevice())
+	if (!CreateLogicalDevice() || !CompileShaders())
 	{
 		VK_Cleanup();
 
@@ -1980,7 +2040,6 @@ bool VK_Init(SDL_Window *window)
 	CreateSwapchain();
 	CreateRenderPass();
 	CreateDescriptorSetLayouts();
-	CompileShaders();
 	CreateComputePipelines();
 	CreateGraphicsPipelines();
 	CreateDescriptorSet();
@@ -2096,6 +2155,27 @@ void VK_RenderMap(Map *map, Camera *camera)
 	assert(map == loadedMap);
 
 	HandleMapChangeFlags(map);
+
+	if (camera->showPlayerModel)
+	{
+		const ModelDefinition *playerModel = LoadModel(MODEL("player"));
+		LoadModelToBuffer(playerModel, 0, 0, &buffers.player);
+
+		JPH_RMat44 transformMatrix;
+		JPH_CharacterVirtual_GetWorldTransform(map->player.joltCharacter, &transformMatrix);
+		for (size_t i = 0; i < playerModel->materialSlotCount; i++)
+		{
+			const LunaBufferWriteInfo writeInfo = {
+				.size = sizeof(transformMatrix),
+				.data = &transformMatrix,
+				.offset = i * sizeof(ModelInstanceData) + offsetof(ModelInstanceData, transformMatrix),
+				.synchronizationType = LUNA_BUFFER_SYNCHRONIZATION_TYPE_VERTEX_BUFFER,
+			};
+			VulkanTest(lunaWriteDataToBuffer(device, commandBuffer, buffers.player.instanceData, &writeInfo),
+					   "Failed to write player transform matrix to instance data buffer!");
+		}
+	}
+
 	UpdateCameraUniform(camera);
 	UpdateDynamicLights();
 	UpdateDirectionalLightCascades(GetState()->camera, GetState()->map);
@@ -2142,9 +2222,10 @@ void VK_RenderMap(Map *map, Camera *camera)
 			.bindInfo.scissorBindInfo = &scissorBindInfo,
 		},
 	};
-	const LunaGraphicsPipelineBindInfo pipelineBindInfo = {
+	const LunaDescriptorSet descriptorSetHandles[] = {descriptorSets.common.set, descriptorSets.rayTracing.set};
+	LunaGraphicsPipelineBindInfo pipelineBindInfo = {
 		.descriptorSetBindInfo.descriptorSetCount = 1,
-		.descriptorSetBindInfo.descriptorSets = &descriptorSets.common.set,
+		.descriptorSetBindInfo.descriptorSets = descriptorSetHandles,
 		.dynamicStateCount = ArrayLength(dynamicStateBindInfos),
 		.dynamicStates = dynamicStateBindInfos,
 	};
@@ -2171,22 +2252,6 @@ void VK_RenderMap(Map *map, Camera *camera)
 	DrawCullingSpheres(&pipelineBindInfo);
 	if (camera->showPlayerModel)
 	{
-		const ModelDefinition *playerModel = LoadModel(MODEL("player"));
-		LoadModelToBuffer(playerModel, 0, 0, &buffers.player);
-
-		JPH_RMat44 transformMatrix;
-		JPH_CharacterVirtual_GetWorldTransform(map->player.joltCharacter, &transformMatrix);
-		for (size_t i = 0; i < playerModel->materialSlotCount; i++)
-		{
-			const LunaBufferWriteInfo writeInfo = {
-				.size = sizeof(transformMatrix),
-				.data = &transformMatrix,
-				.offset = i * sizeof(ModelInstanceData) + offsetof(ModelInstanceData, transformMatrix),
-				.synchronizationType = LUNA_BUFFER_SYNCHRONIZATION_TYPE_VERTEX_BUFFER,
-			};
-			VulkanTest(lunaWriteDataToBuffer(device, commandBuffer, buffers.player.instanceData, &writeInfo),
-					   "Failed to write player transform matrix to instance data buffer!");
-		}
 		DrawModelBuffer(&buffers.player, &pipelineBindInfo, "player");
 	}
 	// Viewmodel must be drawn last
@@ -2326,6 +2391,10 @@ void VK_Cleanup()
 {
 	LogDebug("Cleaning up Vulkan renderer...\n");
 	VulkanTest(lunaDeviceWaitIdle(device), "Failed to wait for device idle!");
+	if (enableRaytracing)
+	{
+		CleanupRayTracing();
+	}
 	free(buffers.ui.vertexData);
 	free(buffers.ui.indexData);
 	CreateShadowMapRenderPass(NULL);
@@ -2364,6 +2433,11 @@ void VK_LoadMap(const Map *map)
 	CreateShadowMaps(map);
 	LoadMapModelsToBuffer(map->modelCount, map->models, true, &buffers.opaqueMap);
 	LoadMapModelsToBuffer(map->modelCount, map->models, false, &buffers.map);
+	if (enableRaytracing)
+	{
+		ClearTempBuffers();
+		LoadMapForRaytracing(map);
+	}
 	LoadModelToBuffer(map->viewmodel.model, 0, map->viewmodel.modelSkin, &buffers.viewmodel);
 	LoadActors(&map->actors);
 	UpdateGlobalLightingUniform(map);
@@ -2425,6 +2499,34 @@ void VK_RemoveDynamicLight(const DynamicLight *light)
 		pendingTasks |= PENDING_TASK_ADD_OR_REMOVE_DYNAMIC_LIGHTS;
 	}
 	ListUnlock(dynamicLightsToRemove);
+}
+
+bool VK_HasRaytracingSupport()
+{
+	return rayQuerySupported;
+}
+
+bool VK_SetRaytracing(const bool enabled)
+{
+	if (enabled && !rayQuerySupported)
+	{
+		ShowWarning("Unable to enable raytracing", "Unable to enable raytracing on unsupported hardware!");
+		return false;
+	}
+	enableRaytracing = enabled;
+	SetPreamble();
+	if (enableRaytracing)
+	{
+		rendererQueuedActions |= QUEUED_ACTION_CLEAR_ALL_MODELS;
+		pendingTasks &= ~PENDING_TASK_CLEANUP_RAYTRACING;
+		pendingTasks |= PENDING_TASK_INIT_MAP_RAYTRACING;
+		InitRayTracing();
+	} else
+	{
+		pendingTasks |= PENDING_TASK_CLEANUP_RAYTRACING;
+	}
+
+	return true;
 }
 
 void VK_UpdateViewportSize()

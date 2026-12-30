@@ -1,15 +1,19 @@
-// Include only. This file will not compile as a standalone module.
+#pragma nvim_glsl INCLUDE_ONLY_HEADER
+
+#pragma nvim_glsl source_types(frag,vert,comp)
+#pragma nvim_glsl source_files(include/model_fragment.inc.glsl,include/shadow_maps_shared.inc.glsl,culling.comp,populate_clusters.comp,sky.frag,sky.vert,ui.frag,actor/model/shaded.vert,actor/model/unshaded.vert,actor/wall/shaded.vert,actor/wall/unshaded.vert,debug/culling_spheres.frag,debug/culling_spheres.vert,debug/generic.vert,map/shaded.vert,map/unshaded.vert,model/shaded.vert,model/unshaded.vert)
 
 #include "types.inc.glsl"
 
-#if defined(SHADER_TYPE_FRAGMENT) || defined(IDE)
-#   ifndef DEPTH_ONLY
-#       ifdef IDE
-#           define DEBUG_RENDERING 0
-#       else
+#ifdef SHADER_TYPE_FRAGMENT
+#ifndef DEPTH_ONLY
 layout(constant_id = 0) const uint DEBUG_RENDERING = 0;
-#       endif
-#   endif
+#endif
+
+float coordHash() {
+    return fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+}
+
 layout(set = 0, binding = 0) uniform texture2D textures[];
 layout(set = 0, binding = 1) uniform sampler samplers[6];
 vec4 sampleTexture(const uint textureIndex, const vec2 uv) {
@@ -37,4 +41,3 @@ layout(binding = 3, scalar) readonly restrict uniform CameraBuffer {
     float frustumPlanes[4];
 } camera;
 
-const vec2 MAGIC = vec2(0.06711056, 0.00583715) * 52.9829189;

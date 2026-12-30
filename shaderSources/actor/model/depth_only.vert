@@ -2,9 +2,11 @@
 
 #include "shadow_maps_shared.inc.glsl"
 
-layout(binding = 8, scalar) readonly restrict buffer InstanceData {
-    ActorModelInstanceData instanceDatas[];
-} instanceDatas[2];
+layout(binding = 8, scalar) readonly restrict uniform InstanceDatas {
+    MapInstanceDataBuffer map;
+	ActorModelInstanceDataBuffer actorModels;
+	ActorWallInstanceDataBuffer actorWalls;
+} instanceDatas;
 
 layout(location = 0) in vec3 inPosition;
 layout(location = 1) in vec2 inUV;
@@ -16,7 +18,7 @@ layout(location = 0, component = 3) out float outAlpha;
 layout(location = 1) flat out uint outTextureIndex;
 
 void main() {
-    const ActorModelInstanceData instanceData = instanceDatas[1].instanceDatas[inInstanceIndex];
+    ActorModelInstanceData instanceData = instanceDatas.actorModels.data[inInstanceIndex];
     outUv = inUV;
 	outAlpha = inColor.a * instanceData.materialColor.a * instanceData.modColor.a;
     outTextureIndex = instanceData.textureIndex;

@@ -2,9 +2,11 @@
 
 #include "shared.inc.glsl"
 
-layout(binding = 8, scalar) readonly restrict buffer InstanceData {
-    ActorModelInstanceData instanceDatas[];
-} instanceDatas[2];
+layout(binding = 8, scalar) readonly restrict uniform InstanceDatas {
+    MapInstanceDataBuffer map;
+	ActorModelInstanceDataBuffer actorModels;
+	ActorWallInstanceDataBuffer actorWalls;
+} instanceDatas;
 
 layout(location = 0) in vec3 inPosition;
 layout(location = 1) in vec2 inUV;
@@ -20,7 +22,7 @@ layout(location = 10) out vec2 outUV;
 layout(location = 11) flat out uint outTextureIndex;
 
 void main() {
-    const ActorModelInstanceData instanceData = instanceDatas[1].instanceDatas[inInstanceIndex];
+    ActorModelInstanceData instanceData = instanceDatas.actorModels.data[inInstanceIndex];
     outColor = inColor * instanceData.materialColor * instanceData.modColor;
     const vec4 transformedPosition = instanceData.transformMatrix * vec4(inPosition, 1);
 	outPosition = transformedPosition.xyz;
