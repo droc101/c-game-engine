@@ -229,14 +229,12 @@ float actorWallShadowFactor(rayQueryEXT rayQuery, const uint instanceIndex) {
     if ((instanceData.textureIndex & (1 << 28)) == 0) {
         const vec2 barycentricCoords = rayQueryGetIntersectionBarycentricsEXT(rayQuery, false);
         const float xInterpolationFactor = 1 - barycentricCoords.x - barycentricCoords.y;
-        const uint primitiveIndex = rayQueryGetIntersectionPrimitiveIndexEXT(rayQuery, false) & 3;
-        const bool front = (primitiveIndex & 2) == 0;
-        const uint baseVertex = 3 * (primitiveIndex & 1);
+        const uint baseVertex = 3 * (rayQueryGetIntersectionPrimitiveIndexEXT(rayQuery, false) & 1);
         const vec2 uvScale = instanceData.uvScale * (instanceData.scale / vec2(16.0));
         const vec2 uvs[3] = {
-            ACTOR_WALL_UVS[baseVertex + (front ? 0 : 2)] * uvScale - instanceData.uvOffset,
+            ACTOR_WALL_UVS[baseVertex + 0] * uvScale - instanceData.uvOffset,
             ACTOR_WALL_UVS[baseVertex + 1] * uvScale - instanceData.uvOffset,
-            ACTOR_WALL_UVS[baseVertex + (front ? 2 : 0)] * uvScale - instanceData.uvOffset,
+            ACTOR_WALL_UVS[baseVertex + 2] * uvScale - instanceData.uvOffset,
         };
         const vec2 uv = xInterpolationFactor * uvs[0] + barycentricCoords.x * uvs[1] + barycentricCoords.y * uvs[2];
         const uint index = bitfieldExtract(instanceData.textureIndex, 0, 19);
@@ -268,7 +266,7 @@ float lightVisibility(const vec3 origin, const vec3 direction, const float dista
 #endif
     float visibility = 1;
     while (visibility > EPSILON && rayQueryProceedEXT(rayQuery)) {
-        if (rayQueryGetIntersectionTypeEXT(rayQuery, false) != gl_RayQueryCandidateIntersectionTriangleEXT || !rayQueryGetIntersectionFrontFaceEXT(rayQuery, false)) {
+        if (rayQueryGetIntersectionTypeEXT(rayQuery, false) != gl_RayQueryCandidateIntersectionTriangleEXT) {
             continue;
         }
         const uint instanceIndex = rayQueryGetIntersectionInstanceCustomIndexEXT(rayQuery, false);

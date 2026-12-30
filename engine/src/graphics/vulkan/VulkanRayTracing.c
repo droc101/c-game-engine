@@ -400,20 +400,13 @@ static inline VkAccelerationStructureKHR MakeTrianglesBLAS(const VkAccelerationS
 
 static inline void MakeActorWallBLAS()
 {
-	static const Vector3 ACTOR_WALL_BLAS_VERTICES[12] = {
+	static const Vector3 ACTOR_WALL_BLAS_VERTICES[6] = {
 		{.x = 0.5f, .y = -0.5f},
 		{.x = 0.5f, .y = 0.5f},
 		{.x = -0.5f, .y = 0.5f},
 		{.x = -0.5f, .y = -0.5f},
 		{.x = 0.5f, .y = -0.5f},
 		{.x = -0.5f, .y = 0.5f},
-
-		{.x = -0.5f, .y = 0.5f},
-		{.x = 0.5f, .y = 0.5f},
-		{.x = 0.5f, .y = -0.5f},
-		{.x = -0.5f, .y = 0.5f},
-		{.x = 0.5f, .y = -0.5f},
-		{.x = -0.5f, .y = -0.5f},
 	};
 
 	if (actorWallBlasVertexBuffer == LUNA_NULL_HANDLE)
