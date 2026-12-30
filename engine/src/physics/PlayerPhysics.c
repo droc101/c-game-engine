@@ -472,20 +472,20 @@ void UpdatePlayerCamera(GlobalState *state, const double delta)
 	{
 		cameraMotion = v2s(0);
 
-		if (IsInputActionPastDeadzone(physicsThreadInput, &lookUp))
+		if (IsInputActionPastDeadzone(mainThreadInput, &lookUp))
 		{
-			cameraMotion.y += InputActionGetAnalogValue(physicsThreadInput, &lookUp);
-		} else if (IsInputActionPastDeadzone(physicsThreadInput, &lookDown))
+			cameraMotion.y += InputActionGetAnalogValue(mainThreadInput, &lookUp);
+		} else if (IsInputActionPastDeadzone(mainThreadInput, &lookDown))
 		{
-			cameraMotion.y -= InputActionGetAnalogValue(physicsThreadInput, &lookDown);
+			cameraMotion.y -= InputActionGetAnalogValue(mainThreadInput, &lookDown);
 		}
 
-		if (IsInputActionPastDeadzone(physicsThreadInput, &lookLeft))
+		if (IsInputActionPastDeadzone(mainThreadInput, &lookLeft))
 		{
-			cameraMotion.x += InputActionGetAnalogValue(physicsThreadInput, &lookLeft);
-		} else if (IsInputActionPastDeadzone(physicsThreadInput, &lookRight))
+			cameraMotion.x += InputActionGetAnalogValue(mainThreadInput, &lookLeft);
+		} else if (IsInputActionPastDeadzone(mainThreadInput, &lookRight))
 		{
-			cameraMotion.x -= InputActionGetAnalogValue(physicsThreadInput, &lookRight);
+			cameraMotion.x -= InputActionGetAnalogValue(mainThreadInput, &lookRight);
 		}
 		if (state->options.invertHorizontalController)
 		{
