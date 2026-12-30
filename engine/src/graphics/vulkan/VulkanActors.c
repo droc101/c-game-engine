@@ -556,15 +556,7 @@ static inline bool UpdateActorWallInstanceData(const Actor *actor,
 	Vector3_MultiplyScalar(&actor->deltaPosition, interpolationFactor, &position);
 	Vector3_Add(&actor->previousTickStartTransform.position, &position, &position);
 	wallsInstanceData[instanceIndex].position = position;
-	wallsInstanceData[instanceIndex].scale.x = actor->wall->length;
-	wallsInstanceData[instanceIndex].scale.y = actor->wall->height;
-	wallsInstanceData[instanceIndex].axis.x = actor->wall->orientation == ACTOR_WALL_ORIENTATION_X_AXIS ? 1 : 0;
-	wallsInstanceData[instanceIndex].axis.y = actor->wall->orientation == ACTOR_WALL_ORIENTATION_Z_AXIS ? 1 : 0;
-	wallsInstanceData[instanceIndex].centerOffset = actor->wall->centerOffset;
 	wallsInstanceData[instanceIndex].rotationQuat = rotation;
-	wallsInstanceData[instanceIndex].textureIndex = TextureIndex(actor->wall->texture);
-	wallsInstanceData[instanceIndex].uvScale = actor->wall->uvScale;
-	wallsInstanceData[instanceIndex].uvOffset = actor->wall->uvOffset;
 	wallsInstanceData[instanceIndex].modColor = actor->modColor;
 
 	Vector3 centerOffset = {
@@ -574,37 +566,65 @@ static inline bool UpdateActorWallInstanceData(const Actor *actor,
 	};
 	JPH_Quat_Rotate(&rotation, &centerOffset, &centerOffset);
 	Vector3_Add(&position, &centerOffset, &cullingInfo->position);
-	cullingInfo->radius = Vector2Length(wallsInstanceData[instanceIndex].scale) / 2.0f;
-	cullingInfo->castsShadows = actor->wall->castsShadows ? VK_TRUE : VK_FALSE;
 
-	bool blasInstanceChanged = false;
+	if (actor->wall->dirty)
+	{
+		wallsInstanceData[instanceIndex].scale.x = actor->wall->length;
+		wallsInstanceData[instanceIndex].scale.y = actor->wall->height;
+		wallsInstanceData[instanceIndex].axis.x = actor->wall->orientation == ACTOR_WALL_ORIENTATION_X_AXIS ? 1 : 0;
+		wallsInstanceData[instanceIndex].axis.y = actor->wall->orientation == ACTOR_WALL_ORIENTATION_Z_AXIS ? 1 : 0;
+		wallsInstanceData[instanceIndex].centerOffset = actor->wall->centerOffset;
+		wallsInstanceData[instanceIndex].textureIndex = TextureIndex(actor->wall->texture);
+		wallsInstanceData[instanceIndex].uvScale = actor->wall->uvScale;
+		wallsInstanceData[instanceIndex].uvOffset = actor->wall->uvOffset;
+
+		cullingInfo->radius = Vector2Length(wallsInstanceData[instanceIndex].scale) / 2.0f;
+		cullingInfo->castsShadows = actor->wall->castsShadows ? VK_TRUE : VK_FALSE;
+
+		bool blasInstanceChanged = false;
+		if (enableRaytracing)
+		{
+			JPH_Mat44 transformMatrix;
+			if (actor->wall->orientation == ACTOR_WALL_ORIENTATION_Z_AXIS)
+			{
+				const JPH_Quat axisRotation = {.x = GLM_SQRT1_2f, .y = 0, .z = GLM_SQRT1_2f, .w = 0};
+				JPH_Quat_Multiply(&rotation, &axisRotation, &rotation);
+			}
+			JPH_Mat44_RotationTranslation(&rotation, &position, &transformMatrix);
+			const Vector3 scale = {.x = actor->wall->length, .y = actor->wall->height, .z = 1};
+			JPH_Mat44 scaleMatrix;
+			JPH_Mat44_Scale(&scale, &scaleMatrix);
+			JPH_Mat44_Multiply(&transformMatrix, &scaleMatrix, &transformMatrix);
+			VkAccelerationStructureInstanceKHR *blasInstance = &wallBlasInstances[instanceIndex];
+			blasInstanceChanged |= Mat44ToVkTransformMatrix(&transformMatrix, &blasInstance->transform);
+			blasInstance->instanceCustomIndex = (1u << 23) | (instanceIndex & ((1u << 22) - 1));
+			const uint32_t mask = actor->wall->castsShadows ? 0xFE : 0x01;
+			blasInstanceChanged |= blasInstance->mask != mask;
+			blasInstance->mask = mask;
+			const bool opaque = actor->modColor.a >= 1 && ((wallsInstanceData[instanceIndex].textureIndex &
+															IMAGE_METADATA_FLAG_OPAQUE) == IMAGE_METADATA_FLAG_OPAQUE);
+			const VkDeviceAddress accelerationStructureReference = GetAccelerationStructureDeviceAddress(NULL,
+																										 opaque ? 0
+																												: 1);
+			blasInstanceChanged |= blasInstance->accelerationStructureReference != accelerationStructureReference;
+			blasInstance->accelerationStructureReference = accelerationStructureReference;
+		}
+		return blasInstanceChanged;
+	}
 	if (enableRaytracing)
 	{
-		JPH_Mat44 transformMatrix;
-		if (actor->wall->orientation == ACTOR_WALL_ORIENTATION_Z_AXIS)
-		{
-			const JPH_Quat axisRotation = {.x = GLM_SQRT1_2f, .y = 0, .z = GLM_SQRT1_2f, .w = 0};
-			JPH_Quat_Multiply(&rotation, &axisRotation, &rotation);
-		}
-		JPH_Mat44_RotationTranslation(&rotation, &position, &transformMatrix);
-		const Vector3 scale = {.x = actor->wall->length, .y = actor->wall->height, .z = 1};
-		JPH_Mat44 scaleMatrix;
-		JPH_Mat44_Scale(&scale, &scaleMatrix);
-		JPH_Mat44_Multiply(&transformMatrix, &scaleMatrix, &transformMatrix);
-		VkAccelerationStructureInstanceKHR *blasInstance = &wallBlasInstances[instanceIndex];
-		blasInstanceChanged |= Mat44ToVkTransformMatrix(&transformMatrix, &blasInstance->transform);
-		blasInstance->instanceCustomIndex = (1u << 23) | (instanceIndex & ((1u << 22) - 1));
-		const uint32_t mask = actor->wall->castsShadows ? 0xFE : 0x01;
-		blasInstanceChanged |= blasInstance->mask != mask;
-		blasInstance->mask = mask;
 		const bool opaque = actor->modColor.a >= 1 && ((wallsInstanceData[instanceIndex].textureIndex &
 														IMAGE_METADATA_FLAG_OPAQUE) == IMAGE_METADATA_FLAG_OPAQUE);
 		const VkDeviceAddress accelerationStructureReference = GetAccelerationStructureDeviceAddress(NULL,
 																									 opaque ? 0 : 1);
-		blasInstanceChanged |= blasInstance->accelerationStructureReference != accelerationStructureReference;
-		blasInstance->accelerationStructureReference = accelerationStructureReference;
+		VkAccelerationStructureInstanceKHR *blasInstance = &wallBlasInstances[instanceIndex];
+		if (blasInstance->accelerationStructureReference != accelerationStructureReference)
+		{
+			blasInstance->accelerationStructureReference = accelerationStructureReference;
+			return true;
+		}
 	}
-	return blasInstanceChanged;
+	return false;
 }
 
 static inline void WriteActorModelBuffers(const InstanceDataReallocInfo *reallocInfo)

@@ -284,6 +284,7 @@ static void DoorInit(Actor *this, const KvList params, const Transform *transfor
 	this->wall->uvOffset = KvGetVec2(params, "uv_offset", v2s(0.0f));
 	this->wall->unshaded = KvGetBool(params, "unshaded", false);
 	this->wall->castsShadows = true;
+	this->wall->dirty = true;
 	this->modColor = KvGetColor(params, "color", COLOR_WHITE);
 
 	CreateDoorBodies(this, transform);

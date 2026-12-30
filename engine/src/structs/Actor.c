@@ -83,7 +83,6 @@ void FreeActor(Actor *actor)
 	}
 	ListFree(actor->ioConnections);
 	free(actor);
-	actor = NULL;
 }
 
 void TeleportActor(Actor *actor, const Vector3 *position, const JPH_Activation activation)
@@ -179,7 +178,7 @@ void ActorSignalCancelQueuedIo(Actor *this, const Actor * /*sender*/, const Para
 	ListUnlock(map->ioQueue);
 }
 
-void ActorSignalSetParent(Actor *this, const Actor *sender, const Param *param)
+void ActorSignalSetParent(Actor *this, const Actor * /*sender*/, const Param *param)
 {
 	if (param->type == PARAM_TYPE_STRING)
 	{
@@ -191,7 +190,7 @@ void ActorSignalSetParent(Actor *this, const Actor *sender, const Param *param)
 	}
 }
 
-void ActorSignalClearParent(Actor *this, const Actor *sender, const Param *param)
+void ActorSignalClearParent(Actor *this, const Actor * /*sender*/, const Param * /*param*/)
 {
 	ActorRemoveParent(this);
 }

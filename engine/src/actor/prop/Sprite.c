@@ -57,6 +57,7 @@ static void SpriteInit(Actor *this, const KvList params, const Transform *transf
 	this->wall->uvOffset = KvGetVec2(params, "uv_offset", v2s(0.0f));
 	this->wall->unshaded = KvGetBool(params, "unshaded", false);
 	this->wall->castsShadows = true;
+	this->wall->dirty = true;
 	this->modColor = KvGetColor(params, "color", COLOR_WHITE);
 	this->visible = KvGetBool(params, "visible", true);
 	if (KvGetBool(params, "solid", false))

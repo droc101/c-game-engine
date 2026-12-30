@@ -67,6 +67,7 @@ static void CoinUpdate(Actor *this, double /*delta*/)
 
 		const float uvo = 0.25f * (float)data->currentAnimationFrame;
 		this->wall->uvOffset.x = uvo;
+		this->wall->dirty = true;
 	}
 
 	ActorYBillboard(GetState()->camera, this);
@@ -114,6 +115,7 @@ static void CoinInit(Actor *this, const KvList params, const Transform *transfor
 	this->wall->height = SIZE;
 	this->wall->unshaded = false;
 	this->wall->castsShadows = true;
+	this->wall->dirty = true;
 }
 
 ActorDefinition coinActorDefinition = {

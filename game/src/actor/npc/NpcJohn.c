@@ -70,6 +70,7 @@ static void JohnInit(Actor *this, const KvList /*params*/, const Transform *tran
 	this->wall->height = 16.0f;
 	this->wall->unshaded = false;
 	this->wall->castsShadows = true;
+	this->wall->dirty = true;
 	CreateNpcJohnCollider(this, transform);
 }
 
