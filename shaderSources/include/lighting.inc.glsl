@@ -1,4 +1,4 @@
-#pragma once
+#pragma nvim_glsl INCLUDE_ONLY_HEADER
 
 #pragma nvim_glsl source_types(frag)
 #pragma nvim_glsl source_files(map/shaded.frag,model/shaded.frag)

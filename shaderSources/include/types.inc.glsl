@@ -1,4 +1,4 @@
-#pragma once
+#pragma nvim_glsl INCLUDE_ONLY_HEADER
 
 #pragma nvim_glsl source_types(frag,vert,comp)
 #pragma nvim_glsl source_files(include/shared.inc.glsl, clear_culling_data.comp)

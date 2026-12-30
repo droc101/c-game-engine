@@ -1,4 +1,4 @@
-#pragma once
+#pragma nvim_glsl INCLUDE_ONLY_HEADER
 
 #pragma nvim_glsl source_types(frag,vert,comp)
 #pragma nvim_glsl source_files(include/model_fragment.inc.glsl,include/shadow_maps_shared.inc.glsl,culling.comp,populate_clusters.comp,sky.frag,sky.vert,ui.frag,actor/model/shaded.vert,actor/model/unshaded.vert,actor/wall/shaded.vert,actor/wall/unshaded.vert,debug/culling_spheres.frag,debug/culling_spheres.vert,debug/generic.vert,map/shaded.vert,map/unshaded.vert,model/shaded.vert,model/unshaded.vert)
