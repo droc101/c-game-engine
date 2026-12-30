@@ -272,10 +272,14 @@ float lightVisibility(const vec3 origin, const vec3 direction, const float dista
         const uint instanceIndex = rayQueryGetIntersectionInstanceCustomIndexEXT(rayQuery, false);
         switch (bitfieldExtract(instanceIndex, 22, 2)) {
             case 0:
-                visibility -= mapShadowFactor(rayQuery, bitfieldExtract(instanceIndex, 0, 22));
+                if (!rayQueryGetIntersectionFrontFaceEXT(rayQuery, false)) {
+                    visibility -= mapShadowFactor(rayQuery, bitfieldExtract(instanceIndex, 0, 22));
+                }
                 break;
             case 1:
-                visibility -= actorModelShadowFactor(rayQuery, bitfieldExtract(instanceIndex, 0, 22));
+                if (!rayQueryGetIntersectionFrontFaceEXT(rayQuery, false)) {
+                    visibility -= actorModelShadowFactor(rayQuery, bitfieldExtract(instanceIndex, 0, 22));
+                }
                 break;
             case 2:
                 visibility -= actorWallShadowFactor(rayQuery, bitfieldExtract(instanceIndex, 0, 22));
