@@ -24,8 +24,6 @@
 #include <volk.h>
 #include <vulkan/vulkan_core.h>
 
-// TODO: Split into opaque vs not opaque
-
 typedef struct AccelerationStructures
 {
 	List vertexScratchBuffers;
