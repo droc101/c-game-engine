@@ -6,10 +6,12 @@
 #include <engine/assets/TextureLoader.h>
 #include <engine/graphics/vulkan/VulkanHelpers.h>
 #include <engine/graphics/vulkan/VulkanModel.h>
+#include <engine/graphics/vulkan/VulkanRayTracing.h>
 #include <engine/helpers/Macros.h>
 #include <engine/structs/List.h>
 #include <engine/structs/Map.h>
 #include <engine/subsystem/Error.h>
+#include <joltc/Math/Vector3.h>
 #include <luna/luna.h>
 #include <luna/lunaBuffer.h>
 #include <luna/lunaCommandBuffer.h>
@@ -33,6 +35,9 @@ typedef struct AccelerationStructures
 	List bottomLevelBuffers;
 	List bottomLevelScratchBuffers;
 
+	VkAccelerationStructureKHR opaqueActorWallBLAS;
+	VkAccelerationStructureKHR transparentActorWallBLAS;
+
 
 	VkAccelerationStructureKHR topLevelAccelerationStructure;
 	LunaBuffer topLevelBuffer;
@@ -48,6 +53,7 @@ static VkPhysicalDeviceProperties2 physicalDeviceProperties2 = {
 	.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2,
 	.pNext = &physicalDeviceAccelerationStructureProperties,
 };
+static LunaBuffer actorWallBlasVertexBuffer;
 static AccelerationStructures accelerationStructures;
 static List lodAccelerationStructureDeviceAddresses;
 static LunaBuffer topLevelAccelerationStructureInstancesBuffer;
@@ -304,34 +310,15 @@ void MakeModelBLAS(const ModelDefinition *model,
 	free(buildGeometryInfos);
 }
 
-static inline VkAccelerationStructureKHR MakeTrianglesBLAS(const LunaBuffer vertexBuffer,
+static inline VkAccelerationStructureKHR MakeTrianglesBLAS(const VkAccelerationStructureGeometryTrianglesDataKHR
+																   *geometryTrianglesData,
 														   const VkDeviceSize firstVertex,
-														   const size_t vertexStride,
-														   const LunaBuffer indexBuffer,
-														   const VkDeviceSize indexOffset,
 														   const uint32_t triangleCount,
 														   const bool opaque)
 {
 	const VkDevice vkDevice = lunaGetVkDevice(device);
-	const VkDeviceOrHostAddressConstKHR vertexDataAddress = {
-		.deviceAddress = lunaGetBufferDeviceAddress(device, vertexBuffer),
-	};
-	const VkDeviceOrHostAddressConstKHR indexDataAddress = {
-		.deviceAddress = lunaGetBufferDeviceAddress(device, indexBuffer) + indexOffset,
-	};
-
-
-	const VkAccelerationStructureGeometryTrianglesDataKHR geometryTrianglesData = {
-		.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_TRIANGLES_DATA_KHR,
-		.vertexFormat = VK_FORMAT_R32G32B32_SFLOAT,
-		.vertexData = vertexDataAddress,
-		.vertexStride = vertexStride,
-		.maxVertex = lunaGetBufferSize(vertexBuffer) / vertexStride - 1,
-		.indexType = VK_INDEX_TYPE_UINT32,
-		.indexData = indexDataAddress,
-	};
 	const VkAccelerationStructureGeometryDataKHR geometryData = {
-		.triangles = geometryTrianglesData,
+		.triangles = *geometryTrianglesData,
 	};
 	const VkAccelerationStructureGeometryKHR geometry = {
 		.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_KHR,
@@ -413,6 +400,65 @@ static inline VkAccelerationStructureKHR MakeTrianglesBLAS(const LunaBuffer vert
 	return *accelerationStructure;
 }
 
+static inline void MakeActorWallBLAS()
+{
+	static const Vector3 ACTOR_WALL_BLAS_VERTICES[12] = {
+		{.x = 0.5f, .y = -0.5f},
+		{.x = 0.5f, .y = 0.5f},
+		{.x = -0.5f, .y = 0.5f},
+		{.x = -0.5f, .y = -0.5f},
+		{.x = 0.5f, .y = -0.5f},
+		{.x = -0.5f, .y = 0.5f},
+
+		{.x = -0.5f, .y = 0.5f},
+		{.x = 0.5f, .y = 0.5f},
+		{.x = 0.5f, .y = -0.5f},
+		{.x = -0.5f, .y = 0.5f},
+		{.x = 0.5f, .y = -0.5f},
+		{.x = -0.5f, .y = -0.5f},
+	};
+
+	if (actorWallBlasVertexBuffer == LUNA_NULL_HANDLE)
+	{
+		const LunaBufferCreationInfo vertexBufferCreationInfo = {
+			.size = sizeof(ACTOR_WALL_BLAS_VERTICES),
+			.memoryType = LUNA_MEMORY_TYPE_DEVICE_LOCAL,
+			.additionalUsageFlags = VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT |
+									VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR,
+		};
+		VulkanTest(lunaCreateBuffer(device, &vertexBufferCreationInfo, &actorWallBlasVertexBuffer),
+				   "Failed to create actor wall BLAS vertex buffer!");
+		const LunaBufferWriteInfo vertexBufferWriteInfo = {
+			.size = sizeof(ACTOR_WALL_BLAS_VERTICES),
+			.data = ACTOR_WALL_BLAS_VERTICES,
+			.sourceStageMask = VK_PIPELINE_STAGE_2_CLEAR_BIT | VK_PIPELINE_STAGE_2_COPY_BIT,
+			.sourceAccessMask = VK_ACCESS_2_TRANSFER_WRITE_BIT,
+			.destinationStageMask = VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR,
+			.destinationAccessMask = VK_ACCESS_2_ACCELERATION_STRUCTURE_READ_BIT_KHR,
+		};
+		VulkanTest(lunaWriteDataToBuffer(device, commandBuffer, actorWallBlasVertexBuffer, &vertexBufferWriteInfo),
+				   "Failed to write actor wall BLAS vertex buffer!");
+	}
+
+	const VkDeviceOrHostAddressConstKHR vertexDataAddress = {
+		.deviceAddress = lunaGetBufferDeviceAddress(device, actorWallBlasVertexBuffer),
+	};
+	const VkAccelerationStructureGeometryTrianglesDataKHR geometryTrianglesData = {
+		.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_TRIANGLES_DATA_KHR,
+		.vertexFormat = VK_FORMAT_R32G32B32_SFLOAT,
+		.vertexData = vertexDataAddress,
+		.vertexStride = sizeof(*ACTOR_WALL_BLAS_VERTICES),
+		.maxVertex = ArrayLength(ACTOR_WALL_BLAS_VERTICES) - 1,
+		.indexType = VK_INDEX_TYPE_NONE_KHR,
+	};
+	const uint32_t triangleCount = ArrayLength(ACTOR_WALL_BLAS_VERTICES) / 3;
+	accelerationStructures.opaqueActorWallBLAS = MakeTrianglesBLAS(&geometryTrianglesData, 0, triangleCount, true);
+	accelerationStructures.transparentActorWallBLAS = MakeTrianglesBLAS(&geometryTrianglesData,
+																		0,
+																		triangleCount,
+																		false);
+}
+
 // TODO: Investigate using a single BLAS with multiple instances for brushes that are rectangular prisms
 static inline void MakeMapModelBLAS(const MapModelsBuffer *buffer,
 									const VkDeviceSize firstVertex,
@@ -422,11 +468,23 @@ static inline void MakeMapModelBLAS(const MapModelsBuffer *buffer,
 									const uint32_t instanceCustomIndex,
 									const bool opaque)
 {
-	const VkAccelerationStructureKHR accelerationStructure = MakeTrianglesBLAS(buffer->vertices,
+	const VkDeviceOrHostAddressConstKHR vertexDataAddress = {
+		.deviceAddress = lunaGetBufferDeviceAddress(device, buffer->vertices),
+	};
+	const VkDeviceOrHostAddressConstKHR indexDataAddress = {
+		.deviceAddress = lunaGetBufferDeviceAddress(device, buffer->indices) + indexOffset,
+	};
+	const VkAccelerationStructureGeometryTrianglesDataKHR geometryTrianglesData = {
+		.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_TRIANGLES_DATA_KHR,
+		.vertexFormat = VK_FORMAT_R32G32B32_SFLOAT,
+		.vertexData = vertexDataAddress,
+		.vertexStride = sizeof(MapVertex),
+		.maxVertex = lunaGetBufferSize(buffer->vertices) / sizeof(MapVertex) - 1,
+		.indexType = VK_INDEX_TYPE_UINT32,
+		.indexData = indexDataAddress,
+	};
+	const VkAccelerationStructureKHR accelerationStructure = MakeTrianglesBLAS(&geometryTrianglesData,
 																			   firstVertex,
-																			   sizeof(MapVertex),
-																			   buffer->indices,
-																			   indexOffset,
 																			   triangleCount,
 																			   opaque);
 
@@ -444,7 +502,7 @@ static inline void MakeMapModelBLAS(const MapModelsBuffer *buffer,
 																						  &deviceAddressInfo);
 }
 
-void ClearLunaBufferList(List *list)
+static inline void ClearLunaBufferList(List *list)
 {
 	for (size_t i = 0; i < list->length; i++)
 	{
@@ -477,6 +535,8 @@ void LoadMapForRaytracing(const Map *map)
 	free(mapBottomLevelAccelerationStructureInstances);
 	mapBottomLevelAccelerationStructureInstances = calloc(map->modelCount, sizeof(VkAccelerationStructureInstanceKHR));
 	CheckAlloc(mapBottomLevelAccelerationStructureInstances);
+
+	MakeActorWallBLAS();
 
 	LunaBuffer mapBuffers[] = {
 		buffers.opaqueMap.vertices,
@@ -699,6 +759,15 @@ void BuildTLAS()
 
 VkDeviceAddress GetAccelerationStructureDeviceAddress(const ModelDefinition *model, const uint32_t componentIndex)
 {
+	if (model == NULL)
+	{
+		const VkAccelerationStructureDeviceAddressInfoKHR deviceAddressInfo = {
+			.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR,
+			.accelerationStructure = componentIndex == 0 ? accelerationStructures.opaqueActorWallBLAS
+														 : accelerationStructures.transparentActorWallBLAS,
+		};
+		return vkGetAccelerationStructureDeviceAddressKHR(lunaGetVkDevice(device), &deviceAddressInfo);
+	}
 	return (VkDeviceAddress)ListGetUint64(ListGetNestedList(lodAccelerationStructureDeviceAddresses,
 															model->lods[LOD_INDEX].id),
 										  componentIndex);

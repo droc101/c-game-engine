@@ -428,19 +428,19 @@ static inline uint32_t ImageMetadataBits(const Image *image)
 	uint32_t bits = 0;
 	if (image->filter)
 	{
-		bits |= (1u << 31u);
+		bits |= IMAGE_METADATA_FLAG_FILTER;
 	}
 	if (image->repeat)
 	{
-		bits |= (1u << 30u);
+		bits |= IMAGE_METADATA_FLAG_REPEAT;
 	}
 	if (image->mipmaps && GetState()->options.mipmaps && GetState()->options.anisotropy)
 	{
-		bits |= (1u << 29u);
+		bits |= IMAGE_METADATA_FLAG_ANISOTROPIC_FILTER;
 	}
 	if (image->opaque)
 	{
-		bits |= (1u << 28u);
+		bits |= IMAGE_METADATA_FLAG_OPAQUE;
 	}
 	return bits;
 }

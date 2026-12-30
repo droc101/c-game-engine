@@ -206,6 +206,57 @@ float actorModelShadowFactor(rayQueryEXT rayQuery, const uint instanceIndex) {
 #endif
 }
 
+const vec2 ACTOR_WALL_UVS[6] = {
+    vec2(1, 1),
+    vec2(1, 0),
+    vec2(0, 0),
+    vec2(0, 1),
+    vec2(1, 1),
+    vec2(0, 0),
+};
+
+float actorWallShadowFactor(rayQueryEXT rayQuery, const uint instanceIndex) {
+    ActorWallInstanceData instanceData = instanceDatas.actorWalls.data[instanceIndex];
+    if (instanceData.modColor.a < MIN_BRIGHTNESS) {
+        return 0;
+    }
+#ifndef TRUE_ALPHA_SHADOWS
+    const float cutoff = coordHash();
+    if (instanceData.modColor.a < cutoff) {
+        return 0;
+    }
+#endif
+    if ((instanceData.textureIndex & (1 << 28)) == 0) {
+        const vec2 barycentricCoords = rayQueryGetIntersectionBarycentricsEXT(rayQuery, false);
+        const float xInterpolationFactor = 1 - barycentricCoords.x - barycentricCoords.y;
+        
+        const uint primitiveIndex = rayQueryGetIntersectionPrimitiveIndexEXT(rayQuery, false) & 3;
+        const bool front = (primitiveIndex & 2) == 0;
+        const uint baseVertex = 3 * (primitiveIndex & 1);
+        const vec2 uvScale = instanceData.uvScale * (instanceData.scale / vec2(16.0));
+        const vec2 uvs[3] = {
+            ACTOR_WALL_UVS[baseVertex + (front ? 0 : 2)] * uvScale - instanceData.uvOffset,
+            ACTOR_WALL_UVS[baseVertex + 1] * uvScale - instanceData.uvOffset,
+            ACTOR_WALL_UVS[baseVertex + (front ? 2 : 0)] * uvScale - instanceData.uvOffset,
+        };
+        const vec2 uv = xInterpolationFactor * uvs[0] + barycentricCoords.x * uvs[1] + barycentricCoords.y * uvs[2];
+        const uint index = bitfieldExtract(instanceData.textureIndex, 0, 19);
+        const uint flags = bitfieldExtract(instanceData.textureIndex, 29, 3);
+        float alpha = textureLod(sampler2D(textures[nonuniformEXT(index)], samplers[(flags & 2) + 2 + (flags >> 2)]), uv, 0).a;
+#ifdef TRUE_ALPHA_SHADOWS
+        return instanceData.modColor.a * alpha;
+    }
+    return instanceData.modColor.a;
+#else
+        alpha *= instanceData.modColor.a;
+        if (alpha < MIN_BRIGHTNESS || alpha < cutoff) {
+            return 0;
+        }
+    }
+    return 1;
+#endif
+}
+
 float lightVisibility(const vec3 origin, const vec3 direction, const float distance) {
 #ifdef DISABLE_SHADOWS
     return 1;
@@ -218,7 +269,7 @@ float lightVisibility(const vec3 origin, const vec3 direction, const float dista
 #endif
     float visibility = 1;
     while (visibility > EPSILON && rayQueryProceedEXT(rayQuery)) {
-        if (rayQueryGetIntersectionTypeEXT(rayQuery, false) != gl_RayQueryCandidateIntersectionTriangleEXT) {
+        if (rayQueryGetIntersectionTypeEXT(rayQuery, false) != gl_RayQueryCandidateIntersectionTriangleEXT || !rayQueryGetIntersectionFrontFaceEXT(rayQuery, false)) {
             continue;
         }
         const uint instanceIndex = rayQueryGetIntersectionInstanceCustomIndexEXT(rayQuery, false);
@@ -230,6 +281,7 @@ float lightVisibility(const vec3 origin, const vec3 direction, const float dista
                 visibility -= actorModelShadowFactor(rayQuery, bitfieldExtract(instanceIndex, 0, 22));
                 break;
             case 2:
+                visibility -= actorWallShadowFactor(rayQuery, bitfieldExtract(instanceIndex, 0, 22));
                 break;
         }
     }

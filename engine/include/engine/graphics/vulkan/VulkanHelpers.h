@@ -112,6 +112,14 @@ enum PendingTasksBitFlags
 	PENDING_TASK_CLEANUP_RAYTRACING = 1 << 4,
 };
 
+enum ImageMetadataFlag : uint32_t
+{
+	IMAGE_METADATA_FLAG_FILTER = 1u << 31u,
+	IMAGE_METADATA_FLAG_REPEAT = 1u << 30u,
+	IMAGE_METADATA_FLAG_ANISOTROPIC_FILTER = 1u << 29u,
+	IMAGE_METADATA_FLAG_OPAQUE = 1u << 28u,
+};
+
 typedef struct CameraUniform
 {
 	mat4 transform;
@@ -498,7 +506,7 @@ typedef struct ModelActorCullingInfo
 {
 	Vector3 position;
 	float radius;
-	uint32_t castsShadows;
+	VkBool32 castsShadows;
 	uint32_t drawInfoIndex;
 } ModelActorCullingInfo;
 
