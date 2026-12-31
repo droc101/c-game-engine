@@ -34,6 +34,7 @@ add_custom_target(
 )
 
 add_custom_target(copy_libraries ALL
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}
         COMMENT "Copying shared libraries to build output directory"
 )
 if (WIN32)

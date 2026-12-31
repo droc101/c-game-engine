@@ -14,7 +14,7 @@ find_package(Threads REQUIRED)
 
 message(STATUS "Fetching SDL3...")
 set(BUILD_SHARED_LIBS ON)
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/out/bin) # TODO SDL3 seems to put its DLLs in the RUNTIME output dir for some reason
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${OUTPUT_ROOT}/bin) # TODO SDL3 seems to put its DLLs in the RUNTIME output dir for some reason
 disable_options(SDL_GPU_DEFAULT SDL_RENDER_DEFAULT SDL_CAMERA_DEFAULT SDL_HIDAPI_DEFAULT SDL_POWER_DEFAULT
         SDL_SENSOR_DEFAULT SDL_DIALOG_DEFAULT SDL_TRAY_DEFAULT SDL_DISKAUDIO SDL_DUMMYAUDIO SDL_DUMMYVIDEO SDL_OPENGLES
         SDL_DIRECTX SDL_VIVANTE SDL_OFFSCREEN SDL_DUMMYCAMERA SDL_HIDAPI SDL_VIRTUAL_JOYSTICK SDL_KMSDRM SDL_OPENGL)
@@ -25,7 +25,7 @@ disable_options(SDLMIXER_AIFF SDLMIXER_VOC SDLMIXER_AU SDLMIXER_FLAC SDLMIXER_GM
         SDLMIXER_MIDI SDLMIXER_OPUS SDLMIXER_VORBIS_STB SDLMIXER_VORBIS_VORBISFILE SDLMIXER_WAVPACK)
 fetch_package_tag(https://github.com/libsdl-org/SDL_mixer.git release-3.*.* SDL3_mixer)
 set(BUILD_SHARED_LIBS OFF)
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/out)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${OUTPUT_ROOT})
 
 message(STATUS "Fetching zlib...")
 disable_options(ZLIB_BUILD_TESTING ZLIB_BUILD_SHARED ZLIB_INSTALL)
@@ -51,13 +51,12 @@ set(CGLM_SHARED OFF)
 set(CGLM_STATIC ON)
 fetch_package_tag(https://github.com/recp/cglm.git v0.*.* cglm)
 
-if (JOLT_BUILD_TYPE_RELWITHDEBINFO AND CMAKE_BUILD_TYPE STREQUAL "Debug")
-    set(JPH_BUILD_TYPE RelWithDebInfo)
-    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO OFF) # Make sure jolt doesn't get LTO
+if (JOLT_BUILD_TYPE_RELWITHDEBINFO)
+    enable_options(JPH_OPTIMIZE_DEBUG)
 endif ()
 set(CROSS_PLATFORM_DETERMINISTIC ON)
 message(STATUS "Fetching JoltC/Jolt...")
-fetch_package(https://github.com/NBT22/joltc 509a71bff9bac39eadd9fb306e1d8090c8272968 joltc)
+fetch_package(https://github.com/NBT22/joltc 12b93bc18a887e4e9800b5c9e29d352c282b44fc joltc)
 
 if (ENABLE_STEAMWORKS)
     import_steamworks_sdk()
@@ -321,7 +320,7 @@ endif ()
 if (ENABLE_STEAMWORKS)
     target_link_libraries(engine INTERFACE steamworks)
     target_compile_definitions(engine INTERFACE ENABLE_STEAMWORKS STEAMWORKS_APP_ID=${STEAMWORKS_APP_ID})
-    file(WRITE "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/steam_appid.txt" ${STEAMWORKS_APP_ID})
+    file(GENERATE OUTPUT "${OUTPUT_ROOT}/steam_appid.txt" CONTENT ${STEAMWORKS_APP_ID})
 endif ()
 
 target_compile_definitions(engine INTERFACE
@@ -351,7 +350,9 @@ elseif (WIN32)
     target_link_libraries(engine INTERFACE dwmapi dbghelp)
 endif ()
 
-file(WRITE ${CMAKE_BINARY_DIR}/generated/include/engine/Commit.h)
+if (NOT EXISTS ${CMAKE_BINARY_DIR}/generated/include/engine/Commit.h)
+    file(WRITE ${CMAKE_BINARY_DIR}/generated/include/engine/Commit.h)
+endif ()
 
 add_custom_target(
         generate_commit_header ALL
