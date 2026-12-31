@@ -53,6 +53,7 @@ fetch_package_tag(https://github.com/recp/cglm.git v0.*.* cglm)
 
 if (JOLT_BUILD_TYPE_RELWITHDEBINFO AND CMAKE_BUILD_TYPE STREQUAL "Debug")
     set(JPH_BUILD_TYPE RelWithDebInfo)
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO OFF) # Make sure jolt doesn't get LTO
 endif ()
 set(CROSS_PLATFORM_DETERMINISTIC ON)
 message(STATUS "Fetching JoltC/Jolt...")
@@ -323,11 +324,9 @@ if (ENABLE_STEAMWORKS)
     file(WRITE "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/steam_appid.txt" ${STEAMWORKS_APP_ID})
 endif ()
 
-if (CMAKE_BUILD_TYPE STREQUAL "Release")
-    target_compile_definitions(engine INTERFACE BUILDSTYLE_RELEASE)
-else ()
-    target_compile_definitions(engine INTERFACE BUILDSTYLE_DEBUG)
-endif ()
+target_compile_definitions(engine INTERFACE
+        $<IF:$<CONFIG:Release>,BUILDSTYLE_RELEASE,BUILDSTYLE_DEBUG>
+)
 
 if (JOLT_BUILD_DEBUG_RENDERER)
     target_compile_definitions(engine INTERFACE JPH_DEBUG_RENDERER)

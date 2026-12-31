@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.18) # TODO: Figure out the real number for all of these (and test with that version)
+cmake_minimum_required(VERSION 3.21)
 project(GAME C CXX)
 
 #region Options
@@ -34,8 +34,10 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/out/bin)
 file(MAKE_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
 file(MAKE_DIRECTORY ${CMAKE_LIBRARY_OUTPUT_DIRECTORY})
 
+enable_lto()
 set(CMAKE_SKIP_RPATH ON)
 set(CMAKE_PLATFORM_NO_VERSIONED_SONAME ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 if (NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE "Debug" CACHE STRING "" FORCE)
@@ -45,34 +47,40 @@ get_filename_component(DEPS_ABS_PATH "${FETCHCONTENT_BASE_DIR}" ABSOLUTE)
 get_filename_component(REPO_ABS_PATH "${CMAKE_SOURCE_DIR}" ABSOLUTE)
 
 set(COMPILER_WARNING_FLAGS -Wall -Wextra -Wno-missing-field-initializers -Wno-c23-extensions -Wundef -Wvla)
-set(CMAKE_C_FLAGS "-fPIC -fmacro-prefix-map=${REPO_ABS_PATH}=/repo -fmacro-prefix-map=${DEPS_ABS_PATH}=/deps -fno-strict-aliasing ${CMAKE_C_FLAGS}")
-if (CMAKE_C_COMPILER_ID STREQUAL "GNU")
-    set(CMAKE_C_FLAGS "-fcanon-prefix-map ${CMAKE_C_FLAGS}")
-endif ()
+add_compile_options(
+        -fmacro-prefix-map=${REPO_ABS_PATH}=/repo
+        -fmacro-prefix-map=${DEPS_ABS_PATH}=/deps
+        -fno-strict-aliasing
+        $<$<OR:$<COMPILE_LANG_AND_ID:C,GNU>,$<COMPILE_LANG_AND_ID:CXX,GNU>>:-fcanon-prefix-map>
+)
 
 if (ENABLE_ASAN)
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fsanitize=address -fvisibility=default")
-    if (CMAKE_C_COMPILER_ID STREQUAL "Clang")
-        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -shared-libasan -frtlib-add-rpath")
-    endif ()
+    add_compile_options(-fsanitize=address)
+    add_link_options(
+            -fsanitize=address
+            "$<$<OR:$<LINK_LANG_AND_ID:C,Clang>,$<LINK_LANG_AND_ID:CXX,Clang>>:-shared-libasan;-frtlib-add-rpath>"
+    )
 endif ()
 
 if (WIN32)
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -static-libgcc -static-libstdc++")
+    add_link_options(-static-libgcc -static-libstdc++)
 endif ()
 
-set(CMAKE_C_FLAGS_DEBUG "-g -O0")
-set(CMAKE_C_FLAGS_RELEASE "-g0 -O3 -s -DNDEBUG -fdata-sections -ffunction-sections -Wl,--gc-sections -fvisibility=hidden")
-set(CMAKE_C_FLAGS_RELWITHDEBINFO "-g -O3 -fdata-sections -ffunction-sections -Wl,--gc-sections")
+add_compile_options(
+        $<$<CONFIG:Debug>:-O0>
+        $<$<CONFIG:Release>:-g0>
+        $<$<AND:$<CONFIG:Release>,$<NOT:$<BOOL:${ENABLE_ASAN}>>>:-fvisibility=hidden>
+        $<$<CONFIG:RelWithDebInfo>:-UNDEBUG>
+        $<$<CONFIG:Debug,RelWithDebInfo>:-g>
+        "$<$<CONFIG:Release,RelWithDebInfo>:-O3;-fdata-sections;-ffunction-sections>"
 
-set(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS}")
-set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG}")
-set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE}")
-set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_C_FLAGS_RELWITHDEBINFO}")
-
-if (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-    enable_lto()
-endif ()
+        "$<$<COMPILE_LANGUAGE:C>:SHELL:${CMAKE_C_FLAGS}>"
+        "$<$<COMPILE_LANGUAGE:CXX>:SHELL:${CMAKE_CXX_FLAGS}>"
+)
+add_link_options(
+        $<$<CONFIG:Release>:-s>
+        $<$<CONFIG:Release,RelWithDebInfo>:LINKER:--gc-sections>
+)
 
 #endregion
 
