@@ -22,7 +22,6 @@ else ()
 endif ()
 
 if (WIN32)
-    target_compile_options(launcher PRIVATE "-mwindows")
     target_sources(launcher PRIVATE res/game.rc)
     target_link_libraries(launcher PRIVATE comctl32 pathcch)
 endif ()
