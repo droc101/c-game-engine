@@ -9,12 +9,12 @@
 #include <engine/subsystem/Logging.h>
 #include <errno.h>
 #include <SDL3/SDL_mutex.h>
+#include <SDL3/SDL_stdinc.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdlib.h>
-#include <unistd.h>
 
-#ifdef WIN32
+#ifdef _WIN32
 // clang-format off
 #include <windows.h>
 #include <ctype.h>
@@ -30,10 +30,8 @@
 // clang-format on
 #else
 #include <execinfo.h>
-#include <fcntl.h>
 #include <signal.h>
-#include <sys/file.h>
-#include <sys/stat.h>
+#include <sys/types.h>
 #include <unistd.h>
 #endif
 
@@ -53,7 +51,7 @@ _Noreturn void RestartProgram()
 		DestroyLock();
 	}
 	LogDestroy();
-#ifdef WIN32
+#ifdef _WIN32
 	STARTUPINFO si = {0};
 	PROCESS_INFORMATION pi = {0};
 	si.cb = sizeof(si);
@@ -84,7 +82,7 @@ bool IsPathAbsolute(const char *path)
 	{
 		return false;
 	}
-#ifdef WIN32
+#ifdef _WIN32
 	// yes, the drive "letter" doesn't have to be a letter.
 	// no, I'm not accounting for that case.
 	// I have also chosen to not care about UNC paths.
@@ -152,7 +150,7 @@ const char *GameStrCaseStr(const char *haystack, const char *needle)
 
 char *CanonicalFilePath(const char *path)
 {
-#ifdef WIN32
+#ifdef _WIN32
 	char *buffer = malloc(MAX_PATH);
 	CheckAlloc(buffer);
 	const DWORD result = GetFullPathName(path, MAX_PATH, buffer, NULL);
@@ -210,7 +208,7 @@ void RestoreFd(const int modifiedFd, int *pipeFds, const int originalFd)
 
 void OpenFileInDefaultProgram(const char *filePath)
 {
-#ifdef WIN32
+#ifdef _WIN32
 	ShellExecuteA(NULL, "open", filePath, NULL, NULL, 0);
 #else
 	const pid_t pid = fork();
@@ -236,7 +234,7 @@ void OpenFileInDefaultProgram(const char *filePath)
 
 void FixupPath(char *path)
 {
-#ifdef WIN32
+#ifdef _WIN32
 	for (size_t i = 0; i < strlen(path); i++)
 	{
 		if (path[i] == '\\')
@@ -249,18 +247,9 @@ void FixupPath(char *path)
 #endif
 }
 
-bool MakeDirectory(const char *path)
-{
-#ifdef WIN32
-	return mkdir(path) != 0;
-#else
-	return mkdir(path, 0750) != 0;
-#endif
-}
-
 void RaiseDebugger()
 {
-#ifdef WIN32
+#ifdef _WIN32
 	__debugbreak(); // SIGTRAP doesn't exist on Windows
 #else
 	// emit sigtrap to allow debugger to catch the error
@@ -270,7 +259,7 @@ void RaiseDebugger()
 
 void PrintStackTrace()
 {
-#ifdef WIN32
+#ifdef _WIN32
 	void *frames[512];
 	const HANDLE hProcess = GetCurrentProcess();
 	SymInitialize(hProcess, NULL, TRUE);

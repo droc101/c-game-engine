@@ -19,13 +19,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
 #ifdef BUILDSTYLE_RELEASE
 static bool signalHandlerInvoked = false;
 #endif
 
-_Noreturn inline void _GameAllocFailure()
+_Noreturn void _GameAllocFailure()
 {
 	LogError("Memory Allocation Failed: %s\n", strerror(errno));
 	if (errno == ENOMEM) // NOLINT(*-include-cleaner)

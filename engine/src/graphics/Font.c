@@ -21,12 +21,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-inline void FontDrawString(const Vector2 pos, const char *str, const uint32_t size, const Color color, const char *font)
+void FontDrawString(const Vector2 pos, const char *str, const uint32_t size, const Color color, const char *font)
 {
 	DrawTextAligned(str, size, color, pos, v2s(FLT_MAX), FONT_HALIGN_LEFT, FONT_VALIGN_TOP, font);
 }
 
-inline Vector2 MeasureText(const char *str, const uint32_t size, const char *font)
+Vector2 MeasureText(const char *str, const uint32_t size, const char *font)
 {
 	return MeasureTextNChars(str, size, font, strlen(str));
 }

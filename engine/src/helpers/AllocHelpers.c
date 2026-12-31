@@ -56,7 +56,7 @@ void *Recalloc(void *ptr, const size_t oldSize, const size_t newSize)
 void *AvxAlignedCalloc(const size_t size)
 {
 #ifdef __AVX__
-#ifdef WIN32
+#ifdef _WIN32
 	void *data = _aligned_malloc(size, 32);
 #else
 	void *data = aligned_alloc(32, size);
@@ -77,7 +77,7 @@ void AvxAlignedFree(void *data)
 	{
 		return;
 	}
-#if defined(__AVX__) && defined(WIN32)
+#if defined(__AVX__) && defined(_WIN32)
 	_aligned_free(data);
 #else
 	free(data);

@@ -98,7 +98,9 @@ static bool UpdateAvailableGamepads()
 		if (SDL_IsGamepad(gamepad))
 		{
 			controllerOptions.numValues++;
-			controllerOptions.values = ReallocArray(controllerOptions.values, controllerOptions.numValues, sizeof(OptionsButtonValue));
+			controllerOptions.values = ReallocArray(controllerOptions.values,
+													controllerOptions.numValues,
+													sizeof(OptionsButtonValue));
 			OptionsButtonValue *value = &controllerOptions.values[controllerOptions.numValues - 1];
 			value->value.type = CONTROL_VALUE_DWORD;
 			value->value.dwordValue = gamepad;
@@ -521,7 +523,7 @@ float GetAxis(const InputSystem *system, const SDL_GamepadAxis axis)
 	return system->gamepadAxes[axis];
 }
 
-inline bool UseController(const InputSystem *system)
+bool UseController(const InputSystem *system)
 {
 	return system->lastInputWasController && ControllerConnected();
 }

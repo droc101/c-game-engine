@@ -273,8 +273,6 @@ void InitEngine(const EngineInitializationInfo initInfo)
 
 	InitAddonLoader();
 
-	InitTimers();
-
 	PhysicsInitGlobal(GetState());
 
 	AssetCacheInit();

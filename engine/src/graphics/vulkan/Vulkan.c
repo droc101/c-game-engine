@@ -2544,12 +2544,12 @@ void VK_UpdateViewportSize()
 	VulkanTest(lunaResizeSwapchain(device, &swapchainResizeInfo), "Failed to resize swapchain!");
 }
 
-inline void VK_Minimize()
+void VK_Minimize()
 {
 	minimized = true;
 }
 
-inline void VK_Restore()
+void VK_Restore()
 {
 	minimized = false;
 }

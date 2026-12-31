@@ -308,7 +308,10 @@ target_sources(engine INTERFACE
         src/Engine.c
         include/engine/Engine.h
 )
-set_target_properties(engine PROPERTIES LINKER_LANGUAGE CXX LINK_FLAGS "-Wl,-rpath='$ORIGIN'" PREFIX "")
+set_target_properties(engine PROPERTIES LINKER_LANGUAGE CXX PREFIX "")
+if (NOT WIN32)
+    set_target_properties(engine PROPERTIES LINK_FLAGS "-Wl,-rpath='$ORIGIN'")
+endif ()
 target_include_directories(engine INTERFACE include)
 target_compile_options(engine INTERFACE ${COMPILER_WARNING_FLAGS})
 if (x86_64 AND USE_DISCORD_SDK)

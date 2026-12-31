@@ -33,4 +33,6 @@ END
 
 IDI_ICON1               ICON                    "icon.ico"
 
+#ifdef __MINGW32__
 1 24 "app.manifest"
+#endif

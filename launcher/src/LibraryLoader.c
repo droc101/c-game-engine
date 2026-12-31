@@ -4,7 +4,7 @@
 
 #include "../include/LibraryLoader.h"
 
-#ifdef WIN32
+#ifdef _WIN32
 // clang-format off
 #include <windows.h>
 #include <errhandlingapi.h>
@@ -23,7 +23,7 @@
 
 void LibraryLoaderSetup()
 {
-#ifdef WIN32
+#ifdef _WIN32
 	SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
 	wchar_t fullPath[MAX_PATH];
 	GetFullPathNameW(L"./bin/", MAX_PATH, fullPath, NULL);
@@ -34,7 +34,7 @@ void LibraryLoaderSetup()
 
 LibraryHandle OpenLibrary(const char *path)
 {
-#ifdef WIN32
+#ifdef _WIN32
 	return LoadLibraryEx(path, NULL, LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
 #else
 	return dlopen(path, RTLD_NOW | RTLD_NODELETE);
@@ -43,7 +43,7 @@ LibraryHandle OpenLibrary(const char *path)
 
 void *OpenSymbol(const LibraryHandle library, const char *symbol)
 {
-#ifdef WIN32
+#ifdef _WIN32
 	return GetProcAddress(library, symbol);
 #else
 	return dlsym(library, symbol);
@@ -52,7 +52,7 @@ void *OpenSymbol(const LibraryHandle library, const char *symbol)
 
 int CloseLibrary(const LibraryHandle library)
 {
-#ifdef WIN32
+#ifdef _WIN32
 	return FreeLibrary(library) == 0 ? 1 : 0;
 #else
 	return dlclose(library);
@@ -61,7 +61,7 @@ int CloseLibrary(const LibraryHandle library)
 
 const char *LibraryLoaderError()
 {
-#ifdef WIN32
+#ifdef _WIN32
 	const DWORD errCode = GetLastError();
 
 	LPSTR msgBuf = NULL;

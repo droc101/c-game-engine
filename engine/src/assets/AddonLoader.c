@@ -2,7 +2,6 @@
 // Created by droc101 on 8/20/26.
 //
 
-#include <dirent.h>
 #include <engine/assets/AddonLoader.h>
 #include <engine/assets/AssetReader.h>
 #include <engine/assets/GameConfigLoader.h>
@@ -14,15 +13,14 @@
 #include <engine/structs/KVList.h>
 #include <engine/structs/List.h>
 #include <engine/subsystem/Logging.h>
-#include <errno.h>
+#include <SDL3/SDL_error.h>
+#include <SDL3/SDL_filesystem.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
-#include <unistd.h>
 
 #define ADDONS_PATH "addons"
 #define ADDON_CONFIG_FILENAME "addon.kvl"
@@ -130,6 +128,30 @@ static void FreeAddon(Addon *addon)
 	free(addon->rootPath);
 }
 
+static SDL_EnumerationResult SDLCALL EnumerateDir(void * /*userdata*/, const char * /*dirname*/, const char *fname)
+{
+	if (fname[0] != '.')
+	{
+		const size_t path_length = strlen(ADDONS_PATH) + 1 + strlen(fname) + 1;
+		char *path = malloc(path_length);
+		snprintf(path, path_length, "%s/%s", ADDONS_PATH, fname);
+
+		SDL_PathInfo info;
+		if (SDL_GetPathInfo(path, &info) && info.type == SDL_PATHTYPE_DIRECTORY)
+		{
+			Addon *addon = LoadAddon(path, fname);
+			if (addon)
+			{
+				LogInfo("Loaded addon \"%s\"\n", addon->id);
+				ListAdd(addons, addon);
+			}
+		}
+
+		free(path);
+	}
+	return SDL_ENUM_CONTINUE;
+}
+
 static void RescanAddons()
 {
 	for (size_t i = 0; i < addons.length; i++)
@@ -139,51 +161,14 @@ static void RescanAddons()
 	ListFreeOnlyContents(addons);
 	ListClear(addons);
 
-	DIR *dir = opendir(ADDONS_PATH);
-	if (dir == NULL)
+	if (!SDL_CreateDirectory(ADDONS_PATH))
 	{
-		if (errno == ENOENT)
-		{
-			if (!MakeDirectory(ADDONS_PATH))
-			{
-				LogError("Failed to create addons directory: %s\n", strerror(errno));
-			} else
-			{
-				LogInfo("Created addons directory\n");
-			}
-		} else
-		{
-			LogError("Failed to open addons directory: %s\n", strerror(errno));
-		}
-		return; // new directory won't have any addons, no need to process it
+		LogError("Failed to create addons directory: %s\n", SDL_GetError());
 	}
-
-	const struct dirent *ent = readdir(dir);
-	while (ent != NULL)
+	if (!SDL_EnumerateDirectory(ADDONS_PATH, EnumerateDir, NULL))
 	{
-		if (ent->d_name[0] != '.')
-		{
-			const size_t path_length = strlen(ADDONS_PATH) + 1 + strlen(ent->d_name) + 1;
-			char *path = malloc(path_length);
-			snprintf(path, path_length, "%s/%s", ADDONS_PATH, ent->d_name);
-
-			struct stat path_stat;
-			stat(path, &path_stat);
-			if (S_ISDIR(path_stat.st_mode))
-			{
-				Addon *addon = LoadAddon(path, ent->d_name);
-				if (addon)
-				{
-					LogInfo("Loaded addon \"%s\"\n", addon->id);
-					ListAdd(addons, addon);
-				}
-			}
-
-			free(path);
-		}
-		ent = readdir(dir);
+		LogError("Failed to enumerate addons directory: %s\n", SDL_GetError());
 	}
-	closedir(dir);
 }
 
 void InitAddonLoader()

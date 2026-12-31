@@ -104,7 +104,10 @@ add_subdirectory(${ENGINE_SOURCE_DIR}/engine engine)
 
 target_link_libraries(game PRIVATE engine)
 target_include_directories(game PRIVATE include)
-set_target_properties(game PROPERTIES LINKER_LANGUAGE CXX LINK_FLAGS "-Wl,-rpath='$ORIGIN'" PREFIX "")
+set_target_properties(game PROPERTIES LINKER_LANGUAGE CXX PREFIX "")
+if (NOT WIN32)
+    set_target_properties(game PROPERTIES LINK_FLAGS "-Wl,-rpath='$ORIGIN'")
+endif ()
 
 if (x86_64)
     if (WIN32)

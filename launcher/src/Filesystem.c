@@ -4,7 +4,10 @@
 
 #include "../include/Filesystem.h"
 
-#ifdef WIN32
+#ifdef _WIN32
+#include <windows.h> // Needs to come before minwindef.h
+
+#include <direct.h>
 #include <errno.h>
 #include <io.h>
 #include <minwindef.h>
@@ -13,7 +16,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
-#include <windows.h>
 #include <winerror.h>
 #include <winnt.h>
 #include "../include/AnsiCodes.h"
@@ -24,7 +26,7 @@
 
 char *GetDirectoryOfFile(char *fileName)
 {
-#ifdef WIN32
+#ifdef _WIN32
 	wchar_t *directory = malloc(sizeof(wchar_t) * MAX_PATH);
 	if (!directory)
 	{

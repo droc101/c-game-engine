@@ -26,7 +26,7 @@ static const uint32_t LAUNCHER_INTERFACE_VERSION = 1;
 
 int main(const int argc, char **argv)
 {
-#ifdef WIN32
+#ifdef _WIN32
 
 #ifndef NDEBUG
 	// Create a terminal window if not already attached to a terminal

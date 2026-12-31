@@ -442,22 +442,22 @@ Vector3 KvGetVec3(const KvList list, const char *key, const Vector3 defaultValue
 
 #pragma region Public Setters
 
-inline void KvSetByte(KvList list, const char *key, const uint8_t value)
+void KvSetByte(KvList list, const char *key, const uint8_t value)
 {
 	KvSet(list, key, (Param){.type = PARAM_TYPE_BYTE, .byteValue = value});
 }
 
-inline void KvSetInt(KvList list, const char *key, const int value)
+void KvSetInt(KvList list, const char *key, const int value)
 {
 	KvSet(list, key, (Param){.type = PARAM_TYPE_INTEGER, .intValue = value});
 }
 
-inline void KvSetFloat(KvList list, const char *key, const float value)
+void KvSetFloat(KvList list, const char *key, const float value)
 {
 	KvSet(list, key, (Param){.type = PARAM_TYPE_FLOAT, .floatValue = value});
 }
 
-inline void KvSetBool(KvList list, const char *key, const bool value)
+void KvSetBool(KvList list, const char *key, const bool value)
 {
 	KvSet(list, key, (Param){.type = PARAM_TYPE_BOOL, .boolValue = value});
 }
@@ -472,12 +472,12 @@ void KvSetString(KvList list, const char *key, const char *value)
 	KvSet(list, key, (Param){.type = PARAM_TYPE_STRING, .stringValue = strdup(value)});
 }
 
-inline void KvSetColor(KvList list, const char *key, const Color value)
+void KvSetColor(KvList list, const char *key, const Color value)
 {
 	KvSet(list, key, (Param){.type = PARAM_TYPE_COLOR, .colorValue = value});
 }
 
-inline void KvSetUint64(KvList list, const char *key, const uint64_t value)
+void KvSetUint64(KvList list, const char *key, const uint64_t value)
 {
 	KvSet(list, key, (Param){.type = PARAM_TYPE_UINT_64, .uint64value = value});
 }
@@ -497,12 +497,12 @@ void KvSetList(KvList list, const char *key, KvList value)
 	KvSet(list, key, (Param){.type = PARAM_TYPE_KV_LIST, .kvListValue = value});
 }
 
-inline void KvSetVec2(KvList list, const char *key, const Vector2 value)
+void KvSetVec2(KvList list, const char *key, const Vector2 value)
 {
 	KvSet(list, key, (Param){.type = PARAM_TYPE_VEC2, .vec2value = value});
 }
 
-inline void KvSetVec3(KvList list, const char *key, const Vector3 value)
+void KvSetVec3(KvList list, const char *key, const Vector3 value)
 {
 	KvSet(list, key, (Param){.type = PARAM_TYPE_VEC3, .vec3value = value});
 }

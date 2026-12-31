@@ -54,31 +54,31 @@ SDL_Surface *ToSDLSurface(const char *texture)
 
 // Rendering subsystem abstractions
 
-inline void DrawLine(const Vector2 start, const Vector2 end, const float thickness, const Color color)
+void DrawLine(const Vector2 start, const Vector2 end, const float thickness, const Color color)
 {
 	VK_DrawLine(start, end, thickness * (float)GetState()->uiScale, color);
 }
 
-inline void DrawOutlineRect(const Vector2 pos, const Vector2 size, const float thickness, const Color color)
+void DrawOutlineRect(const Vector2 pos, const Vector2 size, const float thickness, const Color color)
 {
 	VK_DrawRectOutline(pos, size, thickness * (float)GetState()->uiScale, color);
 }
 
-inline void DrawTexture(const Vector2 pos, const Vector2 size, const char *texture)
+void DrawTexture(const Vector2 pos, const Vector2 size, const char *texture)
 {
 	VK_DrawTexturedQuad((int)pos.x, (int)pos.y, (int)size.x, (int)size.y, texture);
 }
 
-inline void DrawTextureMod(const Vector2 pos, const Vector2 size, const char *texture, const Color *color)
+void DrawTextureMod(const Vector2 pos, const Vector2 size, const char *texture, const Color *color)
 {
 	VK_DrawTexturedQuadMod((int)pos.x, (int)pos.y, (int)size.x, (int)size.y, texture, color);
 }
 
-inline void DrawTextureRegion(const Vector2 pos,
-							  const Vector2 size,
-							  const char *texture,
-							  const Vector2 regionStart,
-							  const Vector2 regionEnd)
+void DrawTextureRegion(const Vector2 pos,
+					   const Vector2 size,
+					   const char *texture,
+					   const Vector2 regionStart,
+					   const Vector2 regionEnd)
 {
 	VK_DrawTexturedQuadRegion((int)pos.x,
 							  (int)pos.y,
@@ -91,12 +91,12 @@ inline void DrawTextureRegion(const Vector2 pos,
 							  texture);
 }
 
-inline void DrawTextureRegionMod(const Vector2 pos,
-								 const Vector2 size,
-								 const char *texture,
-								 const Vector2 regionStart,
-								 const Vector2 regionEnd,
-								 const Color color)
+void DrawTextureRegionMod(const Vector2 pos,
+						  const Vector2 size,
+						  const char *texture,
+						  const Vector2 regionStart,
+						  const Vector2 regionEnd,
+						  const Color color)
 {
 	VK_DrawTexturedQuadRegionMod((int)pos.x,
 								 (int)pos.y,
@@ -118,7 +118,7 @@ void DrawTextureTiled(const Vector2 pos, const Vector2 size, const char *texture
 	DrawTextureRegion(pos, size, texture, v2(0, 0), tileRegion);
 }
 
-inline void DrawRect(const int x, const int y, const int w, const int h, const Color color)
+void DrawRect(const int x, const int y, const int w, const int h, const Color color)
 {
 	VK_DrawColoredQuad(x, y, w, h, color);
 }
@@ -203,17 +203,17 @@ void DrawNinePatchTexture(const Vector2 pos,
 	DrawUiTriangles(&tris, texture, COLOR_WHITE);
 }
 
-inline void DrawBatchedQuadsTextured(const BatchedQuadArray *batch, const char *texture, const Color color)
+void DrawBatchedQuadsTextured(const BatchedQuadArray *batch, const char *texture, const Color color)
 {
 	VK_DrawTexturedQuadsBatched(batch->verts, batch->quadCount, texture, color);
 }
 
-inline void DrawBatchedQuadsColored(const BatchedQuadArray *batch, const Color color)
+void DrawBatchedQuadsColored(const BatchedQuadArray *batch, const Color color)
 {
 	VK_DrawColoredQuadsBatched(batch->verts, batch->quadCount, color);
 }
 
-inline void DrawUiTriangles(const UiTriangleArray *triangleArray, const char *texture, const Color color)
+void DrawUiTriangles(const UiTriangleArray *triangleArray, const char *texture, const Color color)
 {
 	VK_DrawUiTriangles(triangleArray, texture, color);
 }

@@ -21,6 +21,20 @@ else ()
     target_compile_options(launcher PRIVATE "-march=native")
 endif ()
 
+if (MSVC_ABI)
+    target_sources(launcher PRIVATE res/app.manifest)
+    target_link_options(launcher PRIVATE LINKER:/ENTRY:mainCRTStartup)
+
+    execute_process(
+            COMMAND ${CMAKE_C_COMPILER} --rtlib=compiler-rt -print-libgcc-file-name
+            OUTPUT_VARIABLE CLANG_BUILTINS
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            COMMAND_ERROR_IS_FATAL ANY
+    )
+    file(TO_CMAKE_PATH "${CLANG_BUILTINS}" CLANG_BUILTINS)
+    target_link_libraries(launcher PRIVATE "${CLANG_BUILTINS}")
+endif ()
+
 if (WIN32)
     target_sources(launcher PRIVATE res/game.rc)
     target_link_libraries(launcher PRIVATE comctl32 pathcch)
@@ -37,24 +51,21 @@ add_custom_target(copy_libraries ALL
         COMMENT "Copying shared libraries to build output directory"
 )
 if (WIN32)
-
-    execute_process(
-            COMMAND cygpath -w /ucrt64
-            OUTPUT_VARIABLE MSYS_PATH
-            OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
-
-    set(DLLS
-            libwinpthread-1.dll
-    )
-
-    foreach (DLL IN LISTS DLLS)
-        add_custom_command(TARGET copy_libraries POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "${MSYS_PATH}\\bin\\${DLL}"
-                "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}\\${DLL}"
+    if (NOT MSVC_ABI)
+        execute_process(
+                COMMAND cygpath -w /ucrt64
+                OUTPUT_VARIABLE MSYS_PATH
+                OUTPUT_STRIP_TRAILING_WHITESPACE
         )
-    endforeach ()
+
+        foreach (DLL IN ITEMS libwinpthread-1.dll)
+            add_custom_command(TARGET copy_libraries POST_BUILD
+                    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${MSYS_PATH}\\bin\\${DLL}"
+                    "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}\\${DLL}"
+            )
+        endforeach ()
+    endif ()
 
     if (x86_64)
         if (USE_DISCORD_SDK)

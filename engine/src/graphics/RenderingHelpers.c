@@ -55,39 +55,39 @@ void SetGameWindow(SDL_Window *w)
 	window = w;
 }
 
-inline SDL_Window *GetGameWindow()
+SDL_Window *GetGameWindow()
 {
 	return window;
 }
 
-inline int ScaledWindowWidth()
+int ScaledWindowWidth()
 {
 	return windowWidth;
 }
 
-inline int ScaledWindowHeight()
+int ScaledWindowHeight()
 {
 	return windowHeight;
 }
 
-inline float ScaledWindowWidthFloat()
+float ScaledWindowWidthFloat()
 {
 	return (float)windowWidth;
 }
 
-inline float ScaledWindowHeightFloat()
+float ScaledWindowHeightFloat()
 {
 	return (float)windowHeight;
 }
 
-inline void UpdateWindowSize()
+void UpdateWindowSize()
 {
 	SDL_GetWindowSize(window, &windowWidth, &windowHeight);
 	windowWidth = (int)(windowWidth / GetState()->uiScale);
 	windowHeight = (int)(windowHeight / GetState()->uiScale);
 }
 
-inline Vector2 ActualWindowSize()
+Vector2 ActualWindowSize()
 {
 	int w = 0;
 	int h = 0;
@@ -95,7 +95,7 @@ inline Vector2 ActualWindowSize()
 	return v2((float)w, (float)h);
 }
 
-inline Vector2 ActualWindowSizeIgnoreDPI()
+Vector2 ActualWindowSizeIgnoreDPI()
 {
 	int w = 0;
 	int h = 0;
@@ -167,7 +167,7 @@ void FrameEnd()
 	}
 }
 
-inline float GetAutoUiScale()
+float GetAutoUiScale()
 {
 	const float newScaleX = ActualWindowSize().x / DEF_WIDTH;
 	const float newScaleY = ActualWindowSize().y / DEF_HEIGHT;
@@ -182,44 +182,44 @@ void UpdateUiScale()
 	UpdateWindowSize();
 }
 
-inline void UpdateViewportSize()
+void UpdateViewportSize()
 {
 	UpdateUiScale();
 	VK_UpdateViewportSize();
 }
 
-inline void WindowObscured()
+void WindowObscured()
 {
 	windowFocused = false;
 	VK_Minimize();
 }
 
-inline void WindowRestored()
+void WindowRestored()
 {
 	VK_Restore();
 }
 
-inline void SetWindowFocused(const bool val)
+void SetWindowFocused(const bool val)
 {
 	windowFocused = val;
 }
 
-inline bool IsWindowFocused()
+bool IsWindowFocused()
 {
 	return windowFocused;
 }
 
-inline bool IsLowFPSModeEnabled()
+bool IsLowFPSModeEnabled()
 {
 	return !windowFocused && GetState()->options.limitFpsWhenUnfocused;
 }
 
-inline float X_TO_NDC(const float x)
+float X_TO_NDC(const float x)
 {
 	return VK_X_TO_NDC(x);
 }
 
-inline float Y_TO_NDC(const float y)
+float Y_TO_NDC(const float y)
 {
 	return VK_Y_TO_NDC(y);
 }
@@ -231,7 +231,7 @@ void LoadMapModels(Map *map)
 	FreeLoadTimeMapData(map);
 }
 
-inline void GetColor(const uint32_t argb, Color *color)
+void GetColor(const uint32_t argb, Color *color)
 {
 	color->r = (float)(argb >> 16 & 0xFF) / 255.0f;
 	color->g = (float)(argb >> 8 & 0xFF) / 255.0f;

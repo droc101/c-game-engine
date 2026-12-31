@@ -21,6 +21,10 @@ option(ENABLE_ASAN "Enable the Address Sanitizer (https://github.com/google/sani
 
 #endregion
 
+if (CMAKE_C_SIMULATE_ID STREQUAL "MSVC")
+    set(MSVC_ABI ON)
+endif ()
+
 get_property(IS_MULTI_CONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
 if (IS_MULTI_CONFIG)
     set(OUTPUT_ROOT "${CMAKE_BINARY_DIR}/out/$<CONFIG>")
@@ -60,6 +64,9 @@ add_compile_options(
 )
 
 if (ENABLE_ASAN)
+    if (MSVC_ABI)
+        set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
+    endif ()
     add_compile_options(-fsanitize=address)
     add_link_options(
             -fsanitize=address
@@ -67,7 +74,7 @@ if (ENABLE_ASAN)
     )
 endif ()
 
-if (WIN32)
+if (WIN32 AND NOT MSVC_ABI)
     add_link_options(-static-libgcc -static-libstdc++)
 endif ()
 
@@ -82,10 +89,14 @@ add_compile_options(
         "$<$<COMPILE_LANGUAGE:C>:SHELL:${CMAKE_C_FLAGS}>"
         "$<$<COMPILE_LANGUAGE:CXX>:SHELL:${CMAKE_CXX_FLAGS}>"
 )
-add_link_options(
-        $<$<CONFIG:Release>:-s>
-        $<$<CONFIG:Release,RelWithDebInfo>:LINKER:--gc-sections>
-)
+if (MSVC_ABI)
+    add_link_options($<$<CONFIG:Release,RelWithDebInfo>:LINKER:/OPT:REF>)
+else ()
+    add_link_options(
+            $<$<CONFIG:Release>:-s>
+            $<$<CONFIG:Release,RelWithDebInfo>:LINKER:--gc-sections>
+    )
+endif ()
 
 #endregion
 

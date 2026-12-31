@@ -120,12 +120,12 @@ void ClearTextureCache()
 	CreateTextureSamplers();
 }
 
-inline uint32_t TextureIndex(const char *texture)
+uint32_t TextureIndex(const char *texture)
 {
 	return ImageIndex(LoadImage(texture));
 }
 
-inline uint32_t ImageIndex(const Image *image)
+uint32_t ImageIndex(const Image *image)
 {
 	const uint32_t index = imageAssetIdToIndexMap[image->id];
 	if (index == -1u)
@@ -136,7 +136,7 @@ inline uint32_t ImageIndex(const Image *image)
 	return index;
 }
 
-inline bool ShadowMapsEnabled(void)
+bool ShadowMapsEnabled(void)
 {
 	return GetState()->options.shadowMapResolution != SHADOW_MAP_RESOLUTION_DISABLED && lightCount != 0;
 }

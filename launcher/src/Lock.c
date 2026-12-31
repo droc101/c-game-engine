@@ -6,7 +6,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 
-#ifdef WIN32
+#ifdef _WIN32
 #include <windows.h>
 
 static HANDLE lockFile = INVALID_HANDLE_VALUE;
@@ -23,7 +23,7 @@ static int lockfile = 0;
 bool CreateMultiInstanceLock()
 {
 	bool lock = false;
-#ifdef WIN32
+#ifdef _WIN32
 	lockFile = CreateFileA(LOCK_FILE_NAME, GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_HIDDEN | FILE_FLAG_DELETE_ON_CLOSE, NULL);
 	lock = lockFile != INVALID_HANDLE_VALUE;
 #else
@@ -39,7 +39,7 @@ bool CreateMultiInstanceLock()
 
 void DestroyMultiInstanceLock()
 {
-#ifdef WIN32
+#ifdef _WIN32
 	if (lockFile != INVALID_HANDLE_VALUE)
 	{
 		CloseHandle(lockFile);

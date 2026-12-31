@@ -5,7 +5,7 @@
 #ifndef GAME_DIALOGSYSTEM_H
 #define GAME_DIALOGSYSTEM_H
 
-#ifdef WIN32
+#ifdef _WIN32
 #include <windows.h>
 #else
 #include <wchar.h>

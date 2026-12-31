@@ -272,7 +272,7 @@ ModelDefinition *LoadModel(const char *asset)
 	return model;
 }
 
-inline ModelDefinition *GetModelFromId(const size_t id)
+ModelDefinition *GetModelFromId(const size_t id)
 {
 	if (id >= modelId)
 	{
@@ -357,7 +357,7 @@ JPH_Shape *CreateDynamicModelShape(const size_t numHulls, const ModelConvexHull 
 	return shape;
 }
 
-inline JPH_Shape *CreateStaticModelShape(const ModelStaticCollider *staticCollider)
+JPH_Shape *CreateStaticModelShape(const ModelStaticCollider *staticCollider)
 {
 	JPH_MeshShapeSettings *settings = JPH_MeshShapeSettings_Create(staticCollider->tris, staticCollider->numTriangles);
 	JPH_Shape *meshShape = (JPH_Shape *)JPH_MeshShapeSettings_CreateShape(settings);

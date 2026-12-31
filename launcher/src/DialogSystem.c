@@ -7,7 +7,7 @@
 #include "../include/AnsiCodes.h"
 #include "../include/DialogSystem.h"
 
-#ifdef WIN32
+#ifdef _WIN32
 #include <stdio.h>
 // clang-format off
 #include <windows.h> // This include must be above commctrl.h otherwise there are compile errors.
@@ -28,7 +28,7 @@ extern char **environ;
 
 void InitDialogSystem()
 {
-#ifdef WIN32
+#ifdef _WIN32
 	INITCOMMONCONTROLSEX icex;
 	icex.dwSize = sizeof(INITCOMMONCONTROLSEX);
 	InitCommonControlsEx(&icex);
@@ -45,7 +45,7 @@ static wchar_t *ToWideChar(const char *string)
 
 void ErrorDialog(const char *message, const char *title)
 {
-#ifdef WIN32
+#ifdef _WIN32
 	wchar_t *wideTitle = ToWideChar(title);
 	wchar_t *wideMessage = ToWideChar(message);
 

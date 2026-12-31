@@ -36,7 +36,7 @@
 	"." TO_STR(ENGINE_VERSION_MINOR) "." TO_STR(ENGINE_VERSION_PATCH) ENGINE_VERSION_SUFFIX \
 			"-" CPU_TYPE " (" ENGINE_GIT_SHORT_HASH ")"
 
-#ifdef WIN32
+#ifdef _WIN32
 /// Make this symbol exported (in the symbol table)
 #define EXPORT_SYM __declspec(dllexport)
 #else

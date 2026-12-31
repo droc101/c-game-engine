@@ -7,44 +7,37 @@
   },
   "configurePresets": [
     {
-      "name": "debug",
-      "displayName": "Debug",
-      "binaryDir": "${sourceDir}/cmake-build-debug",
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja Multi-Config",
+      "toolchainFile": "${sourceDir}/engine/cmake/PreferredToolchain.cmake",
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      },
+      "toolset": {
+        "value": "host=x64",
+        "strategy": "external"
+      },
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
+        "CMAKE_CONFIGURATION_TYPES": "Debug;Release;RelWithDebInfo"
       }
     },
     {
-      "name": "release",
-      "displayName": "Release",
-      "binaryDir": "${sourceDir}/cmake-build-release",
+      "name": "default",
+      "displayName": "Default",
+      "inherits": "base",
+      "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
+        "ENABLE_ASAN": "OFF"
       }
     },
     {
-      "name": "relwithdebinfo",
-      "displayName": "RelWithDebInfo",
-      "binaryDir": "${sourceDir}/cmake-build-relwithdebinfo",
+      "name": "asan",
+      "displayName": "ASAN",
+      "inherits": "base",
+      "binaryDir": "${sourceDir}/build-asan",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
-      }
-    },
-    {
-      "name": "debug-asan",
-      "displayName": "Debug ASAN",
-      "binaryDir": "${sourceDir}/cmake-build-debug-asan",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug",
-        "ENABLE_ASAN": "ON"
-      }
-    },
-    {
-      "name": "relwithdebinfo-asan",
-      "displayName": "RelWithDebInfo ASAN",
-      "binaryDir": "${sourceDir}/cmake-build-relwithdebinfo-asan",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
         "ENABLE_ASAN": "ON"
       }
     }
@@ -53,27 +46,32 @@
     {
       "name": "debug",
       "displayName": "Debug",
-      "configurePreset": "debug"
+      "configurePreset": "default",
+      "configuration": "Debug"
     },
     {
       "name": "release",
       "displayName": "Release",
-      "configurePreset": "release"
+      "configurePreset": "default",
+      "configuration": "Release"
     },
     {
       "name": "relwithdebinfo",
       "displayName": "RelWithDebInfo",
-      "configurePreset": "relwithdebinfo"
+      "configurePreset": "default",
+      "configuration": "RelWithDebInfo"
     },
     {
       "name": "debug-asan",
       "displayName": "Debug ASAN",
-      "configurePreset": "debug-asan"
+      "configurePreset": "asan",
+      "configuration": "Debug"
     },
     {
       "name": "relwithdebinfo-asan",
       "displayName": "RelWithDebInfo ASAN",
-      "configurePreset": "relwithdebinfo-asan"
+      "configurePreset": "asan",
+      "configuration": "RelWithDebInfo"
     }
   ]
 }

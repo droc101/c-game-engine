@@ -428,7 +428,7 @@ static SoundChannel *HandleToChannel(const SoundHandle handle)
 	return NULL;
 }
 
-inline void PauseSound(const SoundHandle effect)
+void PauseSound(const SoundHandle effect)
 {
 	const SoundChannel *channel = HandleToChannel(effect);
 	if (channel)
@@ -437,7 +437,7 @@ inline void PauseSound(const SoundHandle effect)
 	}
 }
 
-inline void ResumeSound(const SoundHandle effect)
+void ResumeSound(const SoundHandle effect)
 {
 	const SoundChannel *channel = HandleToChannel(effect);
 	if (channel)
@@ -446,7 +446,7 @@ inline void ResumeSound(const SoundHandle effect)
 	}
 }
 
-inline void StopSound(const SoundHandle effect)
+void StopSound(const SoundHandle effect)
 {
 	const SoundChannel *channel = HandleToChannel(effect);
 	if (channel)

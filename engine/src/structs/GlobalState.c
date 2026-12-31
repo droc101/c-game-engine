@@ -50,7 +50,7 @@ void InitState()
 	ListInit(state.saveData->items, LIST_POINTER);
 }
 
-inline GlobalState *GetState()
+GlobalState *GetState()
 {
 	return &state;
 }

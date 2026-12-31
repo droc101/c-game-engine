@@ -26,12 +26,6 @@
 	}
 
 /**
- * Initialize the timers to count from the start of the program
- * @private
- */
-void InitTimers();
-
-/**
  * Get the time the program has been running in nanoseconds
  * @return Time in nanoseconds
  * @warning Do not use to track time spent in a map, this increments when the game is paused!

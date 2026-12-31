@@ -3,7 +3,6 @@
 //
 
 #include <assert.h>
-#include <dirent.h>
 #include <engine/assets/AddonLoader.h>
 #include <engine/assets/AssetReader.h>
 #include <engine/assets/DataReader.h>
@@ -26,22 +25,29 @@
 #include <engine/uiStack/UiTheme.h>
 #include <errno.h>
 #include <m-core.h>
+#include <SDL3/SDL_error.h>
+#include <SDL3/SDL_filesystem.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 #include <zconf.h>
 #include <zlib.h>
 
-#ifdef WIN32
+#ifdef _WIN32
 #include <windows.h>
 #endif
 
 #define ASSET_FORMAT_MAGIC 0x454D4147
 #define ASSET_HEADER_SIZE (sizeof(uint32_t) + (sizeof(uint8_t) * 3) + (sizeof(size_t) * 2))
+
+typedef struct EnumerationState
+{
+	const char *extension;
+	List *outputList;
+} EnumerationState;
 
 DEFINE_DICT(AssetCache, const char *, M_CSTR_OPLIST, Asset, ASSET_OPLIST);
 
@@ -77,7 +83,7 @@ static FILE *OpenAssetFile(const char *relPath, const bool isCodeAsset)
 			continue;
 		}
 
-		if (access(path, F_OK) != 0)
+		if (!SDL_GetPathInfo(path, NULL))
 		{
 			continue;
 		}
@@ -95,7 +101,7 @@ static FILE *OpenAssetFile(const char *relPath, const bool isCodeAsset)
 		} else
 		{
 			free(cPath);
-#ifdef WIN32
+#ifdef _WIN32
 			LogError("CanonicalFilePath failed! LastError=%d", GetLastError());
 #else
 			LogError("CanonicalFilePath failed! errno=%s", strerror(errno));
@@ -121,11 +127,40 @@ static FILE *OpenAssetFile(const char *relPath, const bool isCodeAsset)
 	return NULL;
 }
 
+static SDL_EnumerationResult SDLCALL EnumerateDir(void *userdata, const char * /*dirname*/, const char *fname)
+{
+	EnumerationState *state = (EnumerationState *)userdata;
+	if (strstr(fname, state->extension) != NULL)
+	{
+		const size_t length = strlen(fname) - strlen(state->extension);
+		char *assetName = malloc(length + 1);
+		CheckAlloc(assetName);
+		strncpy(assetName, fname, length);
+		assetName[length] = '\0';
+
+		for (size_t j = 0; j < state->outputList->length; j++)
+		{
+			const char *existing = ListGetPointer(*state->outputList, j);
+			if (strcmp(assetName, existing) == 0)
+			{
+				free(assetName);
+				return SDL_ENUM_CONTINUE;
+			}
+		}
+		ListAdd(*state->outputList, assetName);
+	}
+	return SDL_ENUM_CONTINUE;
+}
+
 void EnumerateAssetsInFolder(const char *folder, List *output, const char *extension)
 {
 	// TODO this should do subfolders
 	ListFreeOnlyContents(*output);
 	ListClear(*output);
+	EnumerationState state = {
+		.extension = extension,
+		.outputList = output,
+	};
 	for (size_t i = 0; i < gameConfig.assetPaths.length; i++)
 	{
 		const AssetPath *assetPath = ListGetPointer(gameConfig.assetPaths, i);
@@ -136,45 +171,15 @@ void EnumerateAssetsInFolder(const char *folder, List *output, const char *exten
 			continue;
 		}
 
-		DIR *dir = opendir(levelDataPath);
-		if (dir == NULL)
+		SDL_PathInfo info;
+		if (!SDL_GetPathInfo(levelDataPath, &info) || info.type != SDL_PATHTYPE_DIRECTORY)
 		{
-			if (errno != ENOENT)
-			{
-				LogError("Failed to open directory: %s\nError: %s\n", levelDataPath, strerror(errno));
-			}
 			continue;
 		}
-
-		const struct dirent *ent = readdir(dir);
-		while (ent != NULL)
+		if (!SDL_EnumerateDirectory(levelDataPath, EnumerateDir, &state))
 		{
-			if (strstr(ent->d_name, extension) != NULL)
-			{
-				char *levelName = malloc(strlen(ent->d_name) + 1);
-				CheckAlloc(levelName);
-				strcpy(levelName, ent->d_name);
-				// Remove the .gmap extension
-				levelName[strlen(levelName) - strlen(extension)] = '\0';
-
-				bool found = false;
-				for (size_t j = 0; j < output->length; j++)
-				{
-					const char *existing = ListGetPointer(*output, j);
-					if (strcmp(levelName, existing) == 0)
-					{
-						found = true;
-						break;
-					}
-				}
-				if (!found)
-				{
-					ListAdd(*output, levelName);
-				}
-			}
-			ent = readdir(dir);
+			LogError("Failed to enumerate assets directory: %s\nError: %s\n", levelDataPath, SDL_GetError());
 		}
-		closedir(dir);
 	}
 }
 

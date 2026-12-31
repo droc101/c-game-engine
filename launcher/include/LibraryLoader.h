@@ -7,7 +7,9 @@
 
 #define LIB_PREFIX "bin/"
 
-#ifdef WIN32
+#ifdef _WIN32
+#include <windows.h> // Needs to come before minwindef.h
+
 #include <minwindef.h>
 typedef HMODULE LibraryHandle;
 
