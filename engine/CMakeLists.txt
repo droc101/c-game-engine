@@ -9,6 +9,9 @@ detect_platform()
 
 #region Dependencies
 
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
+
 message(STATUS "Fetching SDL3...")
 set(BUILD_SHARED_LIBS ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/out/bin) # TODO SDL3 seems to put its DLLs in the RUNTIME output dir for some reason
@@ -333,6 +336,7 @@ if (JOLT_BUILD_ENABLE_ASSERTS)
     target_compile_definitions(engine INTERFACE JPH_ENABLE_ASSERTS)
 endif ()
 target_link_libraries(engine INTERFACE
+        Threads::Threads
         SDL3::SDL3
         SDL3_mixer::SDL3_mixer-shared
         zlibstatic
