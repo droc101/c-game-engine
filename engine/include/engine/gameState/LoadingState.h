@@ -26,6 +26,11 @@ extern LoadingStateErrorFunction LoadingStateErrorCallback;
 /// Loading state definition
 extern const GameState LoadingState;
 
+/**
+ * Switch to loading state
+ * @param levelName The map to load
+ * @param transition The map transition information
+ */
 void SetLoadingState(char *levelName, MapTransition *transition);
 
 #endif //LOADINGSTATE_H

@@ -28,7 +28,6 @@
 #include <stdint.h>
 
 typedef struct Actor Actor;
-typedef struct ChildActor ChildActor;
 typedef struct ActorConnection ActorConnection;
 
 /// Name of input to kill an actor
@@ -194,8 +193,21 @@ void DestroyActorConnection(ActorConnection *connection);
  */
 void ActorCreateEmptyBody(Actor *this, const Transform *transform);
 
+/**
+ * Add a physics shape to an actor
+ * @param this The actor to modify
+ * @param shape The shape to add
+ * @return The shape's index
+ */
 uint32_t ActorAddShape(Actor *this, const JPH_Shape *shape);
 
+/**
+ * Add a physics shape to an actor
+ * @param this The actor to modify
+ * @param shape The shape to add
+ * @param transform The transform offset
+ * @return The shape's index
+ */
 uint32_t ActorAddShapeWithTransform(Actor *this, const JPH_Shape *shape, const Transform *transform);
 
 /**

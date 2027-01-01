@@ -12,6 +12,12 @@
 
 #include <stddef.h>
 
+/**
+ * Allocate memory for an array
+ * @param arrayLength The length of the array
+ * @param elementSize The size of each element in the array
+ * @return The allocated memory (or @c NULL on failure)
+ */
 void *AllocArray(size_t arrayLength, size_t elementSize);
 
 /**
